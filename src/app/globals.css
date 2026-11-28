@@ -48,3 +48,43 @@
     font-family: var(--font-ui);
   }
 }
+
+/* Reading page. Plain classes (not utilities) keep the markup of ~4,500 word buttons small. */
+@layer components {
+  .tale-word {
+    appearance: none;
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    padding: 0 1px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.25;
+    letter-spacing: inherit;
+    text-align: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tale-word:hover {
+    background-color: rgb(243 227 191 / 0.6);
+  }
+  .tale-word:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 1px;
+  }
+  .tale-word[data-active] {
+    background-color: #f3e3bf;
+  }
+  /* Verified key word that looks like its Kazakh equivalent; --people is set on the text container. */
+  .tale-word-cognate {
+    border-bottom: 2.5px solid var(--people);
+  }
+  /* Phrase / proverb: one dotted underline across all its words. */
+  .tale-unit,
+  .tale-unit .tale-word {
+    text-decoration: underline dotted var(--color-muted);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+}
