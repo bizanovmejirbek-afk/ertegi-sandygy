@@ -8,3 +8,6 @@ playwright-report/
 ~$*.xlsx
 next-env.d.ts
 *.tsbuildinfo
+
+# Cached Claude answers of content:prepare
+content/.llm-cache/

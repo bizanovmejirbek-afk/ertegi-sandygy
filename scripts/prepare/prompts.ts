@@ -40,7 +40,8 @@ export function readInput(user: string): unknown {
 
 export type Prompt = { system: string; user: string };
 export type ParaText = { para: number; text: string };
-export type ParaWords = { para: number; words: { index: number; word: string }[] };
+/** Words of a paragraph to lemmatize; `text` is the whole paragraph, for context. */
+export type ParaWords = { para: number; text: string; words: { index: number; word: string }[] };
 
 /* ---------- 1. Kyrgyz machine-translation fixes ---------- */
 
@@ -126,8 +127,10 @@ export function lemmasPrompt(args: { people: People; paragraphs: ParaWords[] }):
   const lang = PEOPLE_NAME[args.people];
   const system = `${CONTEXT}
 
-You lemmatize ${lang} text. The input gives, for each paragraph, its words with their token indexes \
-(indexes skip spaces and punctuation, so they are not consecutive).
+You lemmatize ${lang} text. The input gives, for each paragraph, its full \`text\` (for context only) and its \
+words with their token indexes (indexes skip spaces and punctuation, so they are not consecutive). Use the \
+\`text\` to choose the right lemma of an ambiguous word form. A long paragraph may come in parts: lemmatize \
+exactly the words listed.
 
 For EVERY word of every paragraph return \`{ index, word, lemma }\`: \`index\` and \`word\` copied exactly \
 from the same input pair (the word is checked against the index, so never shift them), plus its lemma. The lemma is the \
@@ -239,8 +242,9 @@ export function translationsPrompt(args: { people: People; title: string; paragr
 ${FOR_CHILDREN}
 
 Translate each ${lang} paragraph into Kazakh for a child who reads the original next to it. Keep the meaning, \
-the order of sentences, the dialogue and the tone of a folk tale; keep names as they are (in Kazakh spelling). \
-Translate faithfully, without adding or leaving out events. Return one item per input paragraph with the same \
+the order of sentences, the dialogue and the tone of a folk tale. Keep personal names as in the original (do not \
+translate or replace them); where the ${lang} alphabet has letters that Kazakh does not use, transliterate the \
+name into Kazakh Cyrillic letters. Translate faithfully, without adding or leaving out events. Return one item per input paragraph with the same \
 \`para\` number.`;
   return {
     system,

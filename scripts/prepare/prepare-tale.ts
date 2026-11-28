@@ -17,7 +17,7 @@ import {
 import { tokenize } from "../../src/content/tokenize";
 import { SOURCES } from "../../content/sources";
 import type { RawTale } from "../extract";
-import type { LlmClient } from "./llm";
+import { MaxTokensError, type LlmClient } from "./llm";
 import * as P from "./prompts";
 
 /* ---------- Draft shapes (consumed by the Excel review export, Task 5) ---------- */
@@ -126,6 +126,27 @@ function snippet(tokens: Token[], index: number): string {
 
 type LemmaInfo = { lemma: string; kind: "word" | "phrase" | "proverb"; example: string; count: number };
 
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** «paragraph 3» / «paragraphs 3–5», 1-based like the review workbook. */
+function paraRange(paras: number[]): string {
+  const a = Math.min(...paras) + 1;
+  const b = Math.max(...paras) + 1;
+  return a === b ? `paragraph ${a}` : `paragraphs ${a}–${b}`;
+}
+
+/** Halves of a lemma request: by paragraph, or a single paragraph's word list. */
+function halves(input: P.ParaWords[]): [P.ParaWords[], P.ParaWords[]] | null {
+  if (input.length > 1) {
+    const mid = Math.ceil(input.length / 2);
+    return [input.slice(0, mid), input.slice(mid)];
+  }
+  const [p] = input;
+  if (!p || p.words.length < 2) return null;
+  const mid = Math.ceil(p.words.length / 2);
+  return [[{ ...p, words: p.words.slice(0, mid) }], [{ ...p, words: p.words.slice(mid) }]];
+}
+
 /* ---------- The pipeline ---------- */
 
 export async function prepareTale(
@@ -135,6 +156,38 @@ export async function prepareTale(
 ): Promise<{ draft: DraftTale; newEntries: DraftGlossary }> {
   const { slug, people, title } = raw;
   const warnings: string[] = [];
+  /** A call whose error names the tale and what was asked. */
+  const ask = async <T>(what: string, args: { system: string; user: string; schema: z.ZodType<T> }): Promise<T> => {
+    try {
+      return await llm.parse(args);
+    } catch (e) {
+      throw new Error(`${slug}: ${what}: ${message(e)}`, { cause: e });
+    }
+  };
+  /** Lemmas of a batch; an answer cut at max_tokens is retried once as two halves. */
+  const askLemmas = async (input: P.ParaWords[]) => {
+    const call = (part: P.ParaWords[]) => llm.parse({ ...P.lemmasPrompt({ people, paragraphs: part }), schema: P.LemmasSchema });
+    const range = paraRange(input.map((p) => p.para));
+    try {
+      return await call(input);
+    } catch (e) {
+      if (!(e instanceof MaxTokensError)) throw new Error(`${slug}: lemmas for ${range}: ${message(e)}`, { cause: e });
+      const parts = halves(input);
+      if (!parts) throw new Error(`${slug}: lemmas for ${range}: ${message(e)} and the request cannot be split`, { cause: e });
+      const outs = [];
+      for (const part of parts) {
+        try {
+          outs.push(await call(part));
+        } catch (e2) {
+          throw new Error(
+            `${slug}: lemmas for ${paraRange(part.map((p) => p.para))} (half of ${range}, retried after max_tokens): ${message(e2)}`,
+            { cause: e2 },
+          );
+        }
+      }
+      return { paragraphs: outs.flatMap((o) => o.paragraphs), units: outs.flatMap((o) => o.units) };
+    }
+  };
   const texts = [...raw.paragraphs];
   const validPara = (para: number) => Number.isInteger(para) && para >= 0 && para < texts.length;
 
@@ -144,7 +197,7 @@ export async function prepareTale(
   if (people === "kg") {
     const wantTitle = slug === TITLE_SUGGESTION_SLUG;
     for (const [bi, batch] of batchParagraphs(texts, BATCH_CHARS).entries()) {
-      const out = await llm.parse({
+      const out = await ask(`fixes for ${paraRange(batch.map((b) => b.para))}`, {
         ...P.fixesPrompt({ title, paragraphs: batch, wantTitle: wantTitle && bi === 0 }),
         schema: P.FixesSchema,
       });
@@ -171,11 +224,12 @@ export async function prepareTale(
   };
   const units: Unit[] = [];
   for (const batch of batchParagraphs(texts, LEMMA_BATCH_CHARS)) {
-    const input: P.ParaWords[] = batch.map(({ para }) => ({
+    const input: P.ParaWords[] = batch.map(({ para, text }) => ({
       para,
+      text,
       words: paragraphs[para].tokens.flatMap((t, index) => (t.w ? [{ index, word: t.t }] : [])),
     }));
-    const out = await llm.parse({ ...P.lemmasPrompt({ people, paragraphs: input }), schema: P.LemmasSchema });
+    const out = await askLemmas(input);
     const got = new Map<string, { word: string; lemma: string }>();
     for (const p of out.paragraphs)
       for (const l of p.lemmas)
@@ -219,7 +273,7 @@ export async function prepareTale(
   }
 
   // 3a. Key words of this tale (30-40).
-  const keysOut = await llm.parse({
+  const keysOut = await ask("key words", {
     ...P.keysPrompt({
       people,
       title,
@@ -232,17 +286,18 @@ export async function prepareTale(
     warnings.push(`${keys.size} key words chosen (expected ${KEY_MIN}-${KEY_MAX})`);
 
   // 3b. Glossary entries for lemmas the glossary does not have yet.
+  // A placeholder an earlier run left empty (no `kk`) is asked for again.
   const newEntries: DraftGlossary = {};
-  for (const id of keys) {
-    const existing = glossary[id];
-    if (existing && !existing.key) newEntries[id] = { ...existing, key: true };
-  }
   const requests = new Map<string, P.GlossaryRequest>();
   for (const [id, info] of lemmas)
-    if (!glossary[id]) requests.set(id, { lemma: info.lemma, kind: info.kind, example: info.example, key: keys.has(id) });
+    if (!glossary[id]?.kk) requests.set(id, { lemma: info.lemma, kind: info.kind, example: info.example, key: keys.has(id) });
+  for (const id of keys) {
+    const existing = glossary[id];
+    if (existing && !existing.key && !requests.has(id)) newEntries[id] = { ...existing, key: true };
+  }
   const askGlossary = async (ids: string[]) => {
     for (const batch of chunk(ids, GLOSSARY_BATCH)) {
-      const out = await llm.parse({
+      const out = await ask(`glossary (${batch.length} lemmas)`, {
         ...P.glossaryPrompt({ people, title, lemmas: batch.map((id) => requests.get(id)!) }),
         schema: P.GlossaryBatchSchema,
       });
@@ -295,7 +350,7 @@ export async function prepareTale(
   // 4. Paragraph translations into Kazakh (not for Kazakh tales).
   if (people !== "kz") {
     for (const batch of batchParagraphs(texts, BATCH_CHARS)) {
-      const out = await llm.parse({
+      const out = await ask(`translations for ${paraRange(batch.map((b) => b.para))}`, {
         ...P.translationsPrompt({ people, title, paragraphs: batch }),
         schema: P.TranslationsSchema,
       });
@@ -308,7 +363,7 @@ export async function prepareTale(
   // 5. Short version of long tales, in the original language.
   let short: string[] | undefined;
   if (raw.paragraphs.join("").length > SHORT_VERSION_OVER) {
-    const out = await llm.parse({
+    const out = await ask("short version", {
       ...P.shortPrompt({ people, title, paragraphs: texts.map((text, para) => ({ para, text })) }),
       schema: P.ShortSchema,
     });
@@ -324,7 +379,7 @@ export async function prepareTale(
       .filter((t) => t.slug !== slug)
       .map((t) => ({ slug: t.slug, people: s.people, title: t.title, preferred: preferred.includes(t.slug) })),
   );
-  const extras = await llm.parse({
+  const extras = await ask("extras", {
     ...P.extrasPrompt({
       slug,
       people,

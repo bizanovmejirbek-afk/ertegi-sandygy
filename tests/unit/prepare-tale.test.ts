@@ -5,7 +5,7 @@ import path from "node:path";
 import type { z } from "zod";
 import { tokenize } from "../../src/content/tokenize";
 import type { RawTale } from "../../scripts/extract";
-import type { LlmClient } from "../../scripts/prepare/llm";
+import { MaxTokensError, Usage, type LlmClient } from "../../scripts/prepare/llm";
 import { readInput } from "../../scripts/prepare/prompts";
 import {
   prepareTale,
@@ -290,6 +290,80 @@ describe("prepareTale", () => {
     expect(draft.warnings?.some((w) => w.includes("quiz"))).toBe(true);
   });
 
+  it("sends the paragraph text with the lemma words, for context", async () => {
+    const { llm, calls } = fakeLlm();
+    const r = raw();
+    await prepareTale(r, llm, {});
+    const lemmaCall = calls.find((c) => c.name === "lemmas")!;
+    expect(lemmaCall.input.paragraphs.map((p: any) => p.text)).toEqual(r.paragraphs);
+    expect(lemmaCall.system).toMatch(/`text`/);
+  });
+
+  it("asks to keep personal names, transliterated into Kazakh Cyrillic, in translations", async () => {
+    const { llm, calls } = fakeLlm();
+    await prepareTale(raw(), llm, {});
+    const system = calls.find((c) => c.name === "translations")!.system;
+    expect(system).toMatch(/personal names/i);
+    expect(system).toMatch(/transliterat/i);
+    expect(system).not.toMatch(/keep names as they are/);
+  });
+
+  it("splits a lemma batch in half when the answer hits max_tokens", async () => {
+    const seen: number[][] = [];
+    const { llm } = fakeLlm({
+      lemmas: (input) => {
+        seen.push(input.paragraphs.map((p: any) => p.para));
+        if (input.paragraphs.length > 1) throw new MaxTokensError("cut");
+        return defaultHandlers.lemmas(input);
+      },
+    });
+    const { draft } = await prepareTale(raw(), llm, {});
+    expect(seen).toEqual([[0, 1], [0], [1]]);
+    for (const p of draft.paragraphs) for (const t of p.tokens.filter((x) => x.w)) expect(t.lemmaId).toBeDefined();
+    expect(draft.warnings).toBeUndefined();
+  });
+
+  it("splits a single long paragraph's words when its lemma answer hits max_tokens", async () => {
+    const sizes: number[] = [];
+    const { llm } = fakeLlm({
+      lemmas: (input) => {
+        const n = input.paragraphs.reduce((k: number, p: any) => k + p.words.length, 0);
+        sizes.push(n);
+        if (n > 3) throw new MaxTokensError("cut");
+        return defaultHandlers.lemmas(input);
+      },
+    });
+    const { draft } = await prepareTale(raw({ paragraphs: ["Бир бор экан, бир йўқ экан."] }), llm, {});
+    expect(sizes).toEqual([6, 3, 3]);
+    expect(draft.paragraphs[0].tokens.filter((t) => t.w).map((t) => t.lemmaId)).toEqual([
+      "uz:бир", "uz:бор", "uz:экан", "uz:бир", "uz:йўқ", "uz:экан",
+    ]);
+    expect(draft.warnings).toBeUndefined();
+  });
+
+  it("fails with the tale and paragraph range when a half still hits max_tokens", async () => {
+    const { llm } = fakeLlm({
+      lemmas: () => {
+        throw new MaxTokensError("cut");
+      },
+    });
+    await expect(prepareTale(raw(), llm, {})).rejects.toThrow(/uz-ur-tuqmoq: lemmas for paragraph 1 .*max_tokens/);
+  });
+
+  it("re-requests glossary placeholders left empty by an earlier run", async () => {
+    const placeholder: DraftGlossary = {
+      "uz:тузоқ": {
+        id: "uz:тузоқ", lemma: "тузоқ", people: "uz", kind: "word",
+        kk: "", uz: "тузоқ", tt: "", kg: "", meaningKk: "", cognate: false, key: false,
+      },
+    };
+    const { llm, calls } = fakeLlm({ keys: () => ({ lemmas: ["тузоқ"] }) });
+    const { newEntries } = await prepareTale(raw(), llm, placeholder);
+    const requested = calls.filter((c) => c.name === "glossary").flatMap((c) => c.input.lemmas.map((l: any) => l.lemma));
+    expect(requested).toContain("тузоқ");
+    expect(newEntries["uz:тузоқ"]).toMatchObject({ kk: "kk-тузоқ", key: true });
+  });
+
   it("asks for a Kyrgyz title suggestion for kg-akyldy-kelin", async () => {
     const { llm, calls } = fakeLlm({
       fixes: (input) => ({ fixes: [], ...(input.wantTitle ? { titleSuggestion: "Акылдуу келин" } : {}) }),
@@ -324,6 +398,27 @@ describe("run (CLI)", () => {
     await expect(run({ only: "xx-missing", force: false, llm: f.llm, rawDir, draftDir, log: () => {} })).rejects.toThrow(
       "Unknown slug",
     );
+  });
+});
+
+describe("run (usage)", () => {
+  it("prints a per-tale and a run token total", async () => {
+    const rawDir = mkdtempSync(path.join(tmpdir(), "raw-"));
+    const draftDir = path.join(mkdtempSync(path.join(tmpdir(), "out-")), "draft");
+    writeFileSync(path.join(rawDir, "uz-ur-tuqmoq.json"), JSON.stringify(raw()));
+    const usage = new Usage();
+    const f = fakeLlm();
+    const llm: LlmClient = {
+      async parse(args) {
+        usage.record({ label: args.schema.description ?? "", inputTokens: 1000, outputTokens: 100, cached: false });
+        return f.llm.parse(args);
+      },
+    };
+    const lines: string[] = [];
+    await run({ only: "uz-ur-tuqmoq", force: false, llm, rawDir, draftDir, log: (s) => lines.push(s), usage });
+    const n = f.calls.length;
+    expect(lines.some((l) => l.startsWith("uz-ur-tuqmoq: usage") && l.includes(`${n} calls`))).toBe(true);
+    expect(lines.at(-1)).toBe(`run total: ${n} calls (0 cached), ${(n * 1000).toLocaleString("en-US")} input + ${n * 100} output tokens`);
   });
 });
 
