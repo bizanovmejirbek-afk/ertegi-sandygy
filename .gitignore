@@ -6,3 +6,5 @@ node_modules/
 test-results/
 playwright-report/
 ~$*.xlsx
+next-env.d.ts
+*.tsbuildinfo
