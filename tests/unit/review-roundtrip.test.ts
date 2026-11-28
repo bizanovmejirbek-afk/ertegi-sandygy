@@ -129,8 +129,39 @@ describe("tale workbook", () => {
     expect(r.fixes[0].accepted).toBe(false);
     expect(r.paragraphs[1].text).toBe("Акылдуу келин айтты: «Мен барам».");
     expect(r.paragraphs[1].tokens.map((t) => t.t).join("")).toBe(r.paragraphs[1].text);
-    expect(r.paragraphs[1].tokens.every((t) => !t.w || t.lemmaId)).toBe(true);
+    expect(r.paragraphs[1].tokens.filter((t) => t.w && t.lemmaId).map((t) => t.t)).toEqual(["айтты", "Мен", "барам"]);
+    expect(r.paragraphs[1].tokens.slice(0, 3).every((t) => !t.lemmaId)).toBe(true);
     expect(r.units.every((u) => r.paragraphs[u.para].tokens[u.from]?.w)).toBe(true);
+  });
+
+  it("composes two rejected fixes in one paragraph", async () => {
+    const p = "Ақылды келін айтты: «Мен жақсы барам тезірек».";
+    const draft = fixture();
+    draft.paragraphs[1] = { text: p, tokens: tok(p), kk: "x" };
+    draft.fixes = [
+      { para: 1, original: "Акылдуу келин", fixed: "Ақылды келін", reason: "а" },
+      { para: 1, original: "бардым", fixed: "барам", reason: "б" },
+    ];
+    const ti = (w: string) => draft.paragraphs[1].tokens.findIndex((t) => t.t === w);
+    draft.units = [{ id: "u0", para: 1, from: ti("тезірек"), to: ti("тезірек"), lemmaId: "kg:тезірек" }];
+    draft.hidden = [{ id: "h0", para: 1, after: ti("тезірек"), icon: "🌙", nameKk: "Ай" }];
+    const file = path.join(dir, "two.xlsx");
+    await exportTale(draft, file);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(file);
+    const fx = wb.getWorksheet("Түзетулер")!;
+    fx.getRow(2).getCell(5).value = "жоқ";
+    fx.getRow(3).getCell(5).value = "жоқ";
+    await wb.xlsx.writeFile(file);
+    const r = await readTaleReview(file, draft);
+    expect(r.paragraphs[1].text).toBe("Акылдуу келин айтты: «Мен жақсы бардым тезірек».");
+    const toks = r.paragraphs[1].tokens;
+    expect(toks.map((t) => t.t).join("")).toBe(r.paragraphs[1].text);
+    expect(toks[r.hidden[0].after].t).toBe("тезірек");
+    expect(toks[r.units[0].from].t).toBe("тезірек");
+    expect(toks.find((t) => t.t === "тезірек")!.lemmaId).toBe("kg:тезірек");
+    expect(toks.find((t) => t.t === "бардым")!.lemmaId).toBeUndefined();
+    expect(toks.find((t) => t.t === "айтты")!.lemmaId).toBeUndefined();
   });
 
   it("reads edited title, warning, cover and short version", async () => {

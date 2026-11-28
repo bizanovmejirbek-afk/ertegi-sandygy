@@ -107,7 +107,7 @@ function retokenize(old: Token[], text: string, people: string): Remap {
     if (!t.w) return t;
     if (i < pre) return { ...t, lemmaId: old[i].lemmaId };
     if (i >= fresh.length - suf) return { ...t, lemmaId: old[i - delta].lemmaId };
-    return { ...t, lemmaId: `${people}:${t.t.trim().toLowerCase()}` };
+    return { t: t.t, w: t.w }; // changed span: no lemmaId
   }).map((t) => (t.lemmaId === undefined ? { t: t.t, w: t.w } : t));
   const changedEnd = fresh.length - suf; // first untouched token of the tail
   const map = (i: number) => (i < pre ? i : i >= old.length - suf ? i + delta : null);
@@ -181,16 +181,19 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
   let hidden: ReviewedTale["hidden"] = [];
   let secrets: ReviewedTale["secrets"] = [];
   const remaps = new Map<number, Remap>();
+  const restored = new Map<number, string>();
   for (const f of fixes) {
     if (f.accepted || !f.original || !f.fixed) continue;
-    const p = paragraphs[f.para];
-    if (!p) continue;
-    const i = p.text.indexOf(f.fixed);
+    const cur = restored.get(f.para) ?? paragraphs[f.para]?.text;
+    if (cur === undefined) continue;
+    const i = cur.indexOf(f.fixed);
     if (i < 0) continue; // text was changed since; nothing to restore
-    const text = p.text.slice(0, i) + f.original + p.text.slice(i + f.fixed.length);
-    const rm = retokenize(p.tokens, text, draft.people);
-    remaps.set(f.para, rm);
-    paragraphs = paragraphs.map((q, k) => (k === f.para ? { ...q, text, tokens: rm.tokens } : q));
+    restored.set(f.para, cur.slice(0, i) + f.original + cur.slice(i + f.fixed.length));
+  }
+  for (const [para, text] of restored) {
+    const rm = retokenize(draft.paragraphs[para].tokens, text, draft.people);
+    remaps.set(para, rm);
+    paragraphs = paragraphs.map((q, k) => (k === para ? { ...q, text, tokens: rm.tokens } : q));
   }
   if (remaps.size) {
     units = draft.units.flatMap((u) => {
