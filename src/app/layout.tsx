@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: "Ертегі сандығы" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="kk" className={`${lora.variable} ${nunito.variable}`}>
+    <html lang="kk" data-scroll-behavior="smooth" className={`${lora.variable} ${nunito.variable}`}>
       <body>
         <Header />
         {children}
