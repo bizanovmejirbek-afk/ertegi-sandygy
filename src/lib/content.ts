@@ -1,3 +1,4 @@
+import "server-only";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { SOURCES } from "../../content/sources";
@@ -82,6 +83,4 @@ export async function getGlossaryFor(tale: Tale): Promise<Glossary> {
   return out;
 }
 
-export function sozdikqorUrl(kk: string): string {
-  return `https://sozdikqor.kz/search?q=${encodeURIComponent(kk)}`;
-}
+export { sozdikqorUrl } from "./sozdikqor";
