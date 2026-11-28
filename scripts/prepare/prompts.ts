@@ -107,7 +107,7 @@ export const LemmasSchema = z
     paragraphs: z.array(
       z.object({
         para: z.number().int(),
-        lemmas: z.array(z.object({ index: z.number().int(), lemma: z.string() })),
+        lemmas: z.array(z.object({ index: z.number().int(), word: z.string(), lemma: z.string() })),
       }),
     ),
     units: z.array(
@@ -129,7 +129,8 @@ export function lemmasPrompt(args: { people: People; paragraphs: ParaWords[] }):
 You lemmatize ${lang} text. The input gives, for each paragraph, its words with their token indexes \
 (indexes skip spaces and punctuation, so they are not consecutive).
 
-For EVERY word of every paragraph return \`{ index, lemma }\` with the same index. The lemma is the \
+For EVERY word of every paragraph return \`{ index, word, lemma }\`: \`index\` and \`word\` copied exactly \
+from the same input pair (the word is checked against the index, so never shift them), plus its lemma. The lemma is the \
 dictionary form of the word in ${lang}, in the same Cyrillic script: remove case, possessive, plural and \
 personal endings; nouns and adjectives in the nominative singular; verbs in the dictionary form that ${lang} \
 dictionaries use. Write lemmas in lower case, except proper names (people, places), which keep their capital \

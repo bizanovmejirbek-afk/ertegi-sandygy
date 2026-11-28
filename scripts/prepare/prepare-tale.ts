@@ -176,23 +176,34 @@ export async function prepareTale(
       words: paragraphs[para].tokens.flatMap((t, index) => (t.w ? [{ index, word: t.t }] : [])),
     }));
     const out = await llm.parse({ ...P.lemmasPrompt({ people, paragraphs: input }), schema: P.LemmasSchema });
-    const got = new Map<string, string>();
+    const got = new Map<string, { word: string; lemma: string }>();
     for (const p of out.paragraphs)
-      for (const l of p.lemmas) if (l.lemma.trim()) got.set(`${p.para}:${l.index}`, l.lemma.trim());
+      for (const l of p.lemmas)
+        if (l.lemma.trim()) got.set(`${p.para}:${l.index}`, { word: l.word.trim(), lemma: l.lemma.trim() });
     for (const { para } of batch) {
       const missing: string[] = [];
+      const mismatched: string[] = [];
       paragraphs[para].tokens.forEach((tok, index) => {
         if (!tok.w) return;
-        let lemma = got.get(`${para}:${index}`);
-        if (!lemma) {
+        const hit = got.get(`${para}:${index}`);
+        let lemma: string;
+        if (hit && hit.word.toLowerCase() === tok.t.toLowerCase()) {
+          lemma = hit.lemma;
+        } else {
+          // Missing, or the echoed word is not the word at this index (shifted index): never mislink.
           lemma = tok.t.toLowerCase();
-          missing.push(tok.t);
+          if (hit) mismatched.push(`${tok.t} (got «${hit.word}»)`);
+          else missing.push(tok.t);
         }
         tok.lemmaId = lemmaId(people, lemma);
         register(tok.lemmaId, { lemma, kind: "word", example: snippet(paragraphs[para].tokens, index) });
       });
       if (missing.length)
         warnings.push(`paragraph ${para}: no lemma for ${missing.length} word(s), used the word itself: ${missing.join(", ")}`);
+      if (mismatched.length)
+        warnings.push(
+          `paragraph ${para}: lemma index did not match the word for ${mismatched.length} word(s), used the word itself: ${mismatched.join(", ")}`,
+        );
     }
     const inBatch = new Set(batch.map((b) => b.para));
     for (const u of out.units) {

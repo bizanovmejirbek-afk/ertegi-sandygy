@@ -24,7 +24,7 @@ const defaultHandlers: Record<string, Handler> = {
   lemmas: (input) => ({
     paragraphs: input.paragraphs.map((p: any) => ({
       para: p.para,
-      lemmas: p.words.map((w: any) => ({ index: w.index, lemma: w.word.toLowerCase() })),
+      lemmas: p.words.map((w: any) => ({ index: w.index, word: w.word, lemma: w.word.toLowerCase() })),
     })),
     units: [],
   }),
@@ -213,7 +213,7 @@ describe("prepareTale", () => {
       lemmas: (input) => ({
         paragraphs: input.paragraphs.map((p: any) => ({
           para: p.para,
-          lemmas: p.words.slice(1).map((w: any) => ({ index: w.index, lemma: w.word.toLowerCase() })),
+          lemmas: p.words.slice(1).map((w: any) => ({ index: w.index, word: w.word, lemma: w.word.toLowerCase() })),
         })),
         units: [],
       }),
@@ -222,6 +222,27 @@ describe("prepareTale", () => {
     expect(draft.paragraphs[1].tokens[0].lemmaId).toBe("uz:чол");
     expect(newEntries["uz:чол"]).toBeDefined();
     expect(draft.warnings?.some((w) => w.includes("Чол"))).toBe(true);
+  });
+
+  it("rejects lemmas whose echoed word does not match the token at that index", async () => {
+    const { llm } = fakeLlm({
+      lemmas: (input) => ({
+        paragraphs: input.paragraphs.map((p: any) => ({
+          para: p.para,
+          // index shifted by one word: each lemma lands on the next word's index
+          lemmas: p.words.map((w: any, i: number) => ({
+            index: p.words[i + 1]?.index ?? w.index + 2,
+            word: w.word,
+            lemma: `l-${w.word.toLowerCase()}`,
+          })),
+        })),
+        units: [],
+      }),
+    });
+    const { draft } = await prepareTale(raw(), llm, {});
+    const ids = draft.paragraphs[1].tokens.filter((t) => t.w).map((t) => t.lemmaId);
+    expect(ids).toEqual(["uz:чол", "uz:тузоқ", "uz:қўйибди"]);
+    expect(draft.warnings?.some((w) => w.includes("paragraph 1") && w.includes("тузоқ"))).toBe(true);
   });
 
   it("keeps valid phrase units, makes glossary entries for them and drops invalid ones", async () => {
