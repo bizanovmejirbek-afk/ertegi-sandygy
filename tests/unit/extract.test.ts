@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { extractFile } from "../../scripts/extract";
+import { extractFile, splitParagraph } from "../../scripts/extract";
 import { SOURCES } from "../../content/sources";
 import type { RawTale } from "../../scripts/extract";
 
@@ -34,5 +34,23 @@ describe("extractFile over the real docx files", () => {
     for (const t of tales) for (const p of t.paragraphs) expect(p.trim()).not.toBe("");
     expect(get("uz-oltin-tarvuz").title).toBe("Олтин Тарвуз");
     expect(get("tt-bayansylu").title).toBe("Баянсылу — Кузы Көрпә");
+  });
+
+  it("splits long paragraphs at sentence boundaries", () => {
+    expect(get("tt-altyn-balyk").paragraphs.length).toBeGreaterThan(8);
+    const single = (p: string) => p.split(/(?<=[.!?…]["»”]?)\s+/u).length === 1;
+    for (const t of tales)
+      for (const p of t.paragraphs) if (p.length > 1500) expect(single(p)).toBe(true);
+  });
+  it("splitParagraph preserves text and never splits mid-sentence", () => {
+    const text = Array.from({ length: 200 }, (_, i) => `Сөйлем нөмірі ${i} бар.`).join("  ") + " «Ұр!» деді.";
+    const chunks = splitParagraph(text);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.join(" ")).toBe(text.replace(/\s+/g, " "));
+    for (const c of chunks) expect(c.length).toBeLessThanOrEqual(900);
+    expect(chunks.every((c) => /[.!?…]["»]?$/.test(c))).toBe(true);
+    const longSentence = "слово ".repeat(400).trim() + ".";
+    expect(splitParagraph(longSentence)).toEqual([longSentence]);
+    expect(splitParagraph("қысқа.")).toEqual(["қысқа."]);
   });
 });

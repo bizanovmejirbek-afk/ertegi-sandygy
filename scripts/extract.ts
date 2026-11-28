@@ -26,6 +26,28 @@ const decodeEntities = (s: string) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&amp;/g, "&");
 
+export const MAX_PARAGRAPH = 1500;
+const TARGET_CHUNK = 900;
+
+/** Split an over-long paragraph at sentence boundaries into ~600-900 char chunks. */
+export function splitParagraph(text: string): string[] {
+  if (text.length <= MAX_PARAGRAPH) return [text];
+  const flat = text.replace(/\s+/g, " ").trim();
+  const sentences = flat.split(/(?<=[.!?…]["»”“']?)\s+/u);
+  const chunks: string[] = [];
+  let cur = "";
+  for (const sent of sentences) {
+    if (cur && cur.length + 1 + sent.length > TARGET_CHUNK) {
+      chunks.push(cur);
+      cur = sent;
+    } else {
+      cur = cur ? `${cur} ${sent}` : sent;
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
 const isCollectorNote = (p: string) =>
   /^\(.*\)$/s.test(p) && p.includes("язып алынды");
 
@@ -57,7 +79,7 @@ export async function extractFile(file: string, spec: SourceSpec): Promise<RawTa
       current.collectorNote = current.collectorNote ? `${current.collectorNote} ${p}` : p;
       continue;
     }
-    current.paragraphs.push(p);
+    current.paragraphs.push(...splitParagraph(p));
   }
   return spec.tales.map((t) => out.get(t.slug)).filter((t): t is RawTale => !!t);
 }
