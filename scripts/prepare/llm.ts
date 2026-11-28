@@ -10,7 +10,21 @@ export interface LlmClient {
   parse<T>(args: { system: string; user: string; schema: z.ZodType<T> }): Promise<T>;
 }
 
-export const MODEL = "claude-opus-5-5";
+/** Short names accepted in PREPARE_MODEL (.env or shell). Default: the most accurate model. */
+export const MODELS = {
+  opus: "claude-opus-5-5",
+  sonnet: "claude-sonnet-5-5",
+  haiku: "claude-haiku-5-5",
+} as const;
+
+export function pickModel(name: string | undefined): string {
+  const key = (name ?? "opus").trim().toLowerCase() || "opus";
+  const model = MODELS[key as keyof typeof MODELS];
+  if (!model) throw new Error(`PREPARE_MODEL must be one of ${Object.keys(MODELS).join(", ")} (got «${name}»)`);
+  return model;
+}
+
+export const MODEL = pickModel(process.env.PREPARE_MODEL);
 export const MAX_TOKENS = 16000;
 
 /** The answer was cut at max_tokens; the caller may retry with a smaller request. */

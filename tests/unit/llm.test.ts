@@ -101,3 +101,14 @@ describe("Usage", () => {
     expect(formatTotals(u.total)).toBe("3 calls (1 cached), 1,500 input + 250 output tokens");
   });
 });
+
+describe("pickModel", () => {
+  it("defaults to opus and accepts short names", async () => {
+    const { pickModel } = await import("../../scripts/prepare/llm");
+    expect(pickModel(undefined)).toBe("claude-opus-5-5");
+    expect(pickModel("")).toBe("claude-opus-5-5");
+    expect(pickModel("Haiku")).toBe("claude-haiku-5-5");
+    expect(pickModel("sonnet")).toBe("claude-sonnet-5-5");
+    expect(() => pickModel("gpt")).toThrow(/PREPARE_MODEL/);
+  });
+});
