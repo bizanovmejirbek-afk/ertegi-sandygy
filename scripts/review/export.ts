@@ -1,9 +1,9 @@
 import ExcelJS from "exceljs";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import type { DraftGlossary, DraftTale } from "../prepare/prepare-tale";
 import { DraftGlossarySchema, DraftTaleSchema } from "../prepare/prepare-tale";
+import { isMain } from "../lib/is-main";
 import {
   AI_WARNING_PREFIX, FIX_FILL, GENERAL, HEAD, KIND_HIDDEN, KIND_NAME, KIND_SECRET, PEOPLE_NAME, SHEET, YES,
 } from "./sheets";
@@ -126,7 +126,7 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main(process.argv.slice(2)).catch((e) => {
     console.error(e instanceof Error ? e.message : e);
     process.exit(1);

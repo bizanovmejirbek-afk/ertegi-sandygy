@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { People } from "../src/content/schema";
 import { SOURCES, type SourceSpec } from "../content/sources";
+import { isMain } from "./lib/is-main";
 
 export type RawTale = {
   slug: string;
@@ -95,6 +96,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main();
 }

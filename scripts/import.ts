@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { GlossarySchema, TaleSchema, type Glossary, type Paragraph, type Tale, type Token } from "../src/content/schema";
 import { tokenize } from "../src/content/tokenize";
 import { DraftTaleSchema } from "./prepare/prepare-tale";
+import { isMain } from "./lib/is-main";
 import { readGlossaryReview, readTaleReview, type ReviewedTale } from "./review/read";
 
 /* ---------- buildTale: reviewed (Excel) -> site format. Only verified rows get through. ---------- */
@@ -119,6 +119,6 @@ async function main(): Promise<number> {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMain(import.meta.url)) {
   main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
 }

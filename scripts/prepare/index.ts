@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { SOURCES } from "../../content/sources";
 import type { RawTale } from "../extract";
+import { isMain } from "../lib/is-main";
 import { anthropicLlm, type LlmClient } from "./llm";
 import { DraftGlossarySchema, DraftTaleSchema, prepareTale, type DraftGlossary } from "./prepare-tale";
 
@@ -71,6 +72,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main();
 }
