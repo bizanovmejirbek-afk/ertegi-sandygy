@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { extractFile, splitParagraph } from "../../scripts/extract";
+import { dropFootnoteSup, extractFile, splitParagraph, stripFootnoteDigits } from "../../scripts/extract";
 import { SOURCES } from "../../content/sources";
 import type { RawTale } from "../../scripts/extract";
 
@@ -52,5 +52,33 @@ describe("extractFile over the real docx files", () => {
     const longSentence = "слово ".repeat(400).trim() + ".";
     expect(splitParagraph(longSentence)).toEqual([longSentence]);
     expect(splitParagraph("қысқа.")).toEqual(["қысқа."]);
+  });
+
+  it("removes footnote digits glued into the Tatar text", () => {
+    const t = get("tt-bayansylu").paragraphs.join(" ");
+    expect(t).toContain("Ак кан белән кара кан булган.");
+    expect(t).toContain("яу шайманнарын тагып");
+    expect(t).toContain("Ач бүрегә емь булсын,");
+    expect(get("tt-altyn-balyk").paragraphs.join(" ")).toContain("дию пәрие бәкәлдән җиргә керә");
+    for (const tale of tales)
+      for (const p of tale.paragraphs) expect(p).not.toMatch(/\p{L} ?\d{1,2}(?!\d)/u);
+  });
+});
+
+describe("footnote marks", () => {
+  it("drops a <sup> that holds only a 1-2 digit number", () => {
+    expect(dropFootnoteSup("<p>Ак кан<sup>1</sup> белән <sup> 12 </sup>x<sup>a</sup><sup>123</sup></p>")).toBe(
+      "<p>Ак кан белән x<sup>a</sup><sup>123</sup></p>",
+    );
+  });
+  it("drops 1-2 digit numbers glued to or standing after a word", () => {
+    expect(stripFootnoteDigits("Ак кан 1 белән")).toBe("Ак кан белән");
+    expect(stripFootnoteDigits("шайманнарын1 тагып")).toBe("шайманнарын тагып");
+    expect(stripFootnoteDigits("емь 1 булсын, - Җиңгәсе")).toBe("емь булсын, - Җиңгәсе");
+    expect(stripFootnoteDigits("бәкәлдән12.")).toBe("бәкәлдән.");
+    // Not footnote marks: numbered headings, years, numbers that start a sentence.
+    expect(stripFootnoteDigits("2. Тазша бала")).toBe("2. Тазша бала");
+    expect(stripFootnoteDigits("1925 елда")).toBe("1925 елда");
+    expect(stripFootnoteDigits("Ул 1925 елда")).toBe("Ул 1925 елда");
   });
 });

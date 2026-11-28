@@ -27,6 +27,19 @@ const decodeEntities = (s: string) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&amp;/g, "&");
 
+/** Footnote reference marks: a <sup> that holds only a 1-2 digit number. */
+export const dropFootnoteSup = (html: string) => html.replace(/<sup>\s*\d{1,2}\s*<\/sup>/gi, "");
+
+/**
+ * Footnote marks typed as plain text (the Tatar file has «Ак кан 1 белән», «шайманнарын1 тагып»):
+ * a 1-2 digit number glued to the end of a word, or standing alone right after a word and before
+ * a space or punctuation. Numbers that start a sentence, years and «2.» headings are left alone.
+ */
+export const stripFootnoteDigits = (text: string) =>
+  text
+    .replace(/(?<=\p{L})\d{1,2}(?=[\s,.;:!?»"”)]|$)/gu, "")
+    .replace(/(?<=\p{L}) \d{1,2}(?=[ ,;:])/gu, "");
+
 export const MAX_PARAGRAPH = 1500;
 const TARGET_CHUNK = 900;
 
@@ -57,10 +70,10 @@ export async function extractFile(file: string, spec: SourceSpec): Promise<RawTa
   // mammoth.extractRawText silently drops <w:br/> soft line breaks (the Kyrgyz file
   // glues lines together with them), so go through HTML: <p> = paragraph, <br> = line.
   const { value: html } = await mammoth.convertToHtml({ path: abs });
-  const paras = html
+  const paras = dropFootnoteSup(html)
     .replace(/<br\s*\/?>/gi, "\n")
     .split(/<\/p>/i)
-    .map((chunk) => decodeEntities(chunk.replace(/<[^>]*>/g, "")))
+    .map((chunk) => stripFootnoteDigits(decodeEntities(chunk.replace(/<[^>]*>/g, ""))))
     .flatMap((p) => p.split("\n"))
     .map((p) => p.trim())
     .filter((p) => p !== "");
