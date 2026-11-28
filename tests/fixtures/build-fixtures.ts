@@ -1,0 +1,85 @@
+// Regenerates tests/fixtures/content/*: site-format Tale/Glossary JSON for the e2e tests.
+// Run: npx tsx tests/fixtures/build-fixtures.ts
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { GlossarySchema, TaleSchema, type GlossaryEntry, type Paragraph, type People, type Tale } from "../../src/content/schema";
+import { tokenize } from "../../src/content/tokenize";
+import { validateContent } from "../../scripts/import";
+
+const root = path.resolve(import.meta.dirname, "..", "..");
+const out = path.join(root, "tests", "fixtures", "content");
+const raw = (slug: string): string[] => JSON.parse(readFileSync(path.join(root, "content", "raw", `${slug}.json`), "utf8")).paragraphs;
+
+const entry = (p: Partial<GlossaryEntry> & Pick<GlossaryEntry, "id" | "people" | "kk" | "meaningKk">): GlossaryEntry => ({
+  lemma: p.id.split(":")[1], kind: "word", uz: "", tt: "", kg: "", cognate: false, key: false, verified: false, ...p,
+});
+
+const glossary = GlossarySchema.parse(Object.fromEntries([
+  entry({ id: "uz:тузоқ", people: "uz", kk: "тұзақ", kg: "тузак", tt: "тозак", uz: "тузоқ",
+    meaningKk: "Аң мен құсты ұстауға арналған ілмек, тор.", cognate: true, key: true, verified: true }),
+  entry({ id: "uz:пойламоқ", people: "uz", kk: "тору", meaningKk: "тексерілуде" }),
+  entry({ id: "uz:чол", people: "uz", kk: "шал", uz: "чол", kg: "чал", meaningKk: "Қарт ер адам.", cognate: true, key: true, verified: true }),
+  entry({ id: "uz:кампир", people: "uz", kk: "кемпір", uz: "кампир", kg: "кемпир", meaningKk: "Қарт әйел.", cognate: true, key: true, verified: true }),
+  entry({ id: "uz:лайлак", people: "uz", kk: "лайлақ", uz: "лайлак", meaningKk: "Ұзын аяқты, ақ құс.", cognate: true, key: true, verified: true }),
+  entry({ id: "kz:шал", people: "kz", kk: "шал", uz: "чол", kg: "чал", meaningKk: "Қарт ер адам.", cognate: true, key: true, verified: true }),
+  entry({ id: "kz:сөз", people: "kz", kk: "сөз", meaningKk: "тексерілуде" }),
+  entry({ id: "tt:сүз", people: "tt", kk: "сөз", meaningKk: "тексерілуде" }),
+].map((e) => [e.id, e])));
+
+const minutes = (ps: string[]) => Math.max(1, Math.ceil(ps.join(" ").split(/\s+/).length / 90));
+const para = (text: string, link: (w: string) => string | undefined, kk?: string): Paragraph => ({
+  tokens: tokenize(text).map((t) => {
+    const id = t.w ? link(t.t.toLowerCase()) : undefined;
+    return id ? { ...t, lemmaId: id } : t;
+  }),
+  ...(kk ? { kk } : {}),
+});
+const base = (slug: string, people: People, title: string, titleKk: string, texts: string[]) => ({
+  slug, people, title, titleKk, readingMinutes: minutes(texts),
+  units: [], hidden: [], secrets: [], quiz: [], know: [],
+});
+
+const uzTexts = raw("uz-ur-tuqmoq").slice(0, 4);
+const uzLink = (w: string) =>
+  w.startsWith("тузоқ") ? "uz:тузоқ" : w === "пойлаб" ? "uz:пойламоқ" : w === "чол" ? "uz:чол"
+  : w === "кампир" ? "uz:кампир" : w.startsWith("лайлак") ? "uz:лайлак" : undefined;
+const uzKk = [
+  "Бір болған, бір болмаған, бір кемпір мен бір шал болыпты. Олар аңшылықпен күн көріпті. Бір күні шал тұзақ торып отырса, тұзаққа үлкен бір лайлақ түсіпті.",
+  "— Шал, мен лайлақтардың басшысымын, мені жіберіп жібер, не тілесең, соны беремін, — депті.",
+  "Шал лайлақты жіберіп жіберіпті. Ертеңіне лайлақтың сыйлығын алуға жолға шығыпты.",
+];
+const tuqmoq: Tale = {
+  ...base("uz-ur-tuqmoq", "uz", "Ур, Туқмоқ!", "Ұр, тоқпағым!", uzTexts),
+  twinOf: "kz-ur-toqpaq",
+  paragraphs: uzTexts.map((t, i) => para(t, uzLink, uzKk[i])),
+  know: [{ image: "/know/laylak.jpg", credit: "Zeynel Cebeci, CC BY-SA 4.0", textKk: "Лайлақ — ұзын аяқты, ақ құс. Өзбекше де «лайлак»!" }],
+};
+
+const kzTexts = raw("kz-ur-toqpaq").slice(0, 3);
+const toqpaq: Tale = {
+  ...base("kz-ur-toqpaq", "kz", "Ұр, тоқпағым, ұр!", "Ұр, тоқпағым, ұр!", kzTexts),
+  twinOf: "uz-ur-tuqmoq",
+  paragraphs: kzTexts.map((t) => para(t, (w) => (w === "шал" ? "kz:шал" : undefined))),
+};
+
+const ttTexts = raw("tt-ugi-kyz").slice(0, 3);
+const ugi: Tale = {
+  ...base("tt-ugi-kyz", "tt", "Үги кыз", "Өгей қыз", ttTexts),
+  warning: "Бұл мұңды ертегі",
+  paragraphs: ttTexts.map((t) => para(t, () => "tt:сүз")),
+};
+
+const ayazTexts = raw("kz-ayaz-bi");
+const ayaz: Tale = {
+  ...base("kz-ayaz-bi-long", "kz", "Аяз би (ұзын)", "Аяз би (ұзын)", ayazTexts),
+  paragraphs: ayazTexts.map((t) => para(t, () => "kz:сөз")),
+};
+
+const tales = [tuqmoq, toqpaq, ugi, ayaz].map((t) => TaleSchema.parse(t));
+const errors = validateContent(tales, glossary);
+if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+
+mkdirSync(path.join(out, "tales"), { recursive: true });
+for (const t of tales) writeFileSync(path.join(out, "tales", `${t.slug}.json`), JSON.stringify(t) + "\n");
+writeFileSync(path.join(out, "glossary.json"), JSON.stringify(glossary, null, 2) + "\n");
+console.log(`Wrote ${tales.length} tales and ${Object.keys(glossary).length} glossary entries to ${out}`);
