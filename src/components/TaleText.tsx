@@ -138,7 +138,7 @@ export function TaleText({ people, paragraphs, short, units, glossary }: Props) 
   }, []);
 
   const pill =
-    "cursor-pointer rounded-full px-4 py-2 font-ui text-[15px] font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+    "cursor-pointer rounded-full px-4 py-2 font-ui text-[15px] font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
   return (
     <div>
@@ -283,7 +283,7 @@ const Para = memo(function Para({ p, pi, glossary, units, translatable, showKk, 
             aria-expanded={showKk}
             aria-controls={showKk ? kkId : undefined}
             onClick={() => onToggleKk(pi)}
-            className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-paper-2 bg-paper px-3.5 py-1.5 font-ui text-[14px] leading-none font-extrabold text-muted hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-paper-2 bg-paper px-3.5 py-1.5 font-ui text-[14px] leading-none font-extrabold text-muted hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             қазақшасы
             <span aria-hidden="true" className={`text-[11px] transition-transform ${showKk ? "rotate-180" : ""}`}>

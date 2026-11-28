@@ -16,7 +16,7 @@ export function TaleCover({ tale }: { tale: TaleSummary }) {
   return (
     <Link
       href={`/ertegi/${tale.slug}`}
-      className={`group relative flex aspect-[2/3] flex-col overflow-hidden rounded-[14px] shadow-[0_10px_24px_-14px_rgba(43,33,24,.6)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_16px_30px_-14px_rgba(43,33,24,.7)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-gold motion-safe:hover:-translate-y-1 ${
+      className={`group relative flex aspect-[2/3] flex-col overflow-hidden rounded-[14px] shadow-[0_10px_24px_-14px_rgba(43,33,24,.6)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_16px_30px_-14px_rgba(43,33,24,.7)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus motion-safe:hover:-translate-y-1 ${
         photo ? "bg-[#3a2c20]" : "bg-paper-2"
       }`}
     >
@@ -86,8 +86,8 @@ export function TaleCover({ tale }: { tale: TaleSummary }) {
         {!photo && <GoldRule />}
         {tale.warning && (
           <span
-            className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] leading-snug font-bold ${
-              photo ? "bg-[rgba(255,248,236,.92)] text-ink" : "border border-gold/40 bg-paper/90 text-muted"
+            className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-xs leading-snug font-bold ${
+              photo ? "bg-[rgba(255,248,236,.92)] text-ink" : "border border-gold/40 bg-paper/90 text-ink"
             }`}
           >
             {tale.warning}

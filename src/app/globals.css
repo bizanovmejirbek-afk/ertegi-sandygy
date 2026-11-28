@@ -6,6 +6,7 @@
   --color-ink: #2b2118;
   --color-muted: #6e5e4e;
   --color-gold: #b8892f;
+  --color-focus: #8c6420;
   --color-kz: #2a7f86;
   --color-uz: #2f4d8c;
   --color-tt: #4e7a3a;
@@ -70,7 +71,7 @@
     background-color: rgb(243 227 191 / 0.6);
   }
   .tale-word:focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-focus);
     outline-offset: 1px;
   }
   .tale-word[data-active] {

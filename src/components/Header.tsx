@@ -4,7 +4,10 @@ import Link from "next/link";
 export function Header() {
   return (
     <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-5 py-4">
-      <Link href="/" className="flex items-center gap-2.5 font-tale text-[22px] font-bold text-ink">
+      <Link
+        href="/"
+        className="flex min-h-11 items-center gap-2.5 rounded-md font-tale text-[22px] font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
         <svg viewBox="0 0 40 40" width={34} height={34} aria-hidden="true">
           <rect x="4" y="12" width="32" height="22" rx="3" fill="#B8892F" />
           <rect x="4" y="8" width="32" height="8" rx="3" fill="#8C6420" />
@@ -14,7 +17,10 @@ export function Header() {
         <span>Ертегі сандығы</span>
       </Link>
       <nav aria-label="Негізгі мәзір" className="flex gap-5 font-ui text-base font-bold text-muted">
-        <Link href="/" className="rounded-full px-3 py-2 hover:bg-paper-2 hover:text-ink">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center rounded-full px-3 py-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
           Ертегілер
         </Link>
       </nav>

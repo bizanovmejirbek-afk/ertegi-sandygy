@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { GlossaryEntry, People } from "@/content/schema";
 import { PEOPLE_INFO } from "@/content/peoples";
@@ -44,6 +44,7 @@ const isWide = () => typeof window.matchMedia === "function" && window.matchMedi
  */
 export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -57,6 +58,24 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
       if (e.key === "Escape") {
         e.preventDefault();
         onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !ref.current) return;
+      // Keep Tab inside the dialog: wrap from the last control to the first and back.
+      const items = Array.from(ref.current.querySelectorAll<HTMLElement>("button, a[href]"));
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!ref.current.contains(active) || active === ref.current) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
     const onClick = (e: MouseEvent) => {
@@ -106,31 +125,35 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
   }, [anchor, wide]);
 
   const verified = entry?.verified === true;
-  const link = sozdikqorUrl(entry ? entry.kk : surface.toLowerCase());
+  // An entry may have an empty Kazakh equivalent: fall back to the word itself.
+  const kkText = entry?.kk.trim() ?? "";
+  const link = sozdikqorUrl(kkText || surface.toLowerCase());
   const color = PEOPLE_INFO[people].color;
 
   const frame = wide
-    ? "absolute w-[340px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] rounded-2xl"
+    ? "absolute w-[340px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] rounded-2xl pb-4"
     : "fixed inset-x-0 bottom-0 max-h-[70vh] rounded-t-[22px] pb-[max(18px,env(safe-area-inset-bottom))]";
 
   const node = (
     <div
       ref={ref}
       role="dialog"
-      aria-label={surface}
+      aria-labelledby={titleId}
       tabIndex={-1}
-      className={`${frame} z-50 overflow-y-auto overscroll-contain border border-paper-2 border-t-4 bg-white px-[18px] pt-3.5 pb-4 font-ui text-[15px] text-ink shadow-[0_18px_40px_-16px_rgba(43,33,24,.55)] outline-none`}
+      className={`${frame} z-50 overflow-y-auto overscroll-contain border border-paper-2 border-t-4 bg-white px-[18px] pt-3.5 font-ui text-[15px] text-ink shadow-[0_18px_40px_-16px_rgba(43,33,24,.55)] outline-none`}
       style={{
         borderTopColor: color,
         ...(wide && anchor ? (pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: "hidden" }) : {}),
       }}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="m-0 min-w-0 pt-1 font-tale text-[26px] leading-tight font-bold break-words">{surface}</p>
+        <h2 id={titleId} className="m-0 min-w-0 pt-1 font-tale text-[26px] leading-tight font-bold break-words">
+          {surface}
+        </h2>
         <button
           type="button"
           onClick={onClose}
-          className="shrink-0 cursor-pointer rounded-full bg-paper px-4 py-2 text-[15px] font-extrabold text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="shrink-0 cursor-pointer rounded-full bg-paper px-4 py-2 text-[15px] font-extrabold text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Жабу
         </button>
@@ -180,9 +203,9 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
         </>
       ) : (
         <>
-          {entry && (
+          {kkText && (
             <p className="mt-3 mb-0 text-[16px]">
-              Қазақша: <b className="font-tale text-[18px] font-bold">{entry.kk}</b>
+              Қазақша: <b className="font-tale text-[18px] font-bold">{kkText}</b>
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -205,7 +228,7 @@ function SozdikqorLink({ href }: { href: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-block rounded-md py-1 font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+      className="inline-block rounded-md py-1 font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       Толығырақ → Сөздікқор
     </a>

@@ -50,7 +50,7 @@ export function Hero() {
           </p>
           <a
             href="#ertegiler"
-            className="inline-flex min-h-12 items-center rounded-full bg-gold px-6 py-3 text-lg font-extrabold text-white shadow-[0_8px_18px_-10px_rgba(0,0,0,.8)] transition-colors hover:bg-[#a37624] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#FFF3DA]"
+            className="inline-flex min-h-12 items-center rounded-full bg-gold px-6 py-3 text-lg font-extrabold text-ink shadow-[0_8px_18px_-10px_rgba(0,0,0,.8)] transition-colors hover:bg-[#c99a3d] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#FFF3DA]"
           >
             Оқуды бастау →
           </a>

@@ -94,6 +94,27 @@ describe("WordPopup", () => {
     expect(dialog.textContent).not.toContain("Қазақша:");
   });
 
+  it("empty kk: no «Қазақша:» line and the Sozdikqor link uses the lowercased word", () => {
+    render(<WordPopup entry={{ ...poylamoq, kk: "" }} surface="Пойлаб" people="uz" onClose={() => {}} />);
+    const dialog = screen.getByRole("dialog", { name: "Пойлаб" });
+    expect(dialog.textContent).not.toContain("Қазақша:");
+    const href = within(dialog).getByRole("link", { name: "Толығырақ → Сөздікқор" }).getAttribute("href");
+    expect(href).toBe(sozdikqorUrl("пойлаб"));
+  });
+
+  it("title is a heading and Tab wraps inside the dialog", () => {
+    render(<WordPopup entry={tuzoq} surface="тузоқ" people="uz" onClose={() => {}} />);
+    const dialog = screen.getByRole("dialog", { name: "тузоқ" });
+    expect(within(dialog).getByRole("heading", { name: "тузоқ" })).toBeTruthy();
+    const close = within(dialog).getByRole("button", { name: "Жабу" });
+    const link = within(dialog).getByRole("link", { name: "Толығырақ → Сөздікқор" });
+    link.focus();
+    expect(fireEvent.keyDown(document, { key: "Tab" })).toBe(false);
+    expect(document.activeElement).toBe(close);
+    expect(fireEvent.keyDown(document, { key: "Tab", shiftKey: true })).toBe(false);
+    expect(document.activeElement).toBe(link);
+  });
+
   it("«Жабу» and Escape call onClose", () => {
     const onClose = vi.fn();
     render(<WordPopup entry={tuzoq} surface="тузоқ" people="uz" onClose={onClose} />);

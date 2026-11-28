@@ -4,7 +4,7 @@ import { PEOPLES, PEOPLE_INFO } from "@/content/peoples";
 import type { People } from "@/content/schema";
 
 const chip =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] py-1.5 pr-3.5 pl-2 text-[14px] sm:pr-4 sm:text-[15px] font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold";
+  "inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] py-1.5 pr-3.5 pl-2 text-[14px] sm:pr-4 sm:text-[15px] font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const on = "border-ink bg-ink text-paper";
 const off = "border-paper-2 bg-white/85 text-ink hover:border-gold";
 
