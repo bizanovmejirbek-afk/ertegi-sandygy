@@ -112,3 +112,12 @@ describe("pickModel", () => {
     expect(() => pickModel("gpt")).toThrow(/PREPARE_MODEL/);
   });
 });
+
+describe("pickEffort", () => {
+  it("defaults to medium and validates", async () => {
+    const { pickEffort } = await import("../../scripts/prepare/llm");
+    expect(pickEffort(undefined)).toBe("medium");
+    expect(pickEffort("HIGH")).toBe("high");
+    expect(() => pickEffort("max")).toThrow(/PREPARE_EFFORT/);
+  });
+});

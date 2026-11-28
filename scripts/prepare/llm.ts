@@ -25,6 +25,15 @@ export function pickModel(name: string | undefined): string {
 }
 
 export const MODEL = pickModel(process.env.PREPARE_MODEL);
+
+const EFFORTS = ["low", "medium", "high"] as const;
+/** Thinking depth (PREPARE_EFFORT). Thinking is billed as output, so "medium" keeps cost down. */
+export function pickEffort(name: string | undefined): (typeof EFFORTS)[number] {
+  const v = (name ?? "medium").trim().toLowerCase() || "medium";
+  if (!(EFFORTS as readonly string[]).includes(v)) throw new Error(`PREPARE_EFFORT must be one of ${EFFORTS.join(", ")} (got «${name}»)`);
+  return v as (typeof EFFORTS)[number];
+}
+export const EFFORT = pickEffort(process.env.PREPARE_EFFORT);
 export const MAX_TOKENS = 16000;
 
 /** The answer was cut at max_tokens; the caller may retry with a smaller request. */
@@ -81,7 +90,7 @@ export function anthropicLlm(client: Anthropic = new Anthropic(), opts: Anthropi
   return {
     async parse<T>({ system, user, schema }: { system: string; user: string; schema: z.ZodType<T> }) {
       const label = schema.description ?? "output";
-      const file = cacheDir ? path.join(cacheDir, `${cacheKey(MODEL, system, user, label)}.json`) : undefined;
+      const file = cacheDir ? path.join(cacheDir, `${cacheKey(`${MODEL}:${EFFORT}`, system, user, label)}.json`) : undefined;
       if (file && existsSync(file)) {
         try {
           const hit = schema.safeParse(JSON.parse(readFileSync(file, "utf8")).output);
@@ -99,7 +108,7 @@ export function anthropicLlm(client: Anthropic = new Anthropic(), opts: Anthropi
         max_tokens: MAX_TOKENS,
         system,
         messages: [{ role: "user", content: user }],
-        output_config: { effort: "high", format: zodOutputFormat(schema) },
+        output_config: { effort: EFFORT, format: zodOutputFormat(schema) },
       });
       onCall?.({
         label,

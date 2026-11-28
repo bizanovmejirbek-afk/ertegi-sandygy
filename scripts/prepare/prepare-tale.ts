@@ -55,7 +55,7 @@ export type DraftTale = z.infer<typeof DraftTaleSchema>;
 export const BATCH_CHARS = 3000;
 /** Lemma answers are long (one JSON object per word), so their batches are smaller. */
 export const LEMMA_BATCH_CHARS = 1500;
-export const GLOSSARY_BATCH = 40;
+export const GLOSSARY_BATCH = 20;
 export const SHORT_VERSION_OVER = 12000;
 export const WORDS_PER_MINUTE = 90;
 const MEANING_MAX_WORDS = 15;
@@ -301,11 +301,23 @@ export async function prepareTale(
     if (existing && !existing.key && !requests.has(id)) newEntries[id] = { ...existing, key: true };
   }
   const askGlossary = async (ids: string[]) => {
+    // An answer cut at max_tokens is split in half and asked again, down to one lemma.
+    const askBatch = async (batch: string[]): Promise<z.infer<typeof P.GlossaryBatchSchema>> => {
+      try {
+        return await ask(`glossary (${batch.length} lemmas)`, {
+          ...P.glossaryPrompt({ people, title, lemmas: batch.map((id) => requests.get(id)!) }),
+          schema: P.GlossaryBatchSchema,
+        });
+      } catch (e) {
+        const cut = e instanceof Error && e.cause instanceof MaxTokensError;
+        if (!cut || batch.length < 2) throw e;
+        const mid = Math.ceil(batch.length / 2);
+        const [a, b] = [await askBatch(batch.slice(0, mid)), await askBatch(batch.slice(mid))];
+        return { ...a, entries: [...a.entries, ...b.entries] };
+      }
+    };
     for (const batch of chunk(ids, GLOSSARY_BATCH)) {
-      const out = await ask(`glossary (${batch.length} lemmas)`, {
-        ...P.glossaryPrompt({ people, title, lemmas: batch.map((id) => requests.get(id)!) }),
-        schema: P.GlossaryBatchSchema,
-      });
+      const out = await askBatch(batch);
       for (const e of out.entries) {
         const id = lemmaId(people, e.lemma);
         const req = requests.get(id);

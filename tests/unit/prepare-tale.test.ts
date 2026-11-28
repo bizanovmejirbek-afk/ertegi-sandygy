@@ -341,6 +341,22 @@ describe("prepareTale", () => {
     expect(draft.warnings).toBeUndefined();
   });
 
+  it("splits a glossary batch in half (repeatedly) when the answer hits max_tokens", async () => {
+    const sizes: number[] = [];
+    const { llm } = fakeLlm({
+      glossary: (input) => {
+        sizes.push(input.lemmas.length);
+        if (input.lemmas.length > 2) throw new MaxTokensError("cut");
+        return defaultHandlers.glossary(input);
+      },
+    });
+    const { draft, newEntries } = await prepareTale(raw(), llm, {});
+    expect(sizes[0]).toBeGreaterThan(2);
+    expect(sizes.filter((n) => n <= 2).reduce((a, b) => a + b, 0)).toBe(sizes[0]);
+    for (const p of draft.paragraphs)
+      for (const t of p.tokens.filter((x) => x.w)) expect(newEntries[t.lemmaId!]?.kk).toBeTruthy();
+  });
+
   it("splits a single long paragraph's words when its lemma answer hits max_tokens", async () => {
     const sizes: number[] = [];
     const { llm } = fakeLlm({
