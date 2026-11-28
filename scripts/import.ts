@@ -15,14 +15,36 @@ function paragraphOf(text: string, tokens: Token[], kk?: string): Paragraph {
   return { tokens: fine ? tokens : tokenize(text), ...(kk ? { kk } : {}) };
 }
 
+/**
+ * Tokenizes the short version and links its words through the tale's own full text: a word gets the
+ * lemmaId its lowercased surface form has in the full text. Words that never occur in the full text,
+ * or whose surface form has two different lemmas there, stay unlinked (no paid call, no guessing).
+ */
+export function linkShort(full: Paragraph[], texts: string[]): Paragraph[] {
+  const bySurface = new Map<string, string | null>();
+  for (const p of full)
+    for (const t of p.tokens) {
+      if (!t.w || !t.lemmaId) continue;
+      const k = t.t.toLowerCase();
+      const seen = bySurface.get(k);
+      bySurface.set(k, seen === undefined || seen === t.lemmaId ? t.lemmaId : null);
+    }
+  return texts.map((text) => ({
+    tokens: tokenize(text).map((t) => {
+      const id = t.w ? bySurface.get(t.t.toLowerCase()) : undefined;
+      return id ? { ...t, lemmaId: id } : t;
+    }),
+  }));
+}
+
 export function buildTale(r: ReviewedTale): Tale {
   const paragraphs = r.paragraphs.map((p) => paragraphOf(p.text, p.tokens, p.kkVerified && p.kk ? p.kk : undefined));
-  const short = r.shortVerified && r.short?.length ? r.short.map((s) => ({ tokens: tokenize(s) })) : undefined;
+  const short = r.shortVerified && r.short?.length ? linkShort(paragraphs, r.short) : undefined;
   return {
     slug: r.slug,
     people: r.people,
     title: r.title,
-    titleKk: r.titleKk,
+    ...(r.titleKkVerified && r.titleKk ? { titleKk: r.titleKk } : {}),
     readingMinutes: r.readingMinutes,
     ...(r.warning ? { warning: r.warning } : {}),
     ...(r.twinOf ? { twinOf: r.twinOf } : {}),
@@ -39,6 +61,30 @@ export function buildTale(r: ReviewedTale): Tale {
   };
 }
 
+/* ---------- resolveLinks: a partial import (some tales not reviewed yet) ---------- */
+
+/** Drops a twinOf or a secret that leads to a tale outside this import, with a warning for each. */
+export function resolveLinks(tales: Tale[]): { tales: Tale[]; warnings: string[] } {
+  const slugs = new Set(tales.map((t) => t.slug));
+  const warnings: string[] = [];
+  const out = tales.map((t) => {
+    let next = t;
+    if (t.twinOf && !slugs.has(t.twinOf)) {
+      warnings.push(`${t.slug}: twinOf «${t.twinOf}» әлі импортталмаған, сілтеме алынып тасталды (twin not imported yet, link dropped)`);
+      const { twinOf: _tw, ...rest } = next;
+      void _tw;
+      next = rest;
+    }
+    const secrets = t.secrets.filter((s) => {
+      if (slugs.has(s.toSlug)) return true;
+      warnings.push(`${t.slug}: secret ${s.id} → «${s.toSlug}» әлі импортталмаған, алынып тасталды (target not imported yet, secret dropped)`);
+      return false;
+    });
+    return secrets.length === t.secrets.length ? next : { ...next, secrets };
+  });
+  return { tales: out, warnings };
+}
+
 /* ---------- validateContent ---------- */
 
 export function validateContent(tales: Tale[], glossary: Glossary): string[] {
@@ -50,6 +96,13 @@ export function validateContent(tales: Tale[], glossary: Glossary): string[] {
   }
   const wordAt = (t: Tale, para: number, i: number) => t.paragraphs[para]?.tokens[i]?.w === true;
 
+  for (const e of Object.values(glossary)) {
+    if (!e.verified) continue;
+    if (!e.kk.trim()) errors.push(`глоссарий ${e.id}: тексерілген, бірақ «Қазақша» бос (verified entry without kk)`);
+    if (!e.meaningKk.trim())
+      errors.push(`глоссарий ${e.id}: тексерілген, бірақ «Мағынасы» бос (verified entry without meaningKk)`);
+  }
+
   for (const t of tales) {
     t.paragraphs.forEach((p, pi) => {
       for (const tok of p.tokens) {
@@ -57,6 +110,22 @@ export function validateContent(tales: Tale[], glossary: Glossary): string[] {
           errors.push(`${t.slug}, абзац ${pi + 1}: lemmaId «${tok.lemmaId}» глоссарийде жоқ (not in glossary)`);
       }
     });
+    (t.short ?? []).forEach((p, pi) => {
+      for (const tok of p.tokens) {
+        if (tok.lemmaId && !glossary[tok.lemmaId])
+          errors.push(`${t.slug}, қысқа нұсқа ${pi + 1}: lemmaId «${tok.lemmaId}» глоссарийде жоқ (not in glossary)`);
+      }
+    });
+    const byPara = new Map<number, Tale["units"]>();
+    for (const u of t.units) byPara.set(u.para, [...(byPara.get(u.para) ?? []), u]);
+    for (const list of byPara.values()) {
+      const sorted = [...list].sort((a, b) => a.from - b.from || a.to - b.to);
+      for (let i = 1; i < sorted.length; i++)
+        if (sorted[i].from <= sorted[i - 1].to)
+          errors.push(
+            `${t.slug}: units ${sorted[i - 1].id} and ${sorted[i].id} overlap in paragraph ${sorted[i].para + 1}`,
+          );
+    }
     for (const u of t.units) {
       if (!glossary[u.lemmaId]) errors.push(`${t.slug}: unit ${u.id}: lemmaId «${u.lemmaId}» not in glossary`);
       if (!wordAt(t, u.para, u.from) || !wordAt(t, u.para, u.to))
@@ -90,35 +159,63 @@ export function validateContent(tales: Tale[], glossary: Glossary): string[] {
 
 /* ---------- CLI ---------- */
 
-async function main(): Promise<number> {
-  const root = process.cwd();
+type Io = { log: (s: string) => void; error: (s: string) => void };
+
+/** A file the import needs: when it is missing, a message for the team (Kazakh + English), not a stack trace. */
+function needFile(file: string, root: string, kk: string, en: string): string {
+  if (existsSync(file)) return file;
+  const rel = path.relative(root, file);
+  throw new Error(`${rel} табылмады: ${kk}.\n(${rel} not found: ${en}.)`);
+}
+
+export async function main(root = process.cwd(), io: Io = console): Promise<number> {
   const reviewDir = path.join(root, "content", "review", "tales");
   if (!existsSync(reviewDir)) {
-    console.log("content/review/tales/ not found: nothing to import yet. Run `npm run content:prepare` and `npm run review:export` first.");
+    io.log("content/review/tales/ not found: nothing to import yet. Run `npm run content:prepare` and `npm run review:export` first.");
     return 0;
   }
-  const files = (await readdir(reviewDir)).filter((f) => f.endsWith(".xlsx") && !f.startsWith("~$")).sort();
-  const tales: Tale[] = [];
-  for (const f of files) {
-    const slug = f.replace(/\.xlsx$/, "");
-    const draft = DraftTaleSchema.parse(JSON.parse(await readFile(path.join(root, "content", "draft", `${slug}.json`), "utf8")));
-    tales.push(TaleSchema.parse(buildTale(await readTaleReview(path.join(reviewDir, f), draft))));
-  }
-  const glossary = GlossarySchema.parse(await readGlossaryReview(path.join(root, "content", "review", "glossary.xlsx")));
-  const errors = validateContent(tales, glossary);
-  if (errors.length) {
-    console.error(`Content is invalid (${errors.length}):`);
-    for (const e of errors) console.error(" - " + e);
+  try {
+    const gFile = needFile(
+      path.join(root, "content", "review", "glossary.xlsx"),
+      root,
+      "алдымен `npm run review:export` іске қосыңыз",
+      "run `npm run review:export` first",
+    );
+    const files = (await readdir(reviewDir)).filter((f) => f.endsWith(".xlsx") && !f.startsWith("~$")).sort();
+    const built: Tale[] = [];
+    for (const f of files) {
+      const slug = f.replace(/\.xlsx$/, "");
+      const draftFile = needFile(
+        path.join(root, "content", "draft", `${slug}.json`),
+        root,
+        `${f} бар, бірақ оның ЖИ дайындамасы жоқ; \`npm run content:prepare -- --only ${slug}\` іске қосыңыз немесе ${f} файлын алып тастаңыз`,
+        `${f} has no draft; run \`npm run content:prepare -- --only ${slug}\` or remove ${f}`,
+      );
+      const draft = DraftTaleSchema.parse(JSON.parse(await readFile(draftFile, "utf8")));
+      built.push(TaleSchema.parse(buildTale(await readTaleReview(path.join(reviewDir, f), draft))));
+    }
+    const glossary = GlossarySchema.parse(await readGlossaryReview(gFile));
+    const { tales, warnings } = resolveLinks(built);
+    for (const w of warnings) io.log(`ескерту (warning): ${w}`);
+    const errors = validateContent(tales, glossary);
+    if (errors.length) {
+      io.error(`Content is invalid (${errors.length}):`);
+      for (const e of errors) io.error(" - " + e);
+      return 1;
+    }
+    const out = path.join(root, "content", "tales");
+    await mkdir(out, { recursive: true });
+    for (const t of tales) await writeFile(path.join(out, `${t.slug}.json`), JSON.stringify(t, null, 2) + "\n");
+    await writeFile(path.join(root, "content", "glossary.json"), JSON.stringify(glossary, null, 2) + "\n");
+    io.log(`Imported ${tales.length} tales and ${Object.keys(glossary).length} glossary entries.`);
+    return 0;
+  } catch (e) {
+    // Row-numbered review errors and missing files are for the team: the message is enough.
+    io.error(e instanceof Error ? e.message : String(e));
     return 1;
   }
-  const out = path.join(root, "content", "tales");
-  await mkdir(out, { recursive: true });
-  for (const t of tales) await writeFile(path.join(out, `${t.slug}.json`), JSON.stringify(t, null, 2) + "\n");
-  await writeFile(path.join(root, "content", "glossary.json"), JSON.stringify(glossary, null, 2) + "\n");
-  console.log(`Imported ${tales.length} tales and ${Object.keys(glossary).length} glossary entries.`);
-  return 0;
 }
 
 if (isMain(import.meta.url)) {
-  main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
+  main().then((c) => process.exit(c), (e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
 }

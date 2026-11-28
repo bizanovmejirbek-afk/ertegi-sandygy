@@ -47,7 +47,8 @@ export default async function TalePage({ params }: Props) {
               </span>
               {nameKk} халық ертегісі
             </p>
-            {tale.people !== "kz" && (
+            {/* Same rule as the cover: only a verified Kazakh title that differs from the title. */}
+            {tale.titleKk && tale.titleKk !== tale.title && (
               <p className="m-0 mt-1.5 font-tale text-[17px] text-muted italic">{tale.titleKk}</p>
             )}
             {tale.warning && (

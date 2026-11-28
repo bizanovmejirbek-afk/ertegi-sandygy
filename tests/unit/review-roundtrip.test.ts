@@ -52,6 +52,24 @@ const glossary: DraftGlossary = {
   },
 };
 
+function setGeneral(ws: ExcelJS.Worksheet, label: string, value: ExcelJS.CellValue) {
+  let done = false;
+  ws.eachRow((row) => {
+    if (!done && row.getCell(1).value === label) {
+      row.getCell(2).value = value;
+      done = true;
+    }
+  });
+  if (!done) throw new Error(`no «${label}» row`);
+}
+
+async function edit(file: string, change: (wb: ExcelJS.Workbook) => void) {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.readFile(file);
+  change(wb);
+  await wb.xlsx.writeFile(file);
+}
+
 let dir: string;
 beforeAll(() => {
   dir = mkdtempSync(path.join(tmpdir(), "review-"));
@@ -79,8 +97,9 @@ describe("tale workbook", () => {
     expect(r.secrets[0]).toMatchObject({ para: 1, after: 0, toSlug: "kg-chynybek" });
     expect(r.know[0]).toMatchObject({ query: "келін", textKk: "Келін туралы.", image: "", credit: "" });
     expect(r.units).toEqual(draft.units);
-    expect(r.title).toBe("Акылдуу келин (ұсыныс)");
+    expect(r.title).toBe("Акылдуу келин");
     expect(r.titleKk).toBe("Ақылды келін");
+    expect(r.titleKkVerified).toBe(false);
     expect(r.cover).toBeUndefined();
     expect(r.warning).toBeFalsy();
     expect(r.paragraphs.every((p) => p.kkVerified === false)).toBe(true);
@@ -100,9 +119,17 @@ describe("tale workbook", () => {
     ]);
     expect(wb.getWorksheet("Мәтін")!.getRow(1).values).toEqual([undefined, "№", "Түпнұсқа", "Қазақша аударма", "Тексерілді"]);
     const g = wb.getWorksheet("Жалпы")!;
-    expect(g.getCell("A1").value).toBe("Атауы");
-    expect(g.getCell("B1").value).toBe("Акылдуу келин (ұсыныс)");
-    expect(g.getCell("A7").value).toBe("Ескерту ЖИ: тест ескертуі");
+    expect(g.getColumn(1).values.slice(1)).toEqual([
+      "Атауы", "ЖИ ұсынған атау", "Атауы қазақша", "Атауы қазақша тексерілді", "Ескерту",
+      "Мұқаба файлы", "Мұқаба авторы", "Қысқа нұсқа тексерілді", "Ескерту ЖИ: тест ескертуі",
+    ]);
+    // «Атауы» is the source title; the AI suggestion sits in its own read-only row.
+    expect(g.getCell("B1").value).toBe("Акылдуу келин");
+    expect(g.getCell("B2").value).toBe("Акылдуу келин (ұсыныс)");
+    expect(g.getCell("B2").font?.italic).toBe(true);
+    expect(wb.getWorksheet("Жасырын")!.getRow(1).values).toEqual([
+      undefined, "Түрі (нысан/құпия)", "Абзац №", "Сөзден кейін №", "Сөз", "Белгі", "Аты / Қай ертегіге", "Тексерілді",
+    ]);
     const fixRow = wb.getWorksheet("Түзетулер")!.getRow(2);
     expect(fixRow.getCell(5).value).toBe("иә");
     expect((fixRow.getCell(1).fill as ExcelJS.FillPattern).fgColor?.argb).toBe("FFFFF3C4");
@@ -171,19 +198,93 @@ describe("tale workbook", () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.readFile(file);
     const g = wb.getWorksheet("Жалпы")!;
-    g.getCell("B1").value = "Жаңа ат";
-    g.getCell("B3").value = "Балаларға ескерту";
-    g.getCell("B4").value = "cover.jpg";
-    g.getCell("B5").value = "Автор, CC0";
-    g.getCell("B6").value = "Иә";
+    setGeneral(g, "Атауы", "Жаңа ат");
+    setGeneral(g, "ЖИ ұсынған атау", "оқылмайды");
+    setGeneral(g, "Атауы қазақша", "Ақылды келін (түзетілген)");
+    setGeneral(g, "Атауы қазақша тексерілді", "ИӘ");
+    setGeneral(g, "Ескерту", "Балаларға ескерту");
+    setGeneral(g, "Мұқаба файлы", "cover.jpg");
+    setGeneral(g, "Мұқаба авторы", "Автор, CC0");
+    setGeneral(g, "Қысқа нұсқа тексерілді", "Иә");
     wb.getWorksheet("Қысқа нұсқа")!.getRow(3).getCell(2).value = "Өзгертілген.";
     await wb.xlsx.writeFile(file);
     const r = await readTaleReview(file, draft);
     expect(r.title).toBe("Жаңа ат");
+    expect(r.titleKk).toBe("Ақылды келін (түзетілген)");
+    expect(r.titleKkVerified).toBe(true);
     expect(r.warning).toBe("Балаларға ескерту");
     expect(r.cover).toEqual({ src: "cover.jpg", credit: "Автор, CC0" });
     expect(r.shortVerified).toBe(true);
     expect(r.short).toEqual(["Қысқаша бір.", "Өзгертілген."]);
+  });
+
+  it("pre-fills the sad-tale warning, which the team can clear", async () => {
+    const draft = { ...fixture(), slug: "tt-ugi-kyz", people: "tt" as const, fixes: [], titleSuggestion: undefined };
+    const file = path.join(dir, "sad.xlsx");
+    await exportTale(draft, file);
+    expect((await readTaleReview(file, draft)).warning).toBe("Бұл мұңды ертегі");
+    await edit(file, (wb) => setGeneral(wb.getWorksheet("Жалпы")!, "Ескерту", null));
+    expect((await readTaleReview(file, draft)).warning).toBeUndefined();
+    const plain = path.join(dir, "not-sad.xlsx");
+    await exportTale(fixture(), plain);
+    expect((await readTaleReview(plain, fixture())).warning).toBeUndefined();
+  });
+
+  it("shows the word each hidden object follows, read-only; the index stays the source of truth", async () => {
+    const draft = fixture();
+    const file = path.join(dir, "hidden-word.xlsx");
+    await exportTale(draft, file);
+    await edit(file, (wb) => {
+      const ws = wb.getWorksheet("Жасырын")!;
+      expect(ws.getRow(2).getCell(4).value).toBe(draft.paragraphs[0].tokens[2].t);
+      expect(ws.getRow(3).getCell(4).value).toBe(draft.paragraphs[1].tokens[0].t);
+      ws.getRow(2).getCell(4).value = "басқа сөз"; // ignored
+      ws.getRow(2).getCell(7).value = "иә";
+    });
+    const r = await readTaleReview(file, draft);
+    expect(r.hidden[0]).toMatchObject({ para: 0, after: 2, icon: "🌙", nameKk: "Ай", verified: true });
+    expect(r.secrets[0]).toMatchObject({ para: 1, after: 0, toSlug: "kg-chynybek", verified: false });
+  });
+
+  it("refuses a workbook whose «Түпнұсқа» no longer matches the draft", async () => {
+    const draft = fixture();
+    const file = path.join(dir, "stale.xlsx");
+    await exportTale(draft, file);
+    // Whitespace differences (Excel line breaks, double spaces) are fine.
+    await edit(file, (wb) => (wb.getWorksheet("Мәтін")!.getRow(2).getCell(2).value = "Бир бар  экен,\nбир жок экен. "));
+    await expect(readTaleReview(file, draft)).resolves.toBeDefined();
+    const changed = { ...draft, paragraphs: [draft.paragraphs[1], draft.paragraphs[0]] };
+    await expect(readTaleReview(file, changed)).rejects.toThrow(/«Мәтін», row 2.*re-export/);
+  });
+
+  it("applies an edited «Кейін» of an accepted fix and re-tokenizes only the changed span", async () => {
+    const draft = fixture();
+    const file = path.join(dir, "edited-fix.xlsx");
+    await exportTale(draft, file);
+    await edit(file, (wb) => (wb.getWorksheet("Түзетулер")!.getRow(2).getCell(3).value = "Ақылдуу келін"));
+    const r = await readTaleReview(file, draft);
+    expect(r.paragraphs[1].text).toBe("Ақылдуу келін айтты: «Мен барам».");
+    const toks = r.paragraphs[1].tokens;
+    expect(toks.map((t) => t.t).join("")).toBe(r.paragraphs[1].text);
+    expect(toks.find((t) => t.t === "Ақылдуу")!.lemmaId).toBeUndefined();
+    expect(toks.find((t) => t.t === "барам")!.lemmaId).toBe("kg:барам");
+    expect(r.fixes[0]).toMatchObject({ fixed: "Ақылдуу келін", accepted: true });
+  });
+
+  it("refuses a rejected fix whose «Кейін» text is not in the paragraph, and a fix row that is not in the draft", async () => {
+    const draft = fixture();
+    const file = path.join(dir, "lost-fix.xlsx");
+    await exportTale(draft, file);
+    await edit(file, (wb) => (wb.getWorksheet("Түзетулер")!.getRow(2).getCell(5).value = "жоқ"));
+    const moved = structuredClone(draft);
+    moved.paragraphs[1] = { ...moved.paragraphs[1], text: "Басқа мәтін.", tokens: tok("Басқа мәтін.") };
+    await expect(readTaleReview(file, moved)).rejects.toThrow(/«Мәтін», row 3/);
+    const lost = structuredClone(draft);
+    lost.fixes[0].fixed = "жоқ мәтін";
+    await expect(readTaleReview(file, lost)).rejects.toThrow(/«Түзетулер», row 2/);
+    const other = structuredClone(draft);
+    other.fixes[0].original = "басқа";
+    await expect(readTaleReview(file, other)).rejects.toThrow(/«Түзетулер», row 2.*re-export/);
   });
 
   it("refuses to overwrite without force", async () => {
@@ -196,6 +297,31 @@ describe("tale workbook", () => {
 });
 
 describe("glossary workbook", () => {
+  it("appends entries added by a later prepare run and never touches existing rows", async () => {
+    const file = path.join(dir, "glossary-append.xlsx");
+    await exportGlossary(glossary, file);
+    await edit(file, (wb) => {
+      const ws = wb.getWorksheet("Сөздік")!;
+      ws.getRow(3).getCell(14).value = "иә"; // kg:келин verified
+      ws.getRow(3).getCell(5).value = "келін (түзетілді)";
+    });
+    const later: DraftGlossary = {
+      ...glossary,
+      "kg:келин": { ...glossary["kg:келин"], kk: "AI changed it" },
+      "kg:бала": { ...glossary["kg:келин"], id: "kg:бала", lemma: "бала", kk: "бала", key: true },
+    };
+    await expect(exportGlossary(later, file)).resolves.toEqual({ added: 1 });
+    await expect(exportGlossary(later, file)).resolves.toEqual({ added: 0 });
+    const g = await readGlossaryReview(file);
+    expect(Object.keys(g)).toEqual(["kg:акыл", "kg:келин", "kg:бала"]);
+    expect(g["kg:келин"]).toMatchObject({ kk: "келін (түзетілді)", verified: true });
+    expect(g["kg:бала"]).toMatchObject({ kk: "бала", key: true, verified: false });
+    // --force still writes a fresh workbook.
+    await exportGlossary(later, file, { force: true });
+    expect((await readGlossaryReview(file))["kg:келин"]).toMatchObject({ kk: "AI changed it", verified: false });
+  });
+
+
   it("sorts key rows first and reads flags back", async () => {
     const file = path.join(dir, "glossary.xlsx");
     await exportGlossary(glossary, file);

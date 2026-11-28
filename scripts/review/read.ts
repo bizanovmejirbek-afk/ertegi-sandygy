@@ -13,8 +13,10 @@ import { GENERAL, KIND_HIDDEN, KIND_NAME, KIND_SECRET, PEOPLE_NAME, SHEET } from
 export const ReviewedTaleSchema = DraftTaleSchema.omit({
   paragraphs: true, hidden: true, secrets: true, quiz: true, know: true, fixes: true,
 }).extend({
-  /** Editable in «Жалпы»; the Kazakh/original title the team settled on. */
+  /** Editable in «Жалпы»; the source (display) title the team settled on. */
   title: z.string(),
+  /** «Атауы қазақша тексерілді»: only then does the Kazakh title reach the site. */
+  titleKkVerified: z.boolean(),
   /** Editable child-facing warning (empty = none). */
   warning: z.string().optional(),
   cover: z.object({ src: z.string(), credit: z.string() }).optional(),
@@ -45,7 +47,7 @@ export function parseYes(v: unknown): boolean {
   return false;
 }
 
-function cellText(v: ExcelJS.CellValue | undefined): string {
+export function cellText(v: ExcelJS.CellValue | undefined): string {
   if (v === null || v === undefined) return "";
   if (typeof v === "string") return v;
   if (typeof v === "number" || typeof v === "boolean") return String(v);
@@ -66,6 +68,9 @@ function cellFlag(v: ExcelJS.CellValue | undefined): unknown {
   return v;
 }
 
+/** Whitespace-normalised text, for comparing cells that Excel may have re-wrapped. */
+const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+
 type Row = { n: number; cell: (c: number) => string; flag: (c: number) => boolean };
 
 function rowsOf(ws: ExcelJS.Worksheet): Row[] {
@@ -76,7 +81,7 @@ function rowsOf(ws: ExcelJS.Worksheet): Row[] {
     const flag = (c: number) => parseYes(cellFlag(row.getCell(c).value));
     out.push({ n, cell, flag });
   });
-  return out.filter((r) => r.cell(1) || r.cell(2) || r.cell(3) || r.cell(4) || r.cell(5) || r.cell(6));
+  return out.filter((r) => [1, 2, 3, 4, 5, 6, 7].some((c) => r.cell(c)));
 }
 
 function sheetOf(wb: ExcelJS.Workbook, name: string, file: string, optional = false) {
@@ -136,6 +141,7 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
   const gText = (label: string) => cellText(gv.get(label)?.value).trim();
   const title = gText(GENERAL.title) || draft.title;
   const titleKk = gText(GENERAL.titleKk) || draft.titleKk;
+  const titleKkVerified = parseYes(cellFlag(gv.get(GENERAL.titleKkVerified)?.value));
   const warning = gText(GENERAL.warning) || undefined;
   const coverSrc = gText(GENERAL.coverSrc);
   const cover = coverSrc ? { src: coverSrc, credit: gText(GENERAL.coverCredit) } : undefined;
@@ -148,7 +154,15 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
   for (const r of rowsOf(textSheet)) {
     seq++;
     const n = Number(r.cell(1));
-    textRows.set(Number.isInteger(n) && n >= 1 ? n - 1 : seq - 1, r);
+    const i = Number.isInteger(n) && n >= 1 ? n - 1 : seq - 1;
+    // Rows are matched to paragraphs by number: make sure it is still the same paragraph.
+    const p = draft.paragraphs[i];
+    if (!p || squash(r.cell(2)) !== squash(p.text))
+      throw new Error(
+        `«${SHEET.text}», row ${r.n}: «Түпнұсқа» does not match paragraph ${i + 1} of the draft ` +
+          `(draft changed after export — re-export the workbook)`,
+      );
+    textRows.set(i, r);
   }
   let paragraphs: ReviewedTale["paragraphs"] = draft.paragraphs.map((p, i) => {
     const row = textRows.get(i);
@@ -161,19 +175,42 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
     };
   });
 
-  // «Түзетулер»
+  // «Түзетулер»: row k is the k-th fix of the draft (the export writes them in order).
+  // The draft text already has every AI fix applied. A rejected fix puts «Бұрын» back; an accepted
+  // fix whose «Кейін» the team edited puts the edited text in place of the AI one.
   const fixes: ReviewedTale["fixes"] = [];
   const fixSheet = sheetOf(wb, SHEET.fixes, file, true);
+  const restored = new Map<number, string>();
   if (fixSheet) {
-    for (const r of rowsOf(fixSheet)) {
-      fixes.push({
-        para: intCell(r, 1, "paragraph number", SHEET.fixes) - 1,
-        original: r.cell(2),
-        fixed: r.cell(3),
-        reason: r.cell(4),
-        accepted: r.flag(5),
-      });
-    }
+    rowsOf(fixSheet).forEach((r, k) => {
+      const para = intCell(r, 1, "paragraph number", SHEET.fixes) - 1;
+      const d = draft.fixes[k];
+      if (!d || d.para !== para || squash(d.original) !== squash(r.cell(2)))
+        throw new Error(
+          `«${SHEET.fixes}», row ${r.n}: does not match fix ${k + 1} of the draft ` +
+            `(draft changed after export — re-export the workbook)`,
+        );
+      const accepted = r.flag(5);
+      const edited = r.cell(3);
+      if (accepted && !edited && d.fixed)
+        throw new Error(
+          `«${SHEET.fixes}», row ${r.n}: «Кейін» is empty — write the replacement text, or write «жоқ» in «Қабылдау» to keep «Бұрын»`,
+        );
+      // Cells come back trimmed / re-wrapped: only a real text change counts as an edit.
+      const fixed = squash(edited) === squash(d.fixed) ? d.fixed : edited;
+      const target = accepted ? fixed : d.original;
+      fixes.push({ para, original: d.original, fixed, reason: r.cell(4), accepted });
+      if (target === d.fixed) return;
+      const cur = restored.get(para) ?? paragraphs[para]?.text ?? "";
+      const at = d.fixed ? cur.indexOf(d.fixed) : -1;
+      if (at < 0)
+        throw new Error(
+          `«${SHEET.fixes}», row ${r.n}: the fixed text «${d.fixed}» is not in paragraph ${para + 1}, so the ` +
+            `${accepted ? "edited «Кейін» cannot be applied" : "rejected fix cannot be undone"} ` +
+            `(draft changed after export — re-export the workbook)`,
+        );
+      restored.set(para, cur.slice(0, at) + target + cur.slice(at + d.fixed.length));
+    });
   } else {
     fixes.push(...draft.fixes.map((f) => ({ ...f, accepted: true })));
   }
@@ -181,15 +218,6 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
   let hidden: ReviewedTale["hidden"] = [];
   let secrets: ReviewedTale["secrets"] = [];
   const remaps = new Map<number, Remap>();
-  const restored = new Map<number, string>();
-  for (const f of fixes) {
-    if (f.accepted || !f.original || !f.fixed) continue;
-    const cur = restored.get(f.para) ?? paragraphs[f.para]?.text;
-    if (cur === undefined) continue;
-    const i = cur.indexOf(f.fixed);
-    if (i < 0) continue; // text was changed since; nothing to restore
-    restored.set(f.para, cur.slice(0, i) + f.original + cur.slice(i + f.fixed.length));
-  }
   for (const [para, text] of restored) {
     const rm = retokenize(draft.paragraphs[para].tokens, text, draft.people);
     remaps.set(para, rm);
@@ -224,10 +252,11 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
     const para = intCell(r, 2, "paragraph number", SHEET.hidden) - 1;
     const after = intCell(r, 3, "word number", SHEET.hidden);
     if (para < 0 || after < 0) throw new Error(`«${SHEET.hidden}», row ${r.n}: numbers must be positive`);
+    // Column 4 («Сөз») is read-only and ignored.
     if (kind === KIND_HIDDEN) {
-      hidden.push({ id: `${draft.slug}-h${hidden.length}`, para, after, icon: r.cell(4), nameKk: r.cell(5), verified: r.flag(6) });
+      hidden.push({ id: `${draft.slug}-h${hidden.length}`, para, after, icon: r.cell(5), nameKk: r.cell(6), verified: r.flag(7) });
     } else if (kind === KIND_SECRET) {
-      secrets.push({ id: `${draft.slug}-s${secrets.length}`, para, after, toSlug: r.cell(5), verified: r.flag(6) });
+      secrets.push({ id: `${draft.slug}-s${secrets.length}`, para, after, toSlug: r.cell(6), verified: r.flag(7) });
     } else {
       throw new Error(`«${SHEET.hidden}», row ${r.n}: type must be «${KIND_HIDDEN}» or «${KIND_SECRET}», got «${r.cell(1)}»`);
     }
@@ -257,6 +286,7 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
     ...rest,
     title,
     titleKk,
+    titleKkVerified,
     ...(warning ? { warning } : {}),
     ...(cover ? { cover } : {}),
     ...(short ? { short } : {}),

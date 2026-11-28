@@ -5,8 +5,10 @@ import type { DraftGlossary, DraftTale } from "../prepare/prepare-tale";
 import { DraftGlossarySchema, DraftTaleSchema } from "../prepare/prepare-tale";
 import { isMain } from "../lib/is-main";
 import {
-  AI_WARNING_PREFIX, FIX_FILL, GENERAL, HEAD, KIND_HIDDEN, KIND_NAME, KIND_SECRET, PEOPLE_NAME, SHEET, YES,
+  AI_WARNING_PREFIX, FIX_FILL, GENERAL, HEAD, KIND_HIDDEN, KIND_NAME, KIND_SECRET, PEOPLE_NAME, READ_ONLY_FONT, SHEET,
+  WARNINGS, YES,
 } from "./sheets";
+import { cellText } from "./read";
 
 export type ExportOptions = { force?: boolean };
 
@@ -33,10 +35,16 @@ export async function exportTale(draft: DraftTale, file: string, opts?: ExportOp
   const general = wb.addWorksheet(SHEET.general);
   general.getColumn(1).width = 32;
   general.getColumn(2).width = 80;
+  general.addRow([GENERAL.title, draft.title]);
+  if (draft.titleSuggestion) {
+    // Read-only: the team writes its choice into «Атауы»; this row is never read back.
+    const row = general.addRow([GENERAL.titleSuggestion, draft.titleSuggestion]);
+    row.getCell(2).font = READ_ONLY_FONT;
+  }
   general.addRows([
-    [GENERAL.title, draft.titleSuggestion ?? draft.title],
     [GENERAL.titleKk, draft.titleKk],
-    [GENERAL.warning, ""],
+    [GENERAL.titleKkVerified, ""],
+    [GENERAL.warning, WARNINGS[draft.slug] ?? ""],
     [GENERAL.coverSrc, ""],
     [GENERAL.coverCredit, ""],
     [GENERAL.shortVerified, ""],
@@ -44,7 +52,7 @@ export async function exportTale(draft: DraftTale, file: string, opts?: ExportOp
   general.getColumn(1).font = { bold: true };
   for (const w of draft.warnings ?? []) {
     const row = general.addRow([`${AI_WARNING_PREFIX}${w}`]);
-    row.font = { italic: true, color: { argb: "FF6E5E4E" } };
+    row.font = READ_ONLY_FONT;
     general.mergeCells(row.number, 1, row.number, 2);
   }
   general.eachRow((row) => row.eachCell({ includeEmpty: true }, (c) => (c.alignment = { wrapText: true, vertical: "top" })));
@@ -56,10 +64,14 @@ export async function exportTale(draft: DraftTale, file: string, opts?: ExportOp
   addSheet(wb, SHEET.quiz, HEAD.quiz, [40, 50, 16, 14],
     draft.quiz.map((q) => [q.q, q.options.join(" | "), q.answer + 1, ""]));
 
-  addSheet(wb, SHEET.hidden, HEAD.hidden, [18, 10, 14, 10, 30, 14], [
-    ...draft.hidden.map((h) => [KIND_HIDDEN, h.para + 1, h.after, h.icon, h.nameKk, ""]),
-    ...draft.secrets.map((s) => [KIND_SECRET, s.para + 1, s.after, "", s.toSlug, ""]),
+  const wordAt = (para: number, i: number) => draft.paragraphs[para]?.tokens[i]?.t ?? "";
+  const hiddenWs = addSheet(wb, SHEET.hidden, HEAD.hidden, [18, 10, 14, 18, 10, 30, 14], [
+    ...draft.hidden.map((h) => [KIND_HIDDEN, h.para + 1, h.after, wordAt(h.para, h.after), h.icon, h.nameKk, ""]),
+    ...draft.secrets.map((s) => [KIND_SECRET, s.para + 1, s.after, wordAt(s.para, s.after), "", s.toSlug, ""]),
   ]);
+  hiddenWs.eachRow((row, n) => {
+    if (n > 1) row.getCell(4).font = READ_ONLY_FONT;
+  });
 
   addSheet(wb, SHEET.know, HEAD.know, [24, 24, 30, 70, 14], draft.know.map((k) => [k.query, "", "", k.textKk, ""]));
 
@@ -75,22 +87,55 @@ export async function exportTale(draft: DraftTale, file: string, opts?: ExportOp
   await wb.xlsx.writeFile(file);
 }
 
-export async function exportGlossary(g: DraftGlossary, file: string, opts?: ExportOptions): Promise<void> {
-  guard(file, opts);
-  const wb = new ExcelJS.Workbook();
-  const entries = Object.values(g)
+const glossaryRow = (e: DraftGlossary[string]) => [
+  e.id, e.lemma, PEOPLE_NAME[e.people], KIND_NAME[e.kind], e.kk, e.uz, e.tt, e.kg,
+  e.meaningKk, e.cognate ? YES : "", e.key ? YES : "", e.grammarNote ?? "", e.proverbKk ?? "", "",
+];
+
+/** Key entries first, otherwise in glossary order. */
+const sortEntries = (entries: DraftGlossary[string][]) =>
+  entries
     .map((e, i) => ({ e, i }))
     .sort((a, b) => Number(b.e.key) - Number(a.e.key) || a.i - b.i)
     .map((x) => x.e);
+
+/**
+ * Writes the glossary workbook. When it already exists (and no `force`), only appends rows for
+ * ids that are not in it yet: rows the team has edited are never touched. Returns the number of
+ * rows added (every row for a fresh workbook).
+ */
+export async function exportGlossary(g: DraftGlossary, file: string, opts?: ExportOptions): Promise<{ added: number }> {
+  if (existsSync(file) && !opts?.force) return appendGlossary(g, file);
+  mkdirSync(path.dirname(file), { recursive: true });
+  const wb = new ExcelJS.Workbook();
+  const entries = sortEntries(Object.values(g));
   const ws = addSheet(wb, SHEET.glossary, HEAD.glossary, [22, 18, 10, 10, 18, 18, 18, 18, 36, 8, 8, 30, 30, 12],
-    entries.map((e) => [
-      e.id, e.lemma, PEOPLE_NAME[e.people], KIND_NAME[e.kind], e.kk, e.uz, e.tt, e.kg,
-      e.meaningKk, e.cognate ? YES : "", e.key ? YES : "", e.grammarNote ?? "", e.proverbKk ?? "", "",
-    ]));
+    entries.map(glossaryRow));
   entries.forEach((e, i) => {
     if (e.key) ws.getRow(i + 2).font = { bold: true };
   });
   await wb.xlsx.writeFile(file);
+  return { added: entries.length };
+}
+
+async function appendGlossary(g: DraftGlossary, file: string): Promise<{ added: number }> {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.readFile(file);
+  const ws = wb.getWorksheet(SHEET.glossary);
+  if (!ws) throw new Error(`Review file ${file}: sheet «${SHEET.glossary}» is missing`);
+  const have = new Set<string>();
+  ws.eachRow((row, n) => {
+    if (n > 1) have.add(cellText(row.getCell(1).value).trim());
+  });
+  const missing = sortEntries(Object.values(g).filter((e) => !have.has(e.id)));
+  if (!missing.length) return { added: 0 };
+  for (const e of missing) {
+    const row = ws.addRow(glossaryRow(e));
+    if (e.key) row.font = { bold: true };
+    row.eachCell({ includeEmpty: true }, (c) => (c.alignment = { wrapText: true, vertical: "top" }));
+  }
+  await wb.xlsx.writeFile(file);
+  return { added: missing.length };
 }
 
 /* ---------- CLI: npm run review:export [-- --force] ---------- */
@@ -120,7 +165,12 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
   if (existsSync(gPath)) {
     const g = DraftGlossarySchema.parse(JSON.parse(readFileSync(gPath, "utf8")));
     const file = path.join(out, "glossary.xlsx");
-    await skipOrWrite(file, () => exportGlossary(g, file, { force }));
+    const rel = path.relative(root, file);
+    const existed = existsSync(file);
+    const { added } = await exportGlossary(g, file, { force });
+    if (!existed || force) console.log(`wrote ${rel}`);
+    else if (added) console.log(`${rel}: ${added} new row(s) appended, existing rows kept`);
+    else console.log(`${rel}: up to date (no new glossary entries)`);
   } else {
     console.log("content/draft/glossary.json not found, glossary workbook skipped.");
   }

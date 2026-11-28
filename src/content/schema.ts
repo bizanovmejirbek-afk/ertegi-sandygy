@@ -68,7 +68,8 @@ export const TaleSchema = z.object({
   slug: z.string(),
   people: PeopleSchema,
   title: z.string(),
-  titleKk: z.string(),
+  /** Kazakh title; present only when the team verified it («Атауы қазақша тексерілді»). */
+  titleKk: z.string().optional(),
   readingMinutes: z.number(),
   warning: z.string().optional(),
   twinOf: z.string().optional(),
