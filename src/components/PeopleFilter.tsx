@@ -8,7 +8,7 @@ const chip =
 const on = "border-ink bg-ink text-paper";
 const off = "border-paper-2 bg-white/85 text-ink hover:border-gold";
 
-/** Filter by people: plain links to `/?halyq=…`, no client JS. */
+/** Filter by people: plain links to `/?halyq=…` (they work without JS too). */
 export function PeopleFilter({ active }: { active: People | null }) {
   return (
     <nav aria-label="Халық бойынша таңдау">

@@ -17,6 +17,20 @@ test("people filter «Өзбек» narrows the catalog to one cover", async ({ p
   await expect(covers(page)).toHaveCount(1);
   await expect(covers(page).first()).toBeVisible();
   await expect(covers(page).first()).toContainText("Ур, Туқмоқ!");
+  await expect(page.getByRole("link", { name: "Өзбек", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Барлығы", exact: true })).not.toHaveAttribute("aria-current", "page");
+});
+
+test("a filter link opened directly is applied on the static page", async ({ page }) => {
+  await page.goto("/?halyq=tt");
+  await expect(covers(page)).toHaveCount(1);
+  await expect(covers(page).first()).toContainText("Үги кыз");
+  await expect(page.getByRole("link", { name: "Татар", exact: true })).toHaveAttribute("aria-current", "page");
+});
+
+test("covers do not count hidden objects in phase 1", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("list", { name: "Ертегілер" })).not.toContainText("құпия");
 });
 
 test("unknown halyq value shows all tales", async ({ page }) => {
@@ -48,4 +62,13 @@ test("360px: two-column grid, no horizontal scroll", async ({ page }) => {
 test("no flag emoji anywhere", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(/🇰🇿|🇺🇿|🇹🇹|🇰🇬/)).toHaveCount(0);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the static catalog shows every tale and the chips stay links", async ({ page }) => {
+    await page.goto("/?halyq=uz");
+    await expect(covers(page)).toHaveCount(4);
+    await expect(page.getByRole("link", { name: "Өзбек", exact: true })).toHaveAttribute("href", "/?halyq=uz");
+  });
 });

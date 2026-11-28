@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { SOURCES } from "../../content/sources";
 import { PEOPLES } from "../content/peoples";
-import { GlossarySchema, TaleSchema, type Glossary, type Tale } from "../content/schema";
+import { GlossarySchema, TaleSchema, type Glossary, type GlossaryEntry, type Tale } from "../content/schema";
 
 export type TaleSummary = Pick<
   Tale,
@@ -11,7 +11,27 @@ export type TaleSummary = Pick<
 > & { hiddenCount: number };
 
 function contentDir(): string {
-  return path.resolve(process.cwd(), process.env.CONTENT_DIR ?? "content");
+  const custom = process.env.CONTENT_DIR;
+  // The default is statically scoped to content/, so the build traces only that folder (see
+  // next.config.ts for what is excluded); CONTENT_DIR is for tests and local previews.
+  if (custom) return path.resolve(/*turbopackIgnore: true*/ process.cwd(), custom);
+  return path.join(process.cwd(), "content");
+}
+
+/**
+ * A production build of the real content (no CONTENT_DIR) that finds no tale publishes an empty
+ * site: say so loudly at build time. The build does not fail, so a preview can go out before content.
+ */
+export function warnIfNoTales(count: number): void {
+  if (count > 0 || process.env.NODE_ENV !== "production" || process.env.CONTENT_DIR) return;
+  console.warn(
+    [
+      "",
+      "⚠ Ертегі сандығы: content/tales/ ішінде бірде-бір ертегі жоқ — сайт бос шығады. Жарияламас бұрын `npm run import` іске қосыңыз.",
+      "  (No tales in content/tales/: this build publishes an empty catalog. Run `npm run import` before deploying.)",
+      "",
+    ].join("\n"),
+  );
 }
 
 async function readTaleFile(file: string): Promise<Tale> {
@@ -46,7 +66,7 @@ export async function getAllTales(): Promise<TaleSummary[]> {
     slug: t.slug,
     people: t.people,
     title: t.title,
-    titleKk: t.titleKk,
+    ...(t.titleKk ? { titleKk: t.titleKk } : {}),
     readingMinutes: t.readingMinutes,
     warning: t.warning,
     twinOf: t.twinOf,
@@ -79,8 +99,15 @@ export async function getGlossaryFor(tale: Tale): Promise<Glossary> {
     for (const t of p.tokens) if (t.lemmaId) ids.add(t.lemmaId);
   for (const u of tale.units) ids.add(u.lemmaId);
   const out: Glossary = {};
-  for (const id of ids) if (all[id]) out[id] = all[id];
+  for (const id of ids) if (all[id]) out[id] = forPage(all[id]);
   return out;
+}
+
+/** An unverified entry reaches the page with its Kazakh equivalent only: no AI text in the HTML. */
+function forPage(e: GlossaryEntry): GlossaryEntry {
+  if (e.verified) return e;
+  const { id, lemma, people, kind, kk, verified, key, cognate } = e;
+  return { id, lemma, people, kind, kk, uz: "", tt: "", kg: "", meaningKk: "", cognate, key, verified };
 }
 
 export { sozdikqorUrl } from "./sozdikqor";

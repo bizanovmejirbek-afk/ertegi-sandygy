@@ -109,6 +109,7 @@ export function TaleCover({ tale }: { tale: TaleSummary }) {
             {tale.titleKk}
           </p>
         )}
+        {/* Hidden objects are not shown in phase 1, so their count is not either. */}
         <div
           className={`mt-2 flex justify-between gap-2 text-xs font-bold ${
             photo ? "text-[#F0E2C8]" : "text-muted"
@@ -117,7 +118,6 @@ export function TaleCover({ tale }: { tale: TaleSummary }) {
           <span>
             <span aria-hidden="true">⏱</span> {tale.readingMinutes} мин
           </span>
-          {tale.hiddenCount > 0 && <span>{tale.hiddenCount} құпия</span>}
         </div>
       </div>
     </Link>

@@ -70,7 +70,7 @@ test("«Біліп ал» card with image and credit", async ({ page }) => {
   const know = page.getByRole("complementary", { name: "Біліп ал" });
   await expect(know).toBeVisible();
   await expect(know).toContainText("Лайлақ — ұзын аяқты, ақ құс.");
-  await expect(know).toContainText("Фото: Zeynel Cebeci, CC BY-SA 4.0");
+  await expect(know).toContainText("Фото: Тест суреті");
   const loaded = await know.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
   expect(loaded).toBe(true);
 });
@@ -124,6 +124,8 @@ test("wide screen: popup is anchored under the word, or flipped above near the b
 test("unverified tale shows no dead buttons", async ({ page }) => {
   await open(page, "/ertegi/tt-ugi-kyz");
   await expect(page.getByText("Бұл мұңды ертегі")).toBeVisible();
+  // The Kazakh title is not verified either, so it is not shown.
+  await expect(page.getByText("Өгей қыз")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "қазақшасы" })).toHaveCount(0);
   await expect(page.getByText("Барлығын қазақша көрсету")).toHaveCount(0);
   await expect(page.getByText("Қысқа нұсқа")).toHaveCount(0);
@@ -133,6 +135,22 @@ test("unverified tale shows no dead buttons", async ({ page }) => {
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toContainText("тексерілуде");
   await expect(dialog(page)).not.toContainText("Қырғызша");
+});
+
+test("verified Kazakh title is shown under the title", async ({ page }) => {
+  await open(page, "/ertegi/uz-ur-tuqmoq");
+  await expect(page.locator("article header").getByText("Ұр, тоқпағым!", { exact: true })).toBeVisible();
+});
+
+test("short version is the default view and its words open verified popups", async ({ page }) => {
+  await open(page, "/ertegi/kz-ur-toqpaq");
+  await expect(page.getByRole("button", { name: "Қысқа нұсқа" })).toHaveAttribute("aria-pressed", "true");
+  await expect(text(page)).toContainText("Бір жылдан кейін шал қазға бармақшы болып");
+  await word(page, "шал").click();
+  const d = page.getByRole("dialog", { name: "шал" });
+  await expect(d).toBeVisible();
+  await expect(d).toContainText("Қарт ер адам.");
+  await expect(d).not.toContainText("тексерілуде");
 });
 
 test("long tale stays responsive", async ({ page }) => {

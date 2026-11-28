@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { GlossarySchema, TaleSchema, type GlossaryEntry, type Paragraph, type People, type Tale } from "../../src/content/schema";
 import { tokenize } from "../../src/content/tokenize";
-import { validateContent } from "../../scripts/import";
+import { linkShort, validateContent } from "../../scripts/import";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const out = path.join(root, "tests", "fixtures", "content");
@@ -34,8 +34,9 @@ const para = (text: string, link: (w: string) => string | undefined, kk?: string
   }),
   ...(kk ? { kk } : {}),
 });
-const base = (slug: string, people: People, title: string, titleKk: string, texts: string[]) => ({
-  slug, people, title, titleKk, readingMinutes: minutes(texts),
+/** `titleKk` is left out for a tale whose Kazakh title is not verified yet. */
+const base = (slug: string, people: People, title: string, titleKk: string | undefined, texts: string[]) => ({
+  slug, people, title, ...(titleKk ? { titleKk } : {}), readingMinutes: minutes(texts),
   units: [], hidden: [], secrets: [], quiz: [], know: [],
 });
 
@@ -52,19 +53,27 @@ const tuqmoq: Tale = {
   ...base("uz-ur-tuqmoq", "uz", "Ур, Туқмоқ!", "Ұр, тоқпағым!", uzTexts),
   twinOf: "kz-ur-toqpaq",
   paragraphs: uzTexts.map((t, i) => para(t, uzLink, uzKk[i])),
-  know: [{ image: "/know/laylak.jpg", credit: "Zeynel Cebeci, CC BY-SA 4.0", textKk: "Лайлақ — ұзын аяқты, ақ құс. Өзбекше де «лайлак»!" }],
+  // A drawn placeholder: no real photographer is credited.
+  know: [{ image: "/know/test-laylak.jpg", credit: "Тест суреті", textKk: "Лайлақ — ұзын аяқты, ақ құс. Өзбекше де «лайлак»!" }],
 };
 
 const kzTexts = raw("kz-ur-toqpaq").slice(0, 3);
+const kzParagraphs = kzTexts.map((t) => para(t, (w) => (w === "шал" ? "kz:шал" : undefined)));
 const toqpaq: Tale = {
   ...base("kz-ur-toqpaq", "kz", "Ұр, тоқпағым, ұр!", "Ұр, тоқпағым, ұр!", kzTexts),
   twinOf: "uz-ur-tuqmoq",
-  paragraphs: kzTexts.map((t) => para(t, (w) => (w === "шал" ? "kz:шал" : undefined))),
+  paragraphs: kzParagraphs,
+  // A verified short version, linked to the glossary the way `npm run import` does it.
+  short: linkShort(kzParagraphs, [
+    "Ерте заманда бір шал мен кемпір болыпты. Бір күні шал тұзағына түскен қазды босатып жіберіпті.",
+    "Бір жылдан кейін шал қазға бармақшы болып, жолға шығыпты.",
+  ]),
 };
 
 const ttTexts = raw("tt-ugi-kyz").slice(0, 3);
 const ugi: Tale = {
-  ...base("tt-ugi-kyz", "tt", "Үги кыз", "Өгей қыз", ttTexts),
+  // Nothing verified yet, not even the Kazakh title.
+  ...base("tt-ugi-kyz", "tt", "Үги кыз", undefined, ttTexts),
   warning: "Бұл мұңды ертегі",
   paragraphs: ttTexts.map((t) => para(t, () => "tt:сүз")),
 };

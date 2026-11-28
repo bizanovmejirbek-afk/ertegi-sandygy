@@ -1,5 +1,5 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import { getAllTales, getGlossaryFor, getTale, sozdikqorUrl } from "@/lib/content";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { getAllTales, getGlossaryFor, getTale, sozdikqorUrl, warnIfNoTales } from "@/lib/content";
 
 beforeAll(() => {
   process.env.CONTENT_DIR = "tests/fixtures/content";
@@ -32,6 +32,19 @@ describe("content loaders", () => {
     for (const u of tale.units) ids.add(u.lemmaId);
     expect(Object.keys(g).every((k) => ids.has(k))).toBe(true);
   });
+  it("getGlossaryFor sends no AI text of unverified entries to the page", async () => {
+    const ugi = await getGlossaryFor((await getTale("tt-ugi-kyz"))!);
+    expect(ugi["tt:сүз"]).toEqual({
+      id: "tt:сүз", lemma: "сүз", people: "tt", kind: "word", kk: "сөз", uz: "", tt: "", kg: "", meaningKk: "",
+      cognate: false, key: false, verified: false,
+    });
+    const tuzoq = (await getGlossaryFor((await getTale("uz-ur-tuqmoq"))!))["uz:тузоқ"];
+    expect(tuzoq).toMatchObject({ verified: true, tt: "тозак", meaningKk: "Аң мен құсты ұстауға арналған ілмек, тор." });
+  });
+  it("short-version words count as referenced", async () => {
+    const g = await getGlossaryFor((await getTale("kz-ur-toqpaq"))!);
+    expect(g["kz:шал"]?.verified).toBe(true);
+  });
   it("returns [] when tales dir is missing", async () => {
     process.env.CONTENT_DIR = "tests/fixtures/none";
     expect(await getAllTales()).toEqual([]);
@@ -39,5 +52,27 @@ describe("content loaders", () => {
   });
   it("builds sozdikqor url", () => {
     expect(sozdikqorUrl("тұзақ")).toBe("https://sozdikqor.kz/search?q=%D1%82%D2%B1%D0%B7%D0%B0%D2%9B");
+  });
+});
+
+describe("warnIfNoTales", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+  it("warns in a production build of the real content when no tale was found", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("CONTENT_DIR", "");
+    warnIfNoTales(0);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(String(warn.mock.calls[0][0])).toMatch(/npm run import/);
+    warnIfNoTales(3);
+    vi.stubEnv("CONTENT_DIR", "tests/fixtures/none");
+    warnIfNoTales(0);
+    vi.stubEnv("CONTENT_DIR", "");
+    vi.stubEnv("NODE_ENV", "development");
+    warnIfNoTales(0);
+    expect(warn).toHaveBeenCalledOnce();
   });
 });
