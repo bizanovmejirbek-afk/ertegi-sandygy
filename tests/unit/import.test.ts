@@ -76,6 +76,15 @@ describe("buildTale", () => {
     expect(t.paragraphs[0].tokens.map((x) => x.t).join("")).toBe("Бир жок экен.");
     expect(t.paragraphs[0].tokens.every((x) => !x.lemmaId)).toBe(true);
   });
+  it("drops overlapping units from older drafts so import is not blocked", () => {
+    const r = reviewed({
+      units: [
+        { id: "u0", para: 0, from: 0, to: 2, lemmaId: "kg:бир" },
+        { id: "u1", para: 0, from: 2, to: 4, lemmaId: "kg:бир" },
+      ],
+    });
+    expect(buildTale(r).units.map((u) => u.id)).toEqual(["u0"]);
+  });
 });
 
 describe("resolveLinks (partial import)", () => {
@@ -143,13 +152,15 @@ describe("validateContent", () => {
     expect(validateContent([buildTale(reviewed())], unverified)).toEqual([]);
   });
   it("flags overlapping units within a paragraph", () => {
-    const t = buildTale(reviewed({
+    // buildTale already drops overlaps; validateContent stays as a safety net for hand-made content.
+    const t = {
+      ...buildTale(reviewed()),
       units: [
         { id: "u0", para: 0, from: 0, to: 2, lemmaId: "kg:бир" },
         { id: "u1", para: 0, from: 2, to: 4, lemmaId: "kg:бир" },
         { id: "u2", para: 1, from: 0, to: 2, lemmaId: "kg:бир" },
       ],
-    }));
+    };
     const errs = validateContent([t], glossary);
     expect(errs).toHaveLength(1);
     expect(errs[0]).toMatch(/u0.*u1|u1.*u0/);

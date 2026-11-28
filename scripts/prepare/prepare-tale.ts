@@ -15,6 +15,7 @@ import {
   type Unit,
 } from "../../src/content/schema";
 import { tokenize } from "../../src/content/tokenize";
+import { dropOverlappingUnits } from "../../src/content/units";
 import { SOURCES } from "../../content/sources";
 import type { RawTale } from "../extract";
 import { MaxTokensError, type LlmClient } from "./llm";
@@ -264,6 +265,10 @@ export async function prepareTale(
       const tokens = inBatch.has(u.para) ? paragraphs[u.para].tokens : undefined;
       if (!tokens || !u.lemma.trim() || u.from > u.to || !tokens[u.from]?.w || !tokens[u.to]?.w) {
         warnings.push(`unit dropped (paragraph ${u.para}, ${u.from}-${u.to}): «${u.lemma}»`);
+        continue;
+      }
+      if (dropOverlappingUnits([...units, u]).dropped.length) {
+        warnings.push(`unit dropped, overlaps an earlier unit (paragraph ${u.para}, ${u.from}-${u.to}): «${u.lemma}»`);
         continue;
       }
       const id = lemmaId(people, u.lemma);

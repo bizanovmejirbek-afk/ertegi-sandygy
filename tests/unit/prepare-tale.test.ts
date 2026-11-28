@@ -266,6 +266,24 @@ describe("prepareTale", () => {
     expect(draft.warnings?.length).toBe(1);
   });
 
+  it("drops units that overlap or duplicate an earlier unit, with a warning", async () => {
+    const { llm } = fakeLlm({
+      lemmas: (input) => ({
+        ...defaultHandlers.lemmas(input) as object,
+        units: input.paragraphs[0].para === 0
+          ? [
+              { para: 0, from: 0, to: 10, lemma: "Бир бор экан, бир йўқ экан", kind: "phrase" },
+              { para: 0, from: 0, to: 10, lemma: "Бир бор экан, бир йўқ экан", kind: "phrase" },
+              { para: 0, from: 6, to: 10, lemma: "бир йўқ экан", kind: "phrase" },
+            ]
+          : [],
+      }),
+    });
+    const { draft } = await prepareTale(raw(), llm, {});
+    expect(draft.units.map((u) => [u.from, u.to])).toEqual([[0, 10]]);
+    expect(draft.warnings?.filter((w) => w.includes("overlaps an earlier unit"))).toHaveLength(2);
+  });
+
   it("turns extras into quiz, hidden, secrets and know with ids and token indexes", async () => {
     const { llm } = fakeLlm({
       extras: () => ({

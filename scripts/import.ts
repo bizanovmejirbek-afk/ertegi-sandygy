@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { GlossarySchema, TaleSchema, type Glossary, type Paragraph, type Tale, type Token } from "../src/content/schema";
 import { tokenize } from "../src/content/tokenize";
+import { dropOverlappingUnits } from "../src/content/units";
 import { DraftTaleSchema } from "./prepare/prepare-tale";
 import { isMain } from "./lib/is-main";
 import { readGlossaryReview, readTaleReview, type ReviewedTale } from "./review/read";
@@ -52,7 +53,7 @@ export function buildTale(r: ReviewedTale): Tale {
     ...(r.collectorNote ? { collectorNote: r.collectorNote } : {}),
     paragraphs,
     ...(short ? { short } : {}),
-    units: r.units,
+    units: dropOverlappingUnits(r.units).kept,
     hidden: r.hidden.filter((h) => h.verified).map(({ verified: _v, ...h }) => h),
     secrets: r.secrets.filter((s) => s.verified).map(({ verified: _v, ...s }) => s),
     quiz: r.quiz.filter((q) => q.verified).map(({ verified: _v, ...q }) => q),
