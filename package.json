@@ -10,7 +10,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "extract": "tsx scripts/extract.ts",
-    "content:prepare": "tsx scripts/prepare/index.ts",
+    "content:prepare": "tsx --env-file-if-exists=.env scripts/prepare/index.ts",
     "review:export": "tsx scripts/review/export.ts",
     "import": "tsx scripts/import.ts"
   },
