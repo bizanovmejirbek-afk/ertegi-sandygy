@@ -13,6 +13,7 @@
     "content:prepare": "tsx --env-file-if-exists=.env scripts/prepare/index.ts",
     "review:export": "tsx scripts/review/export.ts",
     "import": "tsx scripts/import.ts",
+    "test:build": "tsx scripts/test-build.ts",
     "db:check": "tsx --env-file-if-exists=.env scripts/db-check.ts"
   },
   "dependencies": {
