@@ -90,7 +90,7 @@ describe("Results table", () => {
     expect(click).toHaveBeenCalledTimes(1);
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("natije-5B.csv");
     const text = await blobs[0].text();
-    expect(text.split("\r\n")[1]).toBe(";5Б-01;3;40;12;4/10;8/10");
+    expect(text.split("\r\n")[1]).toBe(";5Б-01;3;40;12;4;8;10");
   });
 
   it("the CSV download carries the roster name", async () => {
@@ -103,20 +103,36 @@ describe("Results table", () => {
     fireEvent.click(screen.getByRole("button", { name: "Excel/CSV файлына жүктеу" }));
     const bytes = new Uint8Array(await blobs[0].arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-    expect(await blobs[0].text()).toContain("Айдар Н.;5Б-01;3;40;12;4/10;8/10");
+    expect(await blobs[0].text()).toContain("Айдар Н.;5Б-01;3;40;12;4;8;10");
   });
 });
 
 describe("resultsCsv", () => {
-  it("BOM, header, CRLF, semicolons, names from the roster, «score/total» tests", () => {
+  it("BOM, header, CRLF, semicolons, names from the roster, tests as plain numbers", () => {
     const csv = resultsCsv("5Б", RESULTS, { 1: "Айдар Н.", 7: "Ли; \"Бек\"\nА." });
-    expect(csv.startsWith("﻿")).toBe(true);
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv.slice(1).split("\r\n")).toEqual([
-      "Оқушы;Нөмір;Оқыған ертегі;Ұпай;Сөз сандығы;Алдын;Соңынан",
-      "Айдар Н.;5Б-01;3;40;12;4/10;8/10",
-      ";5Б-02;0;0;0;;",
-      "\"Ли; \"\"Бек\"\"\nА.\";5Б-07;1;10;3;6/10;",
+      "Оқушы;Нөмір;Оқыған ертегі;Ұпай;Сөз сандығы;Алдын;Соңынан;Сұрақ саны",
+      "Айдар Н.;5Б-01;3;40;12;4;8;10",
+      ";5Б-02;0;0;0;;;",
+      "\"Ли; \"\"Бек\"\"\nА.\";5Б-07;1;10;3;6;;10",
       "",
+    ]);
+    // No «4/10» cell anywhere: Excel would turn it into a date.
+    expect(csv).not.toMatch(/\d\/\d/);
+  });
+
+  it("«Сұрақ саны» comes from the post-test when there is no pre-test", () => {
+    const csv = resultsCsv("5Б", [{ number: 3, talesRead: 0, points: 0, words: 0, post: { score: 7, total: 12 } }], {});
+    expect(csv.split("\r\n")[1]).toBe(";5Б-03;0;0;0;;7;12");
+  });
+
+  it("a name that Excel would run as a formula is kept as text with a leading apostrophe", () => {
+    const names = { 1: "=HYPERLINK(\"x\")", 2: "+1", 3: "-Ә", 4: "@SUM", 5: "\tТаб", 6: "Ер-ан" };
+    const rows = [1, 2, 3, 4, 5, 6].map((n) => ({ number: n, talesRead: 0, points: 0, words: 0 }));
+    const lines = resultsCsv("5Б", rows, names).split("\r\n").slice(1, 7);
+    expect(lines.map((l) => l.slice(0, l.indexOf(";5Б-")))).toEqual([
+      "\"'=HYPERLINK(\"\"x\"\")\"", "'+1", "'-Ә", "'@SUM", "'\tТаб", "Ер-ан",
     ]);
   });
 });

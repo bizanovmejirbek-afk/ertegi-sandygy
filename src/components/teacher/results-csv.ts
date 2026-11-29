@@ -43,20 +43,33 @@ export function formatMean(x: number): string {
 
 export const scoreText = (s: Score | undefined): string => (s ? `${s.score}/${s.total}` : "");
 
-export const CSV_HEADER = ["Оқушы", "Нөмір", "Оқыған ертегі", "Ұпай", "Сөз сандығы", "Алдын", "Соңынан"];
+/** UTF-8 byte order mark: Excel then reads the file as UTF-8 (Kazakh letters). */
+const BOM = String.fromCharCode(0xfeff);
+
+export const CSV_HEADER = [
+  "Оқушы", "Нөмір", "Оқыған ертегі", "Ұпай", "Сөз сандығы", "Алдын", "Соңынан", "Сұрақ саны",
+];
 
 const csvCell = (v: string): string => (/[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
-/** Excel-friendly CSV: UTF-8 BOM, `;` separator, CRLF. Names come only from the browser's roster. */
+/** A typed name that Excel would run as a formula (=, +, -, @, tab, CR) is kept as text with a leading '. */
+const safeText = (v: string): string => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+
+/**
+ * Excel-friendly CSV: UTF-8 BOM, `;` separator, CRLF. Names come only from the browser's roster.
+ * Test columns hold plain numbers (a «4/10» cell would turn into a date in Excel): the score in
+ * «Алдын»/«Соңынан» and the number of questions in «Сұрақ саны».
+ */
 export function resultsCsv(className: string, results: StudentResult[], names: Record<number, string>): string {
   const lines = [CSV_HEADER, ...results.map((r) => [
-    names[r.number] ?? "",
+    safeText(names[r.number] ?? ""),
     studentLabel(className, r.number),
     String(r.talesRead),
     String(r.points),
     String(r.words),
-    scoreText(r.pre),
-    scoreText(r.post),
+    r.pre ? String(r.pre.score) : "",
+    r.post ? String(r.post.score) : "",
+    String((r.pre ?? r.post)?.total ?? ""),
   ])];
-  return "﻿" + lines.map((cells) => cells.map(csvCell).join(";") + "\r\n").join("");
+  return BOM + lines.map((cells) => cells.map(csvCell).join(";") + "\r\n").join("");
 }
