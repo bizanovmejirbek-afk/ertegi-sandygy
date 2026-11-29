@@ -55,6 +55,14 @@ const tuqmoq: Tale = {
   paragraphs: uzTexts.map((t, i) => para(t, uzLink, uzKk[i])),
   // A drawn placeholder: no real photographer is credited.
   know: [{ image: "/know/test-laylak.jpg", credit: "Тест суреті", textKk: "Лайлақ — ұзын аяқты, ақ құс. Өзбекше де «лайлак»!" }],
+  // Game (phase 2b): a feather after «лайлак» (para 1, token 58), a secret after «етибди» (para 3,
+  // token 38) that opens «Үги кыз», and two end-of-tale questions.
+  hidden: [{ id: "h-qauyrsyn", para: 0, after: 58, icon: "🪶", nameKk: "қауырсын" }],
+  secrets: [{ id: "s-ugi", para: 2, after: 38, toSlug: "tt-ugi-kyz" }],
+  quiz: [
+    { id: "q-laylak", q: "Тұзаққа кім түсті?", options: ["Қаз", "Лайлақ", "Түлкі"], answer: 1 },
+    { id: "q-chol", q: "Шал лайлақты не істеді?", options: ["Жіберіп жіберді", "Үйіне алып кетті"], answer: 0 },
+  ],
 };
 
 const kzTexts = raw("kz-ur-toqpaq").slice(0, 3);

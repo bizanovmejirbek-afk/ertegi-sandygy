@@ -1,20 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { header, login } from "./helpers";
 
-const header = (page: Page) => page.getByRole("banner");
 const stored = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(k), key);
-
-async function login(page: Page) {
-  await page.goto("/kiru");
-  await page.getByLabel("Сынып коды").fill("alma-5b");
-  await page.getByRole("button", { name: "Әрі қарай" }).click();
-  await page.getByRole("button", { name: "5Б-02", exact: true }).click();
-  await page.getByLabel("Құпия сөз").fill("бота-47");
-  await page.getByRole("button", { name: "Кіру", exact: true }).click();
-  await page.getByLabel("Атың кім?").fill("Айгерім С.");
-  await page.getByRole("button", { name: "Сақтау" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(header(page)).toContainText("Айгерім С. (5Б-02) · Шығу");
-}
 
 test("student logs in", async ({ page }) => {
   await login(page);

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   memo,
   useCallback,
   useEffect,
@@ -11,8 +12,10 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import type { Glossary, GlossaryEntry, Paragraph, People, Unit } from "@/content/schema";
+import type { Glossary, GlossaryEntry, Hidden, Paragraph, People, Secret, Unit } from "@/content/schema";
 import { PEOPLE_INFO } from "@/content/peoples";
+import { HiddenObject } from "./game/HiddenObject";
+import { SecretMark } from "./game/SecretMark";
 import { WordPopup } from "./WordPopup";
 
 type Props = {
@@ -23,7 +26,13 @@ type Props = {
   units: Unit[];
   /** Only the entries this tale references. */
   glossary: Glossary;
+  /** Hidden objects and secrets, placed by full-text paragraph index: shown in the full version only. */
+  hidden?: Hidden[];
+  secrets?: Secret[];
 };
+
+/** One marker after token `after` of its paragraph. The game components render nothing when logged out. */
+type Marker = { key: string; after: number; node: ReactNode };
 
 type Mode = "short" | "full";
 type Open = { key: string; entry: GlossaryEntry | null; surface: string; anchor: HTMLElement };
@@ -32,6 +41,9 @@ type Open = { key: string; entry: GlossaryEntry | null; surface: string; anchor:
 const underlined = (e: GlossaryEntry | undefined) => !!e && e.key && e.cognate && e.verified;
 
 const NO_UNITS: Unit[] = [];
+const NO_MARKERS: Marker[] = [];
+const NO_HIDDEN: Hidden[] = [];
+const NO_SECRETS: Secret[] = [];
 
 /** BCP 47 tags for the original text (Uzbek stays Cyrillic). */
 const LANG: Record<People, string> = { kz: "kk", uz: "uz-Cyrl", tt: "tt", kg: "ky" };
@@ -41,7 +53,7 @@ const LANG: Record<People, string> = { kz: "kk", uz: "uz-Cyrl", tt: "tt", kg: "k
  * handler on the container opens the single WordPopup. Paragraphs are memoised so opening or closing
  * the popup does not re-render the ~4,500 words of the longest tale.
  */
-export function TaleText({ people, paragraphs, short, units, glossary }: Props) {
+export function TaleText({ people, paragraphs, short, units, glossary, hidden = NO_HIDDEN, secrets = NO_SECRETS }: Props) {
   const color = PEOPLE_INFO[people].color;
   const hasShort = !!short && short.length > 0;
   const [mode, setMode] = useState<Mode>(hasShort ? "short" : "full");
@@ -71,6 +83,17 @@ export function TaleText({ people, paragraphs, short, units, glossary }: Props) 
     for (const list of m.values()) list.sort((a, b) => a.from - b.from);
     return m;
   }, [units]);
+
+  // Per-paragraph marker lists, built once: a marker's found state lives in the game context, so
+  // finding one re-renders only that marker, never the paragraphs.
+  const markersByPara = useMemo(() => {
+    const m = new Map<number, Marker[]>();
+    const add = (para: number, mk: Marker) => m.set(para, [...(m.get(para) ?? []), mk]);
+    for (const h of hidden)
+      add(h.para, { key: `h-${h.id}`, after: h.after, node: <HiddenObject id={h.id} icon={h.icon} nameKk={h.nameKk} /> });
+    for (const x of secrets) add(x.para, { key: `s-${x.id}`, after: x.after, node: <SecretMark id={x.id} /> });
+    return m;
+  }, [hidden, secrets]);
 
   const hasCognate = useMemo(
     () => paras.some((p) => p.tokens.some((t) => t.lemmaId && underlined(glossary[t.lemmaId]))),
@@ -202,6 +225,7 @@ export function TaleText({ people, paragraphs, short, units, glossary }: Props) 
             pi={pi}
             glossary={glossary}
             units={mode === "full" ? (unitsByPara.get(pi) ?? NO_UNITS) : NO_UNITS}
+            markers={mode === "full" ? (markersByPara.get(pi) ?? NO_MARKERS) : NO_MARKERS}
             translatable={translatable}
             showKk={shown.has(pi)}
             onToggleKk={toggleKk}
@@ -235,12 +259,13 @@ type ParaProps = {
   pi: number;
   glossary: Glossary;
   units: Unit[];
+  markers: Marker[];
   translatable: boolean;
   showKk: boolean;
   onToggleKk: (i: number) => void;
 };
 
-const Para = memo(function Para({ p, pi, glossary, units, translatable, showKk, onToggleKk }: ParaProps) {
+const Para = memo(function Para({ p, pi, glossary, units, markers, translatable, showKk, onToggleKk }: ParaProps) {
   const word = (i: number) => {
     const t = p.tokens[i];
     if (!t.w) return t.t;
@@ -253,6 +278,10 @@ const Para = memo(function Para({ p, pi, glossary, units, translatable, showKk, 
   };
 
   const out: ReactNode[] = [];
+  // Markers after token i (inside a unit: after the whole unit).
+  const after = (from: number, to: number) => {
+    for (const mk of markers) if (mk.after >= from && mk.after <= to) out.push(<Fragment key={mk.key}>{mk.node}</Fragment>);
+  };
   let u = 0;
   for (let i = 0; i < p.tokens.length; i++) {
     while (u < units.length && units[u].from < i) u++; // skip overlapping / passed units
@@ -265,10 +294,12 @@ const Para = memo(function Para({ p, pi, glossary, units, translatable, showKk, 
           {inner}
         </span>,
       );
+      if (markers.length) after(unit.from, unit.to);
       i = unit.to;
       u++;
     } else {
       out.push(word(i));
+      if (markers.length) after(i, i);
     }
   }
 

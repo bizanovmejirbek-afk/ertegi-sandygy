@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import type { GlossaryEntry, People } from "@/content/schema";
 import { PEOPLE_INFO } from "@/content/peoples";
 import { sozdikqorUrl } from "@/lib/sozdikqor";
+import { ChestButton } from "./game/ChestButton";
 
 type Props = {
   entry: GlossaryEntry | null;
@@ -62,7 +63,7 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
       }
       if (e.key !== "Tab" || !ref.current) return;
       // Keep Tab inside the dialog: wrap from the last control to the first and back.
-      const items = Array.from(ref.current.querySelectorAll<HTMLElement>("button, a[href]"));
+      const items = Array.from(ref.current.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]"));
       if (items.length === 0) return;
       const first = items[0];
       const last = items[items.length - 1];
@@ -215,6 +216,12 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
             </span>
           </div>
         </>
+      )}
+      {/* Logged-in readers only (renders nothing outside the reader's GameProvider). */}
+      {entry && (
+        <div className="mt-3 empty:hidden">
+          <ChestButton lemmaId={entry.id} />
+        </div>
       )}
     </div>
   );

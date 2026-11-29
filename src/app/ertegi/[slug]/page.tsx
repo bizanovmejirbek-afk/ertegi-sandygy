@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { EndOfTale } from "@/components/game/EndOfTale";
+import { GameProvider, type NextTale } from "@/components/game/GameProvider";
 import { KnowCard } from "@/components/KnowCard";
 import { PeopleSymbol } from "@/components/PeopleSymbol";
 import { TaleText } from "@/components/TaleText";
 import { PEOPLE_INFO } from "@/content/peoples";
-import { getAllTales, getGlossaryFor, getTale } from "@/lib/content";
+import { getAllTales, getGlossaryFor, getTale, type TaleSummary } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,6 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return tale ? { title: `${tale.title} — Ертегі сандығы` } : {};
 }
 
+/** Default «Келесі ертегі»: the twin, else the next tale of the catalog order (wrapping round). */
+function nextTale(slug: string, twinOf: string | undefined, all: TaleSummary[]): NextTale | null {
+  const twin = twinOf ? all.find((t) => t.slug === twinOf) : undefined;
+  if (twin) return { slug: twin.slug, title: twin.title };
+  const i = all.findIndex((t) => t.slug === slug);
+  const n = all.length > 1 ? all[(i + 1) % all.length] : undefined;
+  return n && n.slug !== slug ? { slug: n.slug, title: n.title } : null;
+}
+
 export default async function TalePage({ params }: Props) {
   const { slug } = await params;
   const tale = await getTale(slug);
@@ -27,8 +38,12 @@ export default async function TalePage({ params }: Props) {
   const glossary = await getGlossaryFor(tale);
   const { nameKk } = PEOPLE_INFO[tale.people];
   const hasKnow = tale.know.length > 0;
+  const all = await getAllTales();
+  const titles = new Map(all.map((t) => [t.slug, t.title]));
+  const secrets = tale.secrets.filter((s) => titles.has(s.toSlug));
+  const secretTargets = Object.fromEntries(secrets.map((s) => [s.toSlug, titles.get(s.toSlug)!]));
 
-  // Hidden objects, secrets and the quiz are loaded but not shown in phase 1.
+  // Static page; the game layer (markers, end of tale) is client-only and renders nothing logged out.
   return (
     <main className="mx-auto w-full max-w-[1080px] px-3 pt-2 pb-20 sm:px-5">
       <div
@@ -60,13 +75,23 @@ export default async function TalePage({ params }: Props) {
             )}
           </header>
 
-          <TaleText
-            people={tale.people}
-            paragraphs={tale.paragraphs}
-            short={tale.short}
-            units={tale.units}
-            glossary={glossary}
-          />
+          <GameProvider
+            slug={tale.slug}
+            secrets={secrets.map(({ id, toSlug }) => ({ id, toSlug }))}
+            next={nextTale(tale.slug, tale.twinOf, all)}
+            secretTargets={secretTargets}
+          >
+            <TaleText
+              people={tale.people}
+              paragraphs={tale.paragraphs}
+              short={tale.short}
+              units={tale.units}
+              glossary={glossary}
+              hidden={tale.hidden}
+              secrets={secrets}
+            />
+            <EndOfTale quiz={tale.quiz} />
+          </GameProvider>
 
           {tale.collectorNote && <p className="mt-8 mb-0 text-[13px] text-muted">{tale.collectorNote}</p>}
         </article>
