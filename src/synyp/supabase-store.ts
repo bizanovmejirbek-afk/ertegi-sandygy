@@ -1,16 +1,18 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import type { ClassRow, StudentRow, Store } from "./store";
+import type {
+  BadgeRow, ClassRow, FindRow, ProgressRow, QuizAnswerRow, StudentRow, Store, TestRow, WordRow,
+} from "./store";
 
 type ClassDb = {
   id: string; teacher_id: string; code: string; name: string;
-  student_count: number; session_version: number;
+  student_count: number; session_version: number; post_test_open: boolean;
 };
 type StudentDb = { id: string; class_id: string; number: number; secret_hash: string };
 
 const toClass = (r: ClassDb): ClassRow => ({
   id: r.id, teacherId: r.teacher_id, code: r.code, name: r.name,
-  studentCount: r.student_count, sessionVersion: r.session_version,
+  studentCount: r.student_count, sessionVersion: r.session_version, postTestOpen: r.post_test_open,
 });
 const toStudent = (r: StudentDb): StudentRow => ({
   id: r.id, classId: r.class_id, number: r.number, secretHash: r.secret_hash,
@@ -23,6 +25,24 @@ function fail(table: string, error: { message: string }): never {
   throw new Error(`${table}: ${error.message}`);
 }
 
+// Postgres unique_violation: a duplicate key means "already stored", not a failure.
+const DUPLICATE = "23505";
+const day = (v: string | null): Date | null => (v ? new Date(v) : null);
+
+type ProgressDb = { tale_slug: string; started_at: string | null; read_done: boolean; read_at: string | null };
+type FindDb = { kind: "hidden" | "secret"; item_id: string; tale_slug: string; at: string };
+type QuizDb = { item_id: string; tale_slug: string; first_correct: boolean; at: string };
+type WordDb = { lemma_id: string; learned: boolean; added_at: string };
+type BadgeDb = { student_id: string; badge_id: string; earned_at: string };
+type TestDb = {
+  student_id: string; kind: "pre" | "post"; test_version: string; answers: number[];
+  score: number; total: number; taken_at: string;
+};
+const toTest = (r: TestDb): TestRow => ({
+  kind: r.kind, testVersion: r.test_version, answers: r.answers, score: r.score, total: r.total,
+  takenAt: new Date(r.taken_at),
+});
+
 export function createSupabaseStore(url: string, secretKey: string): Store {
   const db = createClient(url, secretKey, { auth: { persistSession: false } });
 
@@ -30,6 +50,39 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
     const { data, error } = await db.from(table).select("*").eq(column, value).maybeSingle();
     if (error) fail(table, error);
     return (data as T | null) ?? null;
+  }
+
+  // Inserts one row; true when stored, false on a duplicate key, throws on any other error.
+  async function insertOnce(table: string, row: Record<string, unknown>): Promise<boolean> {
+    const { error } = await db.from(table).insert(row);
+    if (error) {
+      if (error.code === DUPLICATE) return false;
+      fail(table, error);
+    }
+    return true;
+  }
+
+  async function selectOf<T>(table: string, studentId: string, order: string): Promise<T[]> {
+    const { data, error } = await db
+      .from(table).select("*").eq("student_id", studentId).order(order, { ascending: true });
+    if (error) fail(table, error);
+    return (data ?? []) as T[];
+  }
+
+  async function studentIdsOf(classId: string): Promise<string[]> {
+    if (!UUID.test(classId)) return [];
+    const { data, error } = await db
+      .from("students").select("id").eq("class_id", classId).order("number", { ascending: true });
+    if (error) fail("students", error);
+    return ((data ?? []) as { id: string }[]).map((r) => r.id);
+  }
+
+  async function selectForClass<T>(table: string, classId: string): Promise<T[]> {
+    const ids = await studentIdsOf(classId);
+    if (ids.length === 0) return [];
+    const { data, error } = await db.from(table).select("*").in("student_id", ids);
+    if (error) fail(table, error);
+    return (data ?? []) as T[];
   }
 
   return {
@@ -137,6 +190,130 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
         .eq("key", key).gte("at", since.toISOString());
       if (error) fail("rate_limits", error);
       return count ?? 0;
+    },
+    async startReading(sid, slug, at) {
+      const row = { student_id: sid, tale_slug: slug, started_at: at.toISOString() };
+      if (await insertOnce("progress", row)) return { startedAt: new Date(at) };
+      const { data, error } = await db
+        .from("progress").select("*").eq("student_id", sid).eq("tale_slug", slug).single();
+      if (error) fail("progress", error);
+      const cur = data as ProgressDb;
+      if (cur.started_at) return { startedAt: new Date(cur.started_at) };
+      // Row exists without a start (read before it was reported): set it only if still empty.
+      const { error: uErr } = await db
+        .from("progress").update({ started_at: at.toISOString() })
+        .eq("student_id", sid).eq("tale_slug", slug).is("started_at", null);
+      if (uErr) fail("progress", uErr);
+      const { data: again, error: gErr } = await db
+        .from("progress").select("started_at").eq("student_id", sid).eq("tale_slug", slug).single();
+      if (gErr) fail("progress", gErr);
+      return { startedAt: new Date((again as { started_at: string }).started_at) };
+    },
+    async progressOf(sid) {
+      const rows = await selectOf<ProgressDb>("progress", sid, "tale_slug");
+      return rows.map((r): ProgressRow => ({
+        taleSlug: r.tale_slug, startedAt: day(r.started_at), readDone: r.read_done, readAt: day(r.read_at),
+      }));
+    },
+    async markRead(sid, slug, at) {
+      const { data, error } = await db
+        .from("progress").update({ read_done: true, read_at: at.toISOString() })
+        .eq("student_id", sid).eq("tale_slug", slug).eq("read_done", false).select("tale_slug");
+      if (error) fail("progress", error);
+      if (data && data.length > 0) return true;
+      // No row to flip: either already read, or never started.
+      return insertOnce("progress", {
+        student_id: sid, tale_slug: slug, read_done: true, read_at: at.toISOString(),
+      });
+    },
+    async addFind(sid, kind, itemId, slug) {
+      return insertOnce("finds", { student_id: sid, kind, item_id: itemId, tale_slug: slug });
+    },
+    async findsOf(sid) {
+      const rows = await selectOf<FindDb>("finds", sid, "at");
+      return rows.map((r): FindRow => ({
+        kind: r.kind, itemId: r.item_id, taleSlug: r.tale_slug, at: new Date(r.at),
+      }));
+    },
+    async addQuizAnswer(sid, itemId, slug, firstCorrect) {
+      return insertOnce("quiz_answers", {
+        student_id: sid, item_id: itemId, tale_slug: slug, first_correct: firstCorrect,
+      });
+    },
+    async quizAnswersOf(sid) {
+      const rows = await selectOf<QuizDb>("quiz_answers", sid, "at");
+      return rows.map((r): QuizAnswerRow => ({
+        itemId: r.item_id, taleSlug: r.tale_slug, firstCorrect: r.first_correct, at: new Date(r.at),
+      }));
+    },
+    async addWord(sid, lemmaId) {
+      return insertOnce("word_box", { student_id: sid, lemma_id: lemmaId });
+    },
+    async wordsOf(sid) {
+      const rows = await selectOf<WordDb>("word_box", sid, "added_at");
+      return rows.map((r): WordRow => ({
+        lemmaId: r.lemma_id, learned: r.learned, addedAt: new Date(r.added_at),
+      }));
+    },
+    async markLearned(sid, lemmaId) {
+      const { data, error } = await db
+        .from("word_box").update({ learned: true })
+        .eq("student_id", sid).eq("lemma_id", lemmaId).eq("learned", false).select("lemma_id");
+      if (error) fail("word_box", error);
+      return (data?.length ?? 0) > 0;
+    },
+    async addPoints(sid, reason, ref, amount) {
+      return insertOnce("points_log", { student_id: sid, reason, ref, amount });
+    },
+    async pointsOf(sid, since) {
+      let q = db.from("points_log").select("amount").eq("student_id", sid);
+      if (since) q = q.gte("at", since.toISOString());
+      const { data, error } = await q;
+      if (error) fail("points_log", error);
+      return ((data ?? []) as { amount: number }[]).reduce((n, r) => n + r.amount, 0);
+    },
+    async classPoints(classId, since) {
+      const ids = await studentIdsOf(classId);
+      if (ids.length === 0) return [];
+      let q = db.from("points_log").select("student_id, amount").in("student_id", ids);
+      if (since) q = q.gte("at", since.toISOString());
+      const { data, error } = await q;
+      if (error) fail("points_log", error);
+      const sums = new Map(ids.map((id) => [id, 0]));
+      for (const r of (data ?? []) as { student_id: string; amount: number }[]) {
+        sums.set(r.student_id, (sums.get(r.student_id) ?? 0) + r.amount);
+      }
+      return ids.map((studentId) => ({ studentId, points: sums.get(studentId)! }));
+    },
+    async addBadge(sid, badgeId) {
+      return insertOnce("badges", { student_id: sid, badge_id: badgeId });
+    },
+    async badgesOf(sid) {
+      const rows = await selectOf<BadgeDb>("badges", sid, "earned_at");
+      return rows.map((r): BadgeRow => ({ badgeId: r.badge_id, earnedAt: new Date(r.earned_at) }));
+    },
+    async classBadges(classId) {
+      const rows = await selectForClass<BadgeDb>("badges", classId);
+      return rows.map((r) => ({ studentId: r.student_id, badgeId: r.badge_id }));
+    },
+    async saveTest(sid, kind, version, answers, score, total) {
+      return insertOnce("tests", {
+        student_id: sid, kind, test_version: version, answers, score, total,
+      });
+    },
+    async testsOf(sid) {
+      const rows = await selectOf<TestDb>("tests", sid, "taken_at");
+      return rows.map(toTest);
+    },
+    async classTests(classId) {
+      const rows = await selectForClass<TestDb>("tests", classId);
+      return rows.map((r) => ({ studentId: r.student_id, ...toTest(r) }));
+    },
+    async setPostTestOpen(classId, open) {
+      const { data, error } = await db
+        .from("classes").update({ post_test_open: open }).eq("id", classId).select("id");
+      if (error) fail("classes", error);
+      if (!data || data.length === 0) throw new Error("not found");
     },
   };
 }

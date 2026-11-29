@@ -8,6 +8,7 @@ export type ClassRow = {
   name: string;
   studentCount: number;
   sessionVersion: number;
+  postTestOpen: boolean;
 };
 
 export type StudentRow = {
@@ -15,6 +16,25 @@ export type StudentRow = {
   classId: string;
   number: number;
   secretHash: string;
+};
+
+export type ProgressRow = {
+  taleSlug: string;
+  startedAt: Date | null;
+  readDone: boolean;
+  readAt: Date | null;
+};
+export type FindRow = { kind: "hidden" | "secret"; itemId: string; taleSlug: string; at: Date };
+export type QuizAnswerRow = { itemId: string; taleSlug: string; firstCorrect: boolean; at: Date };
+export type WordRow = { lemmaId: string; learned: boolean; addedAt: Date };
+export type BadgeRow = { badgeId: string; earnedAt: Date };
+export type TestRow = {
+  kind: "pre" | "post";
+  testVersion: string;
+  answers: number[];
+  score: number;
+  total: number;
+  takenAt: Date;
 };
 
 /**
@@ -26,13 +46,23 @@ export type StudentRow = {
  * - failuresSince counts failures with at >= since.
  * - hitsSince counts hits under a key with at >= since (rate limiting).
  * - classByCode, classById, studentById and teacherById return null when nothing matches.
+ * Game methods:
+ * - Every add and save insert returns true when a row was stored and false when the key already existed
+ *   (nothing is changed then); it never throws on a duplicate.
+ * - startReading keeps the first started_at and returns it; markRead and markLearned return true only
+ *   on the false->true change (markRead creates the progress row if missing; markLearned is false for
+ *   a word that is not in the chest).
+ * - addPoints is idempotent per (studentId, reason, ref); pointsOf sums amounts with at >= since.
+ * - classPoints returns every student of the class (0 when none); classBadges and classTests cover the
+ *   class's students. An unknown class gives [].
+ * - setPostTestOpen throws Error("not found") for an unknown class.
  * - A teachers row exists only for invited teachers (inviteTeacher) and for ADMIN_EMAILS users.
  */
 export interface Store {
   upsertTeacher(id: string, email: string): Promise<void>;
   teacherById(id: string): Promise<{ id: string; email: string } | null>;
   insertClass(
-    c: Omit<ClassRow, "id" | "sessionVersion">,
+    c: Omit<ClassRow, "id" | "sessionVersion" | "postTestOpen">,
     students: { number: number; secretHash: string }[],
   ): Promise<ClassRow>;
   classByCode(code: string): Promise<ClassRow | null>;
@@ -48,4 +78,27 @@ export interface Store {
   clearFailures(studentId: string): Promise<void>;
   hit(key: string, at: Date): Promise<void>;
   hitsSince(key: string, since: Date): Promise<number>;
+
+  startReading(studentId: string, taleSlug: string, at: Date): Promise<{ startedAt: Date }>;
+  progressOf(studentId: string): Promise<ProgressRow[]>;
+  markRead(studentId: string, taleSlug: string, at: Date): Promise<boolean>;
+  addFind(studentId: string, kind: "hidden" | "secret", itemId: string, taleSlug: string): Promise<boolean>;
+  findsOf(studentId: string): Promise<FindRow[]>;
+  addQuizAnswer(studentId: string, itemId: string, taleSlug: string, firstCorrect: boolean): Promise<boolean>;
+  quizAnswersOf(studentId: string): Promise<QuizAnswerRow[]>;
+  addWord(studentId: string, lemmaId: string): Promise<boolean>;
+  wordsOf(studentId: string): Promise<WordRow[]>;
+  markLearned(studentId: string, lemmaId: string): Promise<boolean>;
+  addPoints(studentId: string, reason: string, ref: string, amount: number): Promise<boolean>;
+  pointsOf(studentId: string, since?: Date): Promise<number>;
+  classPoints(classId: string, since?: Date): Promise<{ studentId: string; points: number }[]>;
+  addBadge(studentId: string, badgeId: string): Promise<boolean>;
+  badgesOf(studentId: string): Promise<BadgeRow[]>;
+  classBadges(classId: string): Promise<{ studentId: string; badgeId: string }[]>;
+  saveTest(
+    studentId: string, kind: "pre" | "post", version: string, answers: number[], score: number, total: number,
+  ): Promise<boolean>;
+  testsOf(studentId: string): Promise<TestRow[]>;
+  classTests(classId: string): Promise<({ studentId: string } & TestRow)[]>;
+  setPostTestOpen(classId: string, open: boolean): Promise<void>;
 }
