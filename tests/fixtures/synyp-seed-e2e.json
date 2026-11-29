@@ -1,0 +1,32 @@
+{
+  "classes": [
+    {
+      "id": "c-alma-5b",
+      "teacherId": "t-e2e",
+      "code": "ALMA-5B",
+      "name": "5Б",
+      "studentCount": 3,
+      "sessionVersion": 1
+    }
+  ],
+  "students": [
+    {
+      "id": "s-alma-5b-1",
+      "classId": "c-alma-5b",
+      "number": 1,
+      "secretHash": "scrypt$a98fcb3ddc0592c3828e924f41af2073$8626ccb6b9573bfc6d10f978e7eb32316c249eab48a20334de0f7cf204439749"
+    },
+    {
+      "id": "s-alma-5b-2",
+      "classId": "c-alma-5b",
+      "number": 2,
+      "secretHash": "scrypt$06088a2bd34b71e6ab4a05234dad091e$2b690a3712d081a3481a3273e4a661d27c7524dc7ab3d3005d2832f997e0567b"
+    },
+    {
+      "id": "s-alma-5b-3",
+      "classId": "c-alma-5b",
+      "number": 3,
+      "secretHash": "scrypt$d83ba4c440144667379a59edaddcae2c$47cbc9c5d8894209aaa41964e1f1a3bb84b9e69fbef1a4265d94d76e41e32200"
+    }
+  ]
+}
