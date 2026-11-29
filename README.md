@@ -142,7 +142,7 @@ npx playwright test
    `.env.example` файлын `.env` деп көшіріп, мәндерді жазыңыз:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
    Сайттың мекенжайын `NEXT_PUBLIC_SITE_URL` қатарына жазыңыз (мысалы `http://localhost:3000`). Жұмыс
-   сайтында бұл міндетті: шақыру хатындағы сілтеме осыдан жасалады.
+   сайтында бұл міндетті.
 3. `SESSION_SECRET` жасаңыз (PowerShell):
    ```
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -159,21 +159,40 @@ npx playwright test
 6. Supabase панелінде Authentication -> URL Configuration бөлімінде Site URL өрісіне сайттың мекенжайын
    жазыңыз (жергілікті жұмыс үшін `http://localhost:3000`). Сол бөлімдегі Redirect URLs тізіміне
    `<сайт мекенжайы>/auth/confirm**` қосыңыз (мысалы `http://localhost:3000/auth/confirm**`).
-7. Authentication -> Email Templates -> «Invite user» үлгісінде сілтеме мына түрде болсын:
+7. Authentication -> Sign In / Providers бөлімінде «Allow new users to sign up» дегенді өшіріңіз. Сонда
+   ешкім өзі тіркеле алмайды, мұғалімдерді тек әкімші шақырады (шақыру бұрынғыдай жұмыс істейді).
+   Email бөліміндегі «Confirm email» қосулы тұрсын.
+8. Authentication -> Email Templates бөлімінде екі үлгідегі сілтемені өзгертіңіз.
+   «Invite user» үлгісінде сілтеме мына түрде болсын:
    ```
-   {{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite
+   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/mugalim/qupiya-soz
    ```
-8. Бәрін тексеріңіз (PowerShell):
+   «Reset password» үлгісінде сілтеме мына түрде болсын:
+   ```
+   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/mugalim/qupiya-soz
+   ```
+   Мысалы, хаттағы сілтеме: `<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/mugalim/qupiya-soz">Қабылдау</a>`.
+   `{{ .SiteURL }}` — 6-қадамдағы Site URL.
+9. Бәрін тексеріңіз (PowerShell):
    ```
    npm run db:check
    ```
 
 ### Бірінші әкімші
 
-Өзіңіздің e-mail мекенжайыңызды `ADMIN_EMAILS` қатарына жазыңыз. Содан кейін Supabase панелінде
-Authentication -> Users -> Invite user арқылы өзіңізді бір рет шақырыңыз. Поштаңызды ашып, сілтемеге
-басыңыз да, құпия сөз қойыңыз. Енді `/mugalim/kiru` бетінде кіре аласыз. Кейінгі мұғалімдерді `/admin`
-бетінен шақырасыз.
+Өзіңіздің e-mail мекенжайыңызды `ADMIN_EMAILS` қатарына жазыңыз. Содан кейін екі жолдың бірін таңдаңыз.
+
+- Бірінші жол: Supabase панелінде Authentication -> Users -> Add user -> Send invitation арқылы
+  өзіңізді бір рет шақырыңыз. Поштаңызды ашып, сілтемеге басыңыз да, құпия сөз қойыңыз (8-қадамдағы
+  «Invite user» үлгісі керек).
+- Екінші жол: Authentication -> Users -> Add user -> Create new user арқылы e-mail мен құпия сөзді өзіңіз
+  жазыңыз, «Auto Confirm User» белгісін қойыңыз. Хат келмейді, бірден кіре аласыз.
+
+Енді `/mugalim/kiru` бетінде кіре аласыз. Кейінгі мұғалімдерді `/admin` бетінен шақырасыз. Тек `/admin`
+бетінен шақырылған мұғалім (және `ADMIN_EMAILS` ішіндегі әкімші) сынып аша алады.
+
+Мұғалім құпия сөзін ұмытса, әкімші `/admin` бетінде сол мұғалімнің жолындағы «Құпия сөзді қалпына
+келтіру» батырмасын басады. Мұғалімге хат келеді, ол сілтемеге басып, жаңа құпия сөз қояды.
 
 ### Мұғалім қалай қолданады
 
@@ -189,6 +208,9 @@ Vercel-де Project Settings -> Environment Variables бөлімінде жоғ�
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
 `SESSION_SECRET`, `ADMIN_EMAILS`, `NEXT_PUBLIC_SITE_URL`. Құпия кілтті ешқашан `NEXT_PUBLIC_` деп
 атамаңыз.
+
+`NEXT_PUBLIC_` деп басталатын мәндер (мысалы `NEXT_PUBLIC_SITE_URL`) сайт жиналғанда (build) кодқа
+жазылады. Оларды Vercel-де өзгертсеңіз, сайтты қайта жариялаңыз (Deployments -> Redeploy).
 
 Құпия кілт пен `SESSION_SECRET` тек серверге арналған: оларды ешқашан `NEXT_PUBLIC_` деп атамаңыз және
 GitHub-қа жүктемеңіз.
