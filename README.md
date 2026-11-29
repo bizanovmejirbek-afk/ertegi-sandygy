@@ -131,3 +131,35 @@ npx playwright test
 
 `public/know/test-laylak.jpg` — салынған уақытша сурет, тек тесттің сынақ деректері үшін қолданылады
 (авторы: «Тест суреті»). Нақты «Біліп ал» суреттері мен лицензиялары Excel-де («Біліп ал» парағы) көрсетіледі.
+
+## Сынып бөлімін қосу
+
+Сынып бөлімі (мұғалім беті, оқушы кіруі) Supabase деректер қорын қолданады. Ол қосылмаса, сайт бұрынғыдай
+жұмыс істейді, ал сынып бөлімінде «Сынып бөлімі әлі қосылмаған.» деп жазылады.
+
+1. supabase.com сайтында тегін жоба ашыңыз (мұны команда өзі жасайды).
+2. Жоба баптауларынан (Project Settings -> API) үш мәнді көшіріңіз: URL, publishable key, secret key.
+   `.env.example` файлын `.env` деп көшіріп, мәндерді жазыңыз:
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
+3. `SESSION_SECRET` жасаңыз (PowerShell):
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+   Шыққан жолды `.env` ішіне `SESSION_SECRET=` қатарына қойыңыз.
+4. `ADMIN_EMAILS` қатарына әкімшінің e-mail мекенжайын жазыңыз (бірнеше болса, үтірмен бөліңіз).
+   Мұғалімдерді тек әкімші шақырады.
+5. Кестелерді жасаңыз. Бірінші жол: `supabase/migrations/20261129000000_synyp.sql` файлының мәтінін
+   Supabase панеліндегі SQL Editor-ға қойып, Run басыңыз. Екінші жол (PowerShell):
+   ```
+   npx supabase link
+   npx supabase db push
+   ```
+6. Supabase панелінде Authentication -> URL Configuration бөлімінде Site URL өрісіне сайттың мекенжайын
+   жазыңыз (жергілікті жұмыс үшін `http://localhost:3000`).
+7. Бәрін тексеріңіз (PowerShell):
+   ```
+   npm run db:check
+   ```
+
+Құпия кілт пен `SESSION_SECRET` тек серверге арналған: оларды ешқашан `NEXT_PUBLIC_` деп атамаңыз және
+GitHub-қа жүктемеңіз.
