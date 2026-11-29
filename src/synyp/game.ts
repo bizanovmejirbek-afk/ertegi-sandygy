@@ -2,6 +2,7 @@
 // tale facts (built from the tale JSON); nothing the client sends is trusted beyond ids and choices.
 // Every award goes through store.addPoints, which is idempotent per (student, reason, ref).
 import type { People } from "@/content/schema";
+import { BADGES, type BadgeId } from "@/content/badges";
 import { PEOPLES } from "@/content/peoples";
 import type { Store } from "./store";
 
@@ -32,14 +33,7 @@ export type AwardResult = {
   message?: string;
 };
 
-export const BADGES = {
-  "soz-anshysy": "Сөз аңшысы",
-  "tort-halyq": "Төрт халықтың ертегішісі",
-  egizder: "Егіздерді тапқан",
-  "qupiya-izdeushi": "Құпия іздеуші",
-  "zerek-koz": "Зерек көз",
-} as const satisfies Record<string, string>;
-export type BadgeId = keyof typeof BADGES;
+export { BADGES, type BadgeId };
 
 export const POINTS = { read: 10, hidden: 5, secret: 5, quiz: 3, word: 2 } as const;
 export const WORDS_FOR_BADGE = 50;
