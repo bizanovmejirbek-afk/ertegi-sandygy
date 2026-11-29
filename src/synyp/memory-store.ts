@@ -19,6 +19,9 @@ export function createMemoryStore(seed?: MemorySeed): Store {
       teachers.set(id, email);
     },
     async insertClass(c, rows) {
+      for (const existing of classes.values()) {
+        if (existing.code === c.code) throw new Error("classes: duplicate code");
+      }
       const row: ClassRow = { ...c, id: crypto.randomUUID(), sessionVersion: 0 };
       classes.set(row.id, row);
       for (const s of rows) {
@@ -52,11 +55,12 @@ export function createMemoryStore(seed?: MemorySeed): Store {
     },
     async setSecretHash(studentId, hash) {
       const s = students.get(studentId);
-      if (s) s.secretHash = hash;
+      if (!s) throw new Error("not found");
+      s.secretHash = hash;
     },
     async bumpSessionVersion(classId) {
       const c = classes.get(classId);
-      if (!c) throw new Error("class not found");
+      if (!c) throw new Error("not found");
       c.sessionVersion += 1;
       return c.sessionVersion;
     },

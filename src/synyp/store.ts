@@ -17,6 +17,15 @@ export type StudentRow = {
   secretHash: string;
 };
 
+/**
+ * Store contract (both implementations follow it):
+ * - insertClass throws on a duplicate class code (callers need not retry); it is all-or-nothing:
+ *   if the students cannot be stored, the class is not stored either.
+ * - setSecretHash and bumpSessionVersion throw Error("not found") for an unknown id.
+ * - studentsOf is ordered by number ascending; classesOf by creation order.
+ * - failuresSince counts failures with at >= since.
+ * - classByCode, classById and studentById return null when nothing matches.
+ */
 export interface Store {
   upsertTeacher(id: string, email: string): Promise<void>;
   insertClass(

@@ -1,0 +1,8 @@
+{
+  "classes": [
+    { "id": "c1", "teacherId": "t1", "code": "ALMA-5B", "name": "5Б", "studentCount": 1, "sessionVersion": 1 }
+  ],
+  "students": [
+    { "id": "s1", "classId": "c1", "number": 1, "secretHash": "x" }
+  ]
+}
