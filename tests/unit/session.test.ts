@@ -130,7 +130,7 @@ describe("handlers", () => {
     expect((await kiruHandler(store, SECRET, post({ code: "ALMA-5B", number: "2" }), T0)).status).toBe(400);
   });
 
-  it("kiru: text/plain is 400, cross-origin is 403, the 31st request from one IP is 429", async () => {
+  it("kiru: text/plain is 400, cross-origin is 403, the 121st login from one IP is 429", async () => {
     const store = await seeded();
     const body = JSON.stringify({ code: "ALMA-5B", number: 2, secret: "аю-11" });
     const mk = (h: Record<string, string>) =>
@@ -142,14 +142,18 @@ describe("handlers", () => {
     expect(evil.status).toBe(403);
 
     const ip = { ...json, "x-forwarded-for": " 9.9.9.9 , 10.0.0.1" };
-    for (let i = 0; i < 30; i++) expect((await kiruHandler(store, SECRET, mk(ip), T0 + i)).status).toBe(200);
+    for (let i = 0; i < 120; i++) expect((await kiruHandler(store, SECRET, mk(ip), T0 + i)).status).toBe(200);
     const over = await kiruHandler(store, SECRET, mk(ip), T0 + 40);
     expect(over.status).toBe(429);
     expect(await over.json()).toEqual({ message: RATE_MESSAGE });
-    // Another client is unaffected; synyp shares the same key.
+    // Another client is unaffected; the class lookup has its own, larger budget.
     expect((await kiruHandler(store, SECRET, mk({ ...json, "x-forwarded-for": "8.8.8.8" }), T0 + 40)).status).toBe(200);
     const syn = await synypHandler(store, "ALMA-5B", new Request("http://x/api/kiru/synyp", { headers: ip }), T0 + 40);
-    expect(syn.status).toBe(429);
+    expect(syn.status).toBe(200);
+    for (let i = 0; i < 299; i++) await synypHandler(store, "ALMA-5B", new Request("http://x/api/kiru/synyp", { headers: ip }), T0 + 50);
+    const synOver = await synypHandler(store, "ALMA-5B", new Request("http://x/api/kiru/synyp", { headers: ip }), T0 + 60);
+    expect(synOver.status).toBe(429);
+    expect(await synOver.json()).toEqual({ message: RATE_MESSAGE });
   });
 
   it("shygu: cross-origin is 403", async () => {

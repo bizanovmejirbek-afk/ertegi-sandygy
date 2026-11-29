@@ -16,11 +16,13 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 
 export const notConnected = () => json({ message: NOT_CONNECTED }, 503);
 
-const KIRU_MAX = 30;
-const KIRU_WINDOW_MS = 10 * 60 * 1000;
+// Generous per-IP caps (a whole class may share one school IP); the per-student lockout is the main guard.
+const KIRU_MAX = 120;
+const SYNYP_MAX = 300;
+const WINDOW_MS = 10 * 60 * 1000;
 
-const tooMany = async (store: Store, req: Request, now: number) =>
-  (await limited(store, `kiru:${clientIp(req)}`, KIRU_MAX, KIRU_WINDOW_MS, now))
+const tooMany = async (store: Store, req: Request, now: number, prefix: string, max: number) =>
+  (await limited(store, `${prefix}:${clientIp(req)}`, max, WINDOW_MS, now))
     ? json({ message: RATE_MESSAGE }, 429)
     : null;
 
@@ -41,7 +43,7 @@ export async function kiruHandler(
 ): Promise<NextResponse> {
   if (!store || !secret) return notConnected();
   if (!sameOrigin(req)) return forbidden();
-  const over = await tooMany(store, req, now);
+  const over = await tooMany(store, req, now, "kiru", KIRU_MAX);
   if (over) return over;
   if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
     return json({ message: "bad-request" }, 400);
@@ -75,7 +77,7 @@ export async function synypHandler(
   now: number,
 ): Promise<NextResponse> {
   if (!store) return notConnected();
-  const over = await tooMany(store, req, now);
+  const over = await tooMany(store, req, now, "kiru-synyp", SYNYP_MAX);
   if (over) return over;
   const c = code && code.trim() ? await classForLogin(store, code.slice(0, 40)) : null;
   if (!c) return json({ message: LOGIN_MESSAGES["no-class"] }, 404);

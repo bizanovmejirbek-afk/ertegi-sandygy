@@ -3,7 +3,7 @@ import type { Store } from "./store";
 
 export const RATE_MESSAGE = "Тым көп әрекет. Біраздан соң қайталап көр.";
 
-/** Records one hit under `key` and returns true when the window already held `max` or more hits. */
+/** Returns true when the window already holds `max` hits; otherwise records one hit and returns false. */
 export async function limited(
   store: Store,
   key: string,
@@ -13,8 +13,9 @@ export async function limited(
 ): Promise<boolean> {
   const since = new Date(now - windowMs);
   const before = await store.hitsSince(key, since);
+  if (before >= max) return true; // blocked requests are not recorded, so the lockout ends on schedule
   await store.hit(key, new Date(now));
-  return before >= max;
+  return false;
 }
 
 /** Client IP: first x-forwarded-for value, else x-real-ip, else "local". */
