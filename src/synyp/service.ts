@@ -110,3 +110,10 @@ export async function logoutAll(store: Store, teacherId: string, classId: string
   if (!cls || cls.teacherId !== teacherId) throw new SynypError("forbidden");
   await store.bumpSessionVersion(classId);
 }
+
+/** Opens or closes the post-test of the teacher's own class. */
+export async function setPostTest(store: Store, teacherId: string, classId: string, open: boolean): Promise<void> {
+  const cls = await store.classById(classId);
+  if (!cls || cls.teacherId !== teacherId) throw new SynypError("forbidden");
+  await store.setPostTestOpen(classId, open);
+}

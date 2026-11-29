@@ -3,7 +3,7 @@
 // Teacher actions. They never receive a child's name: only class name, count and ids.
 import { NOT_CONNECTED } from "@/lib/env";
 import { getStore } from "@/synyp/get-store";
-import { SynypError, createClass, logoutAll, resetSecret } from "@/synyp/service";
+import { SynypError, createClass, logoutAll, resetSecret, setPostTest } from "@/synyp/service";
 import { requireTeacher } from "@/synyp/teacher";
 
 export type ActionError = { error: string };
@@ -65,6 +65,20 @@ export async function logoutAllAction(classId: string): Promise<{ ok: true } | A
   try {
     await logoutAll(store, teacher.id, classId);
     return { ok: true };
+  } catch (e) {
+    return friendly(e);
+  }
+}
+
+/** Opens or closes the post-test (spec §7) for the teacher's own class. */
+export async function setPostTestAction(classId: string, open: boolean): Promise<{ open: boolean } | ActionError> {
+  const teacher = await requireTeacher();
+  const store = getStore();
+  if (!store) return { error: NOT_CONNECTED };
+  if (typeof classId !== "string" || typeof open !== "boolean") return { error: NOT_YOURS };
+  try {
+    await setPostTest(store, teacher.id, classId, open);
+    return { open };
   } catch (e) {
     return friendly(e);
   }

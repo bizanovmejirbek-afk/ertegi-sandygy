@@ -10,7 +10,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/synyp/teacher", () => ({ requireTeacher: m.requireTeacher }));
 vi.mock("@/synyp/get-store", () => ({ getStore: () => m.store }));
 
-import { createClassAction, logoutAllAction, resetSecretAction } from "@/app/mugalim/actions";
+import { createClassAction, logoutAllAction, resetSecretAction, setPostTestAction } from "@/app/mugalim/actions";
 import { createMemoryStore } from "@/synyp/memory-store";
 import { createClass, studentLogin } from "@/synyp/service";
 
@@ -71,6 +71,28 @@ describe("createClassAction", () => {
     await expect(createClassAction("5Б", 3)).rejects.toThrow("NEXT_REDIRECT");
     await expect(resetSecretAction("x")).rejects.toThrow("NEXT_REDIRECT");
     await expect(logoutAllAction("x")).rejects.toThrow("NEXT_REDIRECT");
+    await expect(setPostTestAction("x", true)).rejects.toThrow("NEXT_REDIRECT");
+  });
+});
+
+describe("setPostTestAction", () => {
+  it("opens and closes the post-test of the teacher's own class", async () => {
+    const made = await createClass(m.store!, "t1", "5Б", 2);
+    expect((await m.store!.classById(made.class.id))!.postTestOpen).toBe(false);
+    expect(await setPostTestAction(made.class.id, true)).toEqual({ open: true });
+    expect((await m.store!.classById(made.class.id))!.postTestOpen).toBe(true);
+    expect(await setPostTestAction(made.class.id, false)).toEqual({ open: false });
+    expect((await m.store!.classById(made.class.id))!.postTestOpen).toBe(false);
+  });
+
+  it("refuses another teacher's or an unknown class, and bad input", async () => {
+    const other = await othersClass(m.store!);
+    expect(await setPostTestAction(other.class.id, true)).toEqual({ error: NOT_YOURS });
+    expect((await m.store!.classById(other.class.id))!.postTestOpen).toBe(false);
+    expect(await setPostTestAction("nope", true)).toEqual({ error: NOT_YOURS });
+    expect(await setPostTestAction(other.class.id, "yes" as unknown as boolean)).toEqual({ error: NOT_YOURS });
+    m.store = null;
+    expect(await setPostTestAction("c", true)).toEqual({ error: "Сынып бөлімі әлі қосылмаған." });
   });
 });
 

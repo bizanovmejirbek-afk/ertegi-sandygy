@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { LoginForm } from "@/components/LoginForm";
 import { WhoAreYou } from "@/components/WhoAreYou";
 
@@ -18,11 +18,13 @@ beforeEach(() => {
   replies = {
     "/api/kiru/synyp": { body: { name: "5Б", studentCount: 3 } },
     "/api/kiru": { body: { ok: true, label: "5Б-02" } },
+    "/api/test": { body: { due: null, version: "v1" } },
   };
   vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
     const url = String(input);
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     const r = replies[url.split("?")[0]];
+    if (!r) throw new Error(`unexpected ${url}`);
     return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
   }));
 });
@@ -60,7 +62,40 @@ describe("LoginForm", () => {
     type("Атың кім?", " Айгерім С. ");
     click("Сақтау");
     expect(JSON.parse(localStorage.getItem("es_name")!)).toEqual({ label: "5Б-02", name: "Айгерім С." });
-    expect(push).toHaveBeenCalledWith("/");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+    expect(calls.at(-1)!.url).toBe("/api/test");
+  });
+
+  async function toNameStep() {
+    render(<LoginForm />);
+    type("Сынып коды", "ALMA-5B");
+    click("Әрі қарай");
+    fireEvent.click(await screen.findByRole("button", { name: "5Б-02" }));
+    type("Құпия сөз", "бота-47");
+    click("Кіру");
+    await screen.findByRole("heading", { name: "Атың кім?" });
+  }
+
+  it("goes to /test when the pre-test is due", async () => {
+    replies["/api/test"] = { body: { due: "pre", version: "v1", questions: [], token: "t" } };
+    await toNameStep();
+    click("Сақтау");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/test"));
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes home when only the post-test is due, or the check fails", async () => {
+    replies["/api/test"] = { body: { due: "post", version: "v1", questions: [], token: "t" } };
+    await toNameStep();
+    click("Сақтау");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+    cleanup();
+    localStorage.clear();
+    push.mockReset();
+    replies["/api/test"] = { status: 503, body: { message: "x" } };
+    await toNameStep();
+    click("Сақтау");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
   });
 
   it("a name saved for another student is not prefilled and is replaced", async () => {

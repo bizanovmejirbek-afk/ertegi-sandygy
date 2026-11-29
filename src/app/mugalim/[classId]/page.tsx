@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PostTestToggle } from "@/components/teacher/PostTestToggle";
 import { StudentTable } from "@/components/teacher/StudentTable";
 import { NOT_CONNECTED } from "@/lib/env";
 import { loadOwnClass } from "./load-class";
@@ -26,6 +27,7 @@ export default async function ClassPage({ params }: { params: Promise<{ classId:
             code={data.cls.code}
             students={data.students}
           />
+          <PostTestToggle classId={data.cls.id} open={data.cls.postTestOpen} />
         </>
       ) : (
         <p className="mt-6 font-ui text-lg text-muted">{NOT_CONNECTED}</p>

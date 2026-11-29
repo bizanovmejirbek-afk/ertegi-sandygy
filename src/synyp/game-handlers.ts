@@ -27,7 +27,7 @@ export type GameDeps = {
   taleTitles(): Promise<Record<string, string>>;
 };
 
-const badRequest = () => json({ message: "bad-request" }, 400);
+export const badRequest = () => json({ message: "bad-request" }, 400);
 
 const Slug = z.string().regex(/^[a-z0-9-]+$/).max(80);
 const ItemId = z.string().min(1).max(80);
@@ -41,8 +41,10 @@ const JauapBody = z.object({ lemmaId: LemmaId, choice: z.string().max(200) });
 
 type Ctx = { student: SessionStudent };
 type Guarded = { ok: true; student: SessionStudent } | { ok: false; res: NextResponse };
+/** What the guards need: only the session secret (the test routes share them). */
+type GuardDeps = { secret: string | null };
 
-async function guardGet(store: Store | null, req: Request, now: Date, deps: GameDeps): Promise<Guarded> {
+export async function guardGet(store: Store | null, req: Request, now: Date, deps: GuardDeps): Promise<Guarded> {
   if (!store || !deps.secret) return { ok: false, res: notConnected() };
   const student = await requireStudent(store, deps.secret, req, now.getTime());
   if (!student) return { ok: false, res: json({ message: LOGIN_FIRST }, 401) };
@@ -50,11 +52,11 @@ async function guardGet(store: Store | null, req: Request, now: Date, deps: Game
 }
 
 /** Same-origin, JSON content type, zod body, then the student session. */
-async function guardPost<T>(
+export async function guardPost<T>(
   store: Store | null,
   req: Request,
   now: Date,
-  deps: GameDeps,
+  deps: GuardDeps,
   schema: z.ZodType<T>,
 ): Promise<({ ok: true; body: T } & Ctx) | { ok: false; res: NextResponse }> {
   if (!store || !deps.secret) return { ok: false, res: notConnected() };

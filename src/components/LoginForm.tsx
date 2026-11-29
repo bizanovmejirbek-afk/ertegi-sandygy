@@ -29,6 +29,17 @@ async function lookup(code: string): Promise<{ ok: true; cls: Cls } | { ok: fals
   }
 }
 
+/** True when GET /api/test says the pre-test is due; any failure means «go home». */
+async function preTestDue(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/test");
+    if (!res.ok) return false;
+    return ((await res.json()) as { due?: unknown }).due === "pre";
+  } catch {
+    return false;
+  }
+}
+
 /** Student login: class code → number → secret word → (first time) the child's name, kept in this browser only. */
 export function LoginForm() {
   const router = useRouter();
@@ -128,13 +139,16 @@ export function LoginForm() {
     }
   };
 
-  const submitName = (e: React.FormEvent) => {
+  const submitName = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     const n = name.trim().slice(0, 40);
     if (n && loggedLabel) savedName.set(loggedLabel, n);
     else savedName.clear();
     announceSession();
-    router.push("/");
+    // The pre-test is required on the first login (spec §7): go there when it is due.
+    setBusy(true);
+    router.push((await preTestDue()) ? "/test" : "/");
   };
 
   const label = cls ? studentLabel(cls.name, number) : null;
@@ -250,7 +264,7 @@ export function LoginForm() {
             className={INPUT}
           />
           <div className="mt-5 flex gap-3">
-            <button type="submit" className={PRIMARY}>
+            <button type="submit" disabled={busy} className={PRIMARY}>
               Сақтау
             </button>
           </div>
