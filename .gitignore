@@ -11,3 +11,4 @@ next-env.d.ts
 
 # Cached Claude answers of content:prepare
 content/.llm-cache/
+.worktrees/
