@@ -1,0 +1,63 @@
+"use server";
+
+// Teacher actions. They never receive a child's name: only class name, count and ids.
+import { NOT_CONNECTED } from "@/lib/env";
+import { getStore } from "@/synyp/get-store";
+import { SynypError, createClass, logoutAll, resetSecret } from "@/synyp/service";
+import { requireTeacher } from "@/synyp/teacher";
+
+export type ActionError = { error: string };
+export type Secret = { number: number; secret: string };
+export type CreatedClass = { classId: string; code: string; secrets: Secret[] };
+
+const BAD_INPUT = "Сынып аты 1–10 таңба, оқушылар саны 1–40 болуы керек.";
+const NOT_YOURS = "Бұл сынып сізге тиесілі емес.";
+
+function friendly(e: unknown): ActionError {
+  if (e instanceof SynypError) return { error: e.code === "bad-input" ? BAD_INPUT : NOT_YOURS };
+  throw e;
+}
+
+/** Opens a class for the signed-in teacher. The plain secrets are returned once, for the local roster. */
+export async function createClassAction(name: string, count: number): Promise<CreatedClass | ActionError> {
+  const teacher = await requireTeacher();
+  const store = getStore();
+  if (!store) return { error: NOT_CONNECTED };
+  if (typeof name !== "string" || typeof count !== "number") return { error: BAD_INPUT };
+  try {
+    const made = await createClass(store, teacher.id, name, count);
+    return { classId: made.class.id, code: made.class.code, secrets: made.secrets };
+  } catch (e) {
+    return friendly(e);
+  }
+}
+
+/** New secret word for one student of the teacher's own class. */
+export async function resetSecretAction(studentId: string): Promise<Secret | ActionError> {
+  const teacher = await requireTeacher();
+  const store = getStore();
+  if (!store) return { error: NOT_CONNECTED };
+  if (typeof studentId !== "string") return { error: NOT_YOURS };
+  try {
+    const secret = await resetSecret(store, teacher.id, studentId);
+    const student = await store.studentById(studentId);
+    if (!student) return { error: NOT_YOURS };
+    return { number: student.number, secret };
+  } catch (e) {
+    return friendly(e);
+  }
+}
+
+/** Ends every student session of the teacher's own class. */
+export async function logoutAllAction(classId: string): Promise<{ ok: true } | ActionError> {
+  const teacher = await requireTeacher();
+  const store = getStore();
+  if (!store) return { error: NOT_CONNECTED };
+  if (typeof classId !== "string") return { error: NOT_YOURS };
+  try {
+    await logoutAll(store, teacher.id, classId);
+    return { ok: true };
+  } catch (e) {
+    return friendly(e);
+  }
+}

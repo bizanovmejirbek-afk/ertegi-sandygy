@@ -61,6 +61,15 @@ describe("local roster", () => {
       const r = { ...base(), savedAt: "2026-01-31T00:00:00.000Z", exportedAt: "2026-01-30T00:00:00.000Z" };
       expect(needsBackup(r, now)).toBe(false);
     });
+    it("false a week after an export whose save came a moment later", async () => {
+      // Export then save: saveRoster stamps savedAt a few ms after exportedAt.
+      const { roster } = rosterToFile(base());
+      await saveRoster(roster);
+      const saved = (await loadRoster("c1"))!;
+      const r = { ...saved, savedAt: new Date(Date.parse(saved.exportedAt!) + 50).toISOString() };
+      const later = new Date(Date.parse(saved.exportedAt!) + 8 * 24 * 3600 * 1000);
+      expect(needsBackup(r, later)).toBe(false);
+    });
     it("false when nothing changed since an old export", () => {
       const r = { ...base(), savedAt: "2026-01-10T00:00:00.000Z", exportedAt: "2026-01-10T00:00:00.000Z" };
       expect(needsBackup(r, now)).toBe(false);

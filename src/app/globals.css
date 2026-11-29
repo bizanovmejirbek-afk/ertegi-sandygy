@@ -89,3 +89,15 @@
     text-underline-offset: 5px;
   }
 }
+
+/* Login cards (/mugalim/<class>/kartochka): A4, no site background on paper. */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  body {
+    min-height: 0;
+    background: none;
+  }
+}

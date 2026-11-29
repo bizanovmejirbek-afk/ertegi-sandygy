@@ -16,6 +16,9 @@ const toStudent = (r: StudentDb): StudentRow => ({
   id: r.id, classId: r.class_id, number: r.number, secretHash: r.secret_hash,
 });
 
+// Ids in the URL come from users; a non-uuid would make Postgres fail (22P02), so it simply matches nothing.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function fail(table: string, error: { message: string }): never {
   throw new Error(`${table}: ${error.message}`);
 }
@@ -59,6 +62,7 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       return r ? toClass(r) : null;
     },
     async classById(id) {
+      if (!UUID.test(id)) return null;
       const r = await maybeOne<ClassDb>("classes", "id", id);
       return r ? toClass(r) : null;
     },
@@ -81,6 +85,7 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       return (data as StudentDb[]).map(toStudent);
     },
     async studentById(id) {
+      if (!UUID.test(id)) return null;
       const r = await maybeOne<StudentDb>("students", "id", id);
       return r ? toStudent(r) : null;
     },

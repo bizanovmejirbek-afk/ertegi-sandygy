@@ -4,7 +4,7 @@ import { StudentBadge } from "./StudentBadge";
 /** Site header: chest logo «Ертегі сандығы», the nav and the student badge (client, keeps pages static). */
 export function Header() {
   return (
-    <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-5 py-4">
+    <header className="mx-auto flex print:hidden w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-5 py-4">
       <Link
         href="/"
         className="flex min-h-11 items-center gap-2.5 rounded-md font-tale text-[22px] font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

@@ -17,6 +17,7 @@ export type Roster = {
 const WRONG_CLASS = "Бұл файл басқа сыныпқа арналған.";
 const BAD_FILE = "Файл қате: бұл сынып тізімі емес.";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const SAVE_GRACE_MS = 5000;
 
 const keyOf = (classId: string) => `roster:${classId}`;
 
@@ -79,5 +80,6 @@ export function rosterFromFile(json: string, expectedClassId?: string): Roster {
 export function needsBackup(r: Roster, now: Date): boolean {
   if (!r.exportedAt) return true;
   const exported = Date.parse(r.exportedAt);
-  return Date.parse(r.savedAt) > exported && now.getTime() - exported > WEEK_MS;
+  // Saving the exported roster stamps savedAt a moment after exportedAt: that is not a change.
+  return Date.parse(r.savedAt) > exported + SAVE_GRACE_MS && now.getTime() - exported > WEEK_MS;
 }
