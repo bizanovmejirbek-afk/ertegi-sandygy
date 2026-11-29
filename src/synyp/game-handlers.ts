@@ -265,7 +265,7 @@ export async function synypMenHandler(store: Store | null, req: Request, now: Da
   const secrets: { toSlug: string; title: string }[] = [];
   for (const f of secretFinds) {
     const toSlug = factsBy.get(f.taleSlug)?.secretIds.get(f.itemId);
-    if (!toSlug || !Object.hasOwn(titles, toSlug)) continue;
+    if (!toSlug || !Object.hasOwn(titles, toSlug) || secrets.some((x) => x.toSlug === toSlug)) continue;
     secrets.push({ toSlug, title: titles[toSlug] });
   }
   return json({ badges: badges.map((b) => b.badgeId), secrets });
