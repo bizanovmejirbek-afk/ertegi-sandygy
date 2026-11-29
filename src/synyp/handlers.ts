@@ -9,6 +9,8 @@ import {
   SESSION_COOKIE, getStudent, readSession, sessionCookieOptions, signSession, type SessionStudent,
 } from "./session";
 import type { Store } from "./store";
+import { testDue } from "./test-due";
+import { TEST_VERSION } from "@/content/test-schema";
 
 // Route logic for the student login API. The route files only read env, cookies and the clock.
 
@@ -123,6 +125,7 @@ export async function menHandler(
   secret: string | null,
   cookieValue: string | undefined,
   now: number,
+  testVersion: string = TEST_VERSION,
 ): Promise<NextResponse> {
   if (!store || !secret) return notConnected();
   const student = await getStudent(store, cookieValue, secret, now);
@@ -130,10 +133,11 @@ export async function menHandler(
     const res = json({ message: "unauthorized" }, 401);
     return cookieValue ? clearCookie(res) : res;
   }
-  const [points, badges, progress] = await Promise.all([
+  const [points, badges, progress, due] = await Promise.all([
     store.pointsOf(student.studentId),
     store.badgesOf(student.studentId),
     store.progressOf(student.studentId),
+    testDue(store, student.studentId, student.classId, testVersion),
   ]);
   // «Жалғастыру» on the home page: the latest started tale that is not finished yet.
   let last: { slug: string; at: number } | null = null;
@@ -147,6 +151,8 @@ export async function menHandler(
     badges: badges.map((b) => b.badgeId),
     lastTale: last ? { slug: last.slug } : null,
     read: progress.filter((p) => p.readDone).map((p) => p.taleSlug),
+    // Same rule as /api/test: the header's «Тест» link, the login redirect and the game's lock.
+    testDue: due,
   });
   // getStudent has verified this payload (signature, idle time, class version).
   const p = readSession(cookieValue, secret, now)!;

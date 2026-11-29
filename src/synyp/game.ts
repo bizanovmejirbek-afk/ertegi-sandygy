@@ -145,7 +145,13 @@ export function createGame(facts: FactsSource) {
     ): Promise<AwardResult & { correct: boolean }> {
       const correct = norm(choice) === norm(rightKk);
       const inChest = (await store.wordsOf(sid)).some((w) => w.lemmaId === lemmaId);
-      if (!inChest || !correct) return { ...(await result(store, sid, 0)), correct };
+      if (!inChest) return { ...(await result(store, sid, 0)), correct };
+      if (!correct) {
+        // A wrong answer shows the right one: the word's once-only award is spent with 0 points,
+        // so clicking through words cannot earn the +2 on the next try.
+        await store.addPoints(sid, "word", lemmaId, 0);
+        return { ...(await result(store, sid, 0)), correct };
+      }
       await store.markLearned(sid, lemmaId);
       return { ...(await result(store, sid, await award(store, sid, "word", lemmaId))), correct };
     },

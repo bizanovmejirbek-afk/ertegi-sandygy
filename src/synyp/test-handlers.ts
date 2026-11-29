@@ -1,10 +1,11 @@
 import "server-only";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { TestKindSchema, type TestFile, type TestKind } from "@/content/test-schema";
+import { TestKindSchema, type TestFile } from "@/content/test-schema";
 import { badRequest, guardGet, guardPost } from "./game-handlers";
 import { json } from "./handlers";
 import type { Store } from "./store";
+import { testDue } from "./test-due";
 
 // The pre/post test API (spec §7). GET deals a fresh shuffle of the frozen test and signs it in a
 // token; POST maps the child's choices back through that shuffle and scores them on the server.
@@ -71,22 +72,13 @@ function permutation(n: number): number[] {
 const isPermutation = (xs: number[], n: number) =>
   xs.length === n && new Set(xs).size === n && xs.every((x) => x >= 0 && x < n);
 
-/** "pre" until a pre result of this version exists; then "post" while the class has it open; else null. */
-async function dueFor(store: Store, studentId: string, classId: string, version: string): Promise<TestKind | null> {
-  const [tests, cls] = await Promise.all([store.testsOf(studentId), store.classById(classId)]);
-  const taken = (k: TestKind) => tests.some((t) => t.kind === k && t.testVersion === version);
-  if (!taken("pre")) return "pre";
-  if (cls?.postTestOpen && !taken("post")) return "post";
-  return null;
-}
-
 /** GET /api/test → {due, version} and, when a test is due, the shuffled questions (no answers) and the token. */
 export async function testGetHandler(store: Store | null, req: Request, now: Date, deps: TestDeps) {
   const g = await guardGet(store, req, now, deps);
   if (!g.ok) return g.res;
   const { studentId, classId } = g.student;
   const { version, questions } = deps.test;
-  const due = await dueFor(store!, studentId, classId, version);
+  const due = await testDue(store!, studentId, classId, version);
   if (!due) return json({ due: null, version });
 
   const order = permutation(questions.length).map((i) => questions[i]);

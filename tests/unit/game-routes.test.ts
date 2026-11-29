@@ -6,7 +6,7 @@ import { SESSION_COOKIE, signSession } from "@/synyp/session";
 import { createGame, type FactsSource, type TaleFacts } from "@/synyp/game";
 import { menHandler } from "@/synyp/handlers";
 import {
-  LOGIN_FIRST, OPEN_FIRST, bastauHandler, bittiHandler, jauapHandler, oquHandler, sandyqAddHandler,
+  LOGIN_FIRST, OPEN_FIRST, TEST_FIRST, bastauHandler, bittiHandler, jauapHandler, oquHandler, sandyqAddHandler,
   sandyqListHandler, tabuHandler, tapsyrmaHandler, type GameDeps,
 } from "@/synyp/game-handlers";
 import * as oquRoute from "@/app/api/oqu/route";
@@ -41,9 +41,9 @@ const facts: FactsSource = {
     return TALES;
   },
 };
-const entry = (id: string, kk: string): GlossaryEntry => ({
+const entry = (id: string, kk: string, verified = true): GlossaryEntry => ({
   id, lemma: id.slice(3), people: "uz", kind: "word", kk, uz: "", tt: "", kg: "", meaningKk: "",
-  cognate: false, key: false, verified: true,
+  cognate: false, key: false, verified,
 });
 const GLOSSARY: Record<string, GlossaryEntry> = {
   "uz:чол": entry("uz:чол", "шал"),
@@ -54,6 +54,8 @@ const GLOSSARY: Record<string, GlossaryEntry> = {
   "uz:нон": entry("uz:нон", "нан"),
   "uz:ош": entry("uz:ош", " Ас "),
   "uz:бўш": entry("uz:бўш", "  "),
+  // AI text nobody checked: never in the chest or its game.
+  "uz:янги": entry("uz:янги", "жаңа", false),
 };
 const deps = (secret: string | null = SECRET): GameDeps => ({
   game: createGame(facts),
@@ -62,6 +64,7 @@ const deps = (secret: string | null = SECRET): GameDeps => ({
   glossaryAll: async () => GLOSSARY,
   facts,
   taleTitles: async () => ({}),
+  testVersion: "v1",
 });
 
 async function setup() {
@@ -72,6 +75,8 @@ async function setup() {
       { id: "s2", classId: "c1", number: 2, secretHash: "y" },
     ],
   });
+  // s2 has taken the pre-test; until then the game is closed (see "pre-test first").
+  await store.saveTest("s2", "pre", "v1", [], 0, 12);
   const cookie = `${SESSION_COOKIE}=${signSession({ sid: "s2", cid: "c1", v: 1, last: T0.getTime() }, SECRET)}`;
   return { store, cookie };
 }
@@ -200,8 +205,9 @@ describe("tabu and tapsyrma", () => {
     const sec = await tabuHandler(store, post("/api/tabu", { slug: "kz-tale", kind: "secret", id: "s1" }, { cookie }), T0, d);
     expect(await sec.json()).toEqual({ points: 5, total: 15, badges: [], opened: "uz-tale" });
 
+    await bittiHandler(store, post("/api/oqu/bitti", { slug: "kz-tale" }, { cookie }), at(2 * MIN), d);
     const q = await tapsyrmaHandler(store, post("/api/tapsyrma", { slug: "kz-tale", id: "q1", choice: 2 }, { cookie }), T0, d);
-    expect(await q.json()).toEqual({ correct: true, rightIndex: 2, points: 3, total: 18, badges: [] });
+    expect(await q.json()).toEqual({ correct: true, rightIndex: 2, points: 3, total: 28, badges: [] });
 
     expect(
       (await tabuHandler(store, post("/api/tabu", { slug: "kz-tale", kind: "box", id: "h1" }, { cookie }), T0, d)).status,
@@ -209,6 +215,26 @@ describe("tabu and tapsyrma", () => {
     expect(
       (await tapsyrmaHandler(store, post("/api/tapsyrma", { slug: "kz-tale", id: "q1", choice: "2" }, { cookie }), T0, d)).status,
     ).toBe(400);
+  });
+
+  it("tapsyrma is 409 until the tale is read to the end", async () => {
+    const { store, cookie } = await setup();
+    const d = deps();
+    await bastauHandler(store, post("/api/oqu/bastau", { slug: "kz-tale" }, { cookie }), T0, d);
+    const early = await tapsyrmaHandler(store, post("/api/tapsyrma", { slug: "kz-tale", id: "q1", choice: 2 }, { cookie }), T0, d);
+    expect(early.status).toBe(409);
+    expect(await early.json()).toEqual({ message: "Ертегіні соңына дейін оқы." });
+    // Too early for «Оқып болдым»: still closed.
+    await bittiHandler(store, post("/api/oqu/bitti", { slug: "kz-tale" }, { cookie }), at(MIN), d);
+    expect(
+      (await tapsyrmaHandler(store, post("/api/tapsyrma", { slug: "kz-tale", id: "q1", choice: 2 }, { cookie }), T0, d)).status,
+    ).toBe(409);
+    expect(await store.quizAnswersOf("s2")).toEqual([]);
+    expect(await store.pointsOf("s2")).toBe(0);
+
+    await bittiHandler(store, post("/api/oqu/bitti", { slug: "kz-tale" }, { cookie }), at(2 * MIN), d);
+    const ok = await tapsyrmaHandler(store, post("/api/tapsyrma", { slug: "kz-tale", id: "q1", choice: 2 }, { cookie }), T0, d);
+    expect(await ok.json()).toMatchObject({ correct: true, points: 3, total: 13 });
   });
 
   it("GET /api/oqu reports this tale's state and the whole chest", async () => {
@@ -220,9 +246,9 @@ describe("tabu and tapsyrma", () => {
     await bastauHandler(store, post("/api/oqu/bastau", { slug: "kz-tale" }, { cookie }), T0, d);
     await tabuHandler(store, post("/api/tabu", { slug: "kz-tale", kind: "hidden", id: "h1" }, { cookie }), T0, d);
     await tabuHandler(store, post("/api/tabu", { slug: "kz-tale", kind: "secret", id: "s1" }, { cookie }), T0, d);
-    await tapsyrmaHandler(store, post("/api/tapsyrma", { slug: "kz-tale", id: "q1", choice: 0 }, { cookie }), T0, d);
     await sandyqAddHandler(store, post("/api/sandyq", { lemmaId: "uz:чол" }, { cookie }), T0, d);
     await bittiHandler(store, post("/api/oqu/bitti", { slug: "kz-tale" }, { cookie }), at(3 * MIN), d);
+    await tapsyrmaHandler(store, post("/api/tapsyrma", { slug: "kz-tale", id: "q1", choice: 0 }, { cookie }), T0, d);
     await store.startReading("s2", "uz-tale", T0);
     await store.addFind("s2", "hidden", "x9", "uz-tale");
 
@@ -232,7 +258,8 @@ describe("tabu and tapsyrma", () => {
       started: true,
       readDone: true,
       finds: ["h1", "s1"],
-      quiz: [{ id: "q1", firstCorrect: false }],
+      // The answer key reaches the page only for a question already answered.
+      quiz: [{ id: "q1", firstCorrect: false, rightIndex: 2 }],
       chest: ["uz:чол"],
     });
   });
@@ -248,8 +275,6 @@ describe("word chest", () => {
     const list = await sandyqListHandler(store, get("/api/sandyq", cookie), T0, d);
     expect(await list.json()).toMatchObject({ words: [{ lemmaId: "uz:чол", learned: false }] });
 
-    const wrong = await jauapHandler(store, post("/api/sandyq/jauap", { lemmaId: "uz:чол", choice: "кемпір" }, { cookie }), T0, d);
-    expect(await wrong.json()).toEqual({ correct: false, rightKk: "шал", points: 0, total: 0, badges: [] });
     const right = await jauapHandler(store, post("/api/sandyq/jauap", { lemmaId: "uz:чол", choice: " Шал " }, { cookie }), T0, d);
     expect(await right.json()).toEqual({ correct: true, rightKk: "шал", points: 2, total: 2, badges: [] });
     const again = await jauapHandler(store, post("/api/sandyq/jauap", { lemmaId: "uz:чол", choice: "шал" }, { cookie }), T0, d);
@@ -257,6 +282,35 @@ describe("word chest", () => {
 
     const after = await sandyqListHandler(store, get("/api/sandyq", cookie), T0, d);
     expect(await after.json()).toMatchObject({ words: [{ lemmaId: "uz:чол", learned: true }] });
+  });
+
+  it("a wrong first answer shows rightKk and spends the word: the right answer then earns 0", async () => {
+    const { store, cookie } = await setup();
+    const d = deps();
+    await sandyqAddHandler(store, post("/api/sandyq", { lemmaId: "uz:чол" }, { cookie }), T0, d);
+    const wrong = await jauapHandler(store, post("/api/sandyq/jauap", { lemmaId: "uz:чол", choice: "кемпір" }, { cookie }), T0, d);
+    expect(await wrong.json()).toEqual({ correct: false, rightKk: "шал", points: 0, total: 0, badges: [] });
+    const right = await jauapHandler(store, post("/api/sandyq/jauap", { lemmaId: "uz:чол", choice: "шал" }, { cookie }), T0, d);
+    expect(await right.json()).toEqual({ correct: true, rightKk: "шал", points: 0, total: 0, badges: [] });
+    expect(await store.pointsOf("s2")).toBe(0);
+    expect((await store.wordsOf("s2"))[0].learned).toBe(true);
+  });
+
+  it("unverified entries: add and jauap are 400, the list skips them", async () => {
+    const { store, cookie } = await setup();
+    const d = deps();
+    expect((await sandyqAddHandler(store, post("/api/sandyq", { lemmaId: "uz:янги" }, { cookie }), T0, d)).status).toBe(400);
+    expect(await store.wordsOf("s2")).toEqual([]);
+    // A word stored earlier (before this rule) never reaches the game.
+    await store.addWord("s2", "uz:янги");
+    await store.addWord("s2", "uz:чол");
+    const jauap = await jauapHandler(store, post("/api/sandyq/jauap", { lemmaId: "uz:янги", choice: "жаңа" }, { cookie }), T0, d);
+    expect(jauap.status).toBe(400);
+    expect(await store.pointsOf("s2")).toBe(0);
+    const words = (await (await sandyqListHandler(store, get("/api/sandyq", cookie), T0, d)).json()).words as { lemmaId: string; options: string[] }[];
+    expect(words.map((w) => w.lemmaId)).toEqual(["uz:чол"]);
+    // Nor is its unverified kk offered as a wrong option.
+    expect(words[0].options).not.toContain("жаңа");
   });
 
   type ListWord = { lemmaId: string; lemma: string; kk: string; people: string; learned: boolean; options: string[] };
@@ -331,15 +385,57 @@ describe("word chest", () => {
   });
 });
 
+describe("pre-test first", () => {
+  /** s1 of the setup class has not taken the pre-test. */
+  const s1Cookie = () => `${SESSION_COOKIE}=${signSession({ sid: "s1", cid: "c1", v: 1, last: T0.getTime() }, SECRET)}`;
+
+  it.each(POSTS)("%s: 409 «Алдымен тестті тапсыр.» while the pre-test is due, nothing stored", async (_n, h, path, body) => {
+    const { store } = await setup();
+    const r = await h(store, post(path, body, { cookie: s1Cookie() }), T0, deps());
+    expect(r.status).toBe(409);
+    expect(await r.json()).toEqual({ message: TEST_FIRST });
+    expect(TEST_FIRST).toBe("Алдымен тестті тапсыр.");
+    expect(await store.progressOf("s1")).toEqual([]);
+    expect(await store.wordsOf("s1")).toEqual([]);
+    expect(await store.pointsOf("s1")).toBe(0);
+  });
+
+  it("an open post-test does not close the game; a pre of another version does not count", async () => {
+    const { store, cookie } = await setup();
+    await store.setPostTestOpen("c1", true);
+    const ok = await bastauHandler(store, post("/api/oqu/bastau", { slug: "kz-tale" }, { cookie }), T0, deps());
+    expect(ok.status).toBe(200);
+
+    await store.saveTest("s1", "pre", "v0", [], 0, 12);
+    const r = await bastauHandler(store, post("/api/oqu/bastau", { slug: "kz-tale" }, { cookie: s1Cookie() }), T0, deps());
+    expect(r.status).toBe(409);
+  });
+});
+
 describe("/api/men", () => {
   it("keeps label and adds points and badge ids", async () => {
     const { store, cookie } = await setup();
     await store.addPoints("s2", "hidden", "h1", 5);
     await store.addBadge("s2", "zerek-koz");
     const value = cookie.slice(SESSION_COOKIE.length + 1);
-    const r = await menHandler(store, SECRET, value, T0.getTime());
+    const r = await menHandler(store, SECRET, value, T0.getTime(), "v1");
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual({ label: "5Б-02", points: 5, badges: ["zerek-koz"], lastTale: null, read: [] });
+    expect(await r.json()).toEqual({
+      label: "5Б-02", points: 5, badges: ["zerek-koz"], lastTale: null, read: [], testDue: null,
+    });
+  });
+
+  it("testDue: pre until taken, then post while the class has it open, then null", async () => {
+    const { store } = await setup();
+    const value = signSession({ sid: "s1", cid: "c1", v: 1, last: T0.getTime() }, SECRET);
+    const due = async () => (await (await menHandler(store, SECRET, value, T0.getTime(), "v1")).json()).testDue;
+    expect(await due()).toBe("pre");
+    await store.saveTest("s1", "pre", "v1", [], 0, 12);
+    expect(await due()).toBe(null);
+    await store.setPostTestOpen("c1", true);
+    expect(await due()).toBe("post");
+    await store.saveTest("s1", "post", "v1", [], 0, 12);
+    expect(await due()).toBe(null);
   });
 
   it("adds the last started unfinished tale and the read tales", async () => {
@@ -350,7 +446,7 @@ describe("/api/men", () => {
     await store.markRead("s2", "tt-tale", at(3 * MIN));
     await store.markRead("s2", "kg-tale", at(3 * MIN));
     const value = cookie.slice(SESSION_COOKIE.length + 1);
-    const body = await (await menHandler(store, SECRET, value, T0.getTime())).json();
+    const body = await (await menHandler(store, SECRET, value, T0.getTime(), "v1")).json();
     expect(body.lastTale).toEqual({ slug: "uz-tale" });
     expect([...body.read].sort()).toEqual(["kg-tale", "tt-tale"]);
   });

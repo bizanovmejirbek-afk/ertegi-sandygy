@@ -144,10 +144,23 @@ describe("game awards", () => {
     const { store, sid, g } = await setup();
     expect((await g.chestAnswer(store, sid, "w1", "Бала", "Бала")).points).toBe(0);
     await g.addToChest(store, sid, "w1");
-    expect((await g.chestAnswer(store, sid, "w1", "Ата", "Бала")).points).toBe(0);
-    expect((await store.wordsOf(sid))[0].learned).toBe(false);
+    await g.addToChest(store, sid, "w2");
     expect((await g.chestAnswer(store, sid, "w1", "  бАЛА ", "Бала"))).toMatchObject({ points: 2, correct: true });
+    expect((await store.wordsOf(sid)).find((w) => w.lemmaId === "w1")?.learned).toBe(true);
+    expect((await store.wordsOf(sid)).find((w) => w.lemmaId === "w2")?.learned).toBe(false);
+  });
+
+  it("chestAnswer: +2 only when the first answer is right; a wrong first answer burns the word", async () => {
+    const { store, sid, g } = await setup();
+    await g.addToChest(store, sid, "w1");
+    const wrong = await g.chestAnswer(store, sid, "w1", "Ата", "Бала");
+    expect(wrong).toMatchObject({ correct: false, points: 0, total: 0 });
+    expect((await store.wordsOf(sid))[0].learned).toBe(false);
+    // The answer was shown after the wrong try: right now is learned, but earns nothing.
+    const right = await g.chestAnswer(store, sid, "w1", "Бала", "Бала");
+    expect(right).toMatchObject({ correct: true, points: 0, total: 0 });
     expect((await store.wordsOf(sid))[0].learned).toBe(true);
+    expect(await store.pointsOf(sid)).toBe(0);
   });
 });
 

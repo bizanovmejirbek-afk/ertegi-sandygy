@@ -179,7 +179,7 @@ describe("handlers", () => {
     const later = T0 + 20 * 60_000;
     const res = await menHandler(store, SECRET, signSession(p, SECRET), later);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ label: "5Б-02", points: 0, badges: [], lastTale: null, read: [] });
+    expect(await res.json()).toEqual({ label: "5Б-02", points: 0, badges: [], lastTale: null, read: [], testDue: "pre" });
     expect(readSession(cookieOf(res).value!, SECRET, later)).toEqual({ ...p, last: later });
 
     const stale = await menHandler(store, SECRET, signSession(p, SECRET), T0 + IDLE_MS + 1);

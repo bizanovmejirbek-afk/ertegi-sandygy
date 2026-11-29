@@ -26,6 +26,7 @@ const deps: GameDeps = {
   glossaryAll: async () => ({}),
   facts,
   taleTitles: async () => ({ a: "Алғашқы", b: "Екінші" }),
+  testVersion: "v1",
 };
 
 /** 12 students in 5Б; the caller picks who is logged in. */
