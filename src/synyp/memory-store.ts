@@ -265,8 +265,9 @@ export function createMemoryStore(seed?: MemorySeed): Store {
     },
     async aiCallsCount(q) {
       let n = 0;
-      for (const c of aiCalls.values()) {
+      for (const [id, c] of aiCalls) {
         if (c.day !== q.day) continue;
+        if (q.upToId !== undefined && id > q.upToId) continue;
         if (q.studentId && c.studentId !== q.studentId) continue;
         if (q.classId && c.classId !== q.classId) continue;
         n++;

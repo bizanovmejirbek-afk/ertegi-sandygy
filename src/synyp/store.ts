@@ -120,7 +120,8 @@ export interface Store {
    */
   reserveAiCall(studentId: string, classId: string, day: string): Promise<number>;
   finishAiCall(id: number, ok: boolean, inputTokens: number, outputTokens: number): Promise<void>;
-  aiCallsCount(q: { studentId?: string; classId?: string; day: string }): Promise<number>;
+  /** upToId counts only calls with id ≤ upToId: the rank of a reservation, so parallel asks can't all pass. */
+  aiCallsCount(q: { studentId?: string; classId?: string; day: string; upToId?: number }): Promise<number>;
   /** Finished (ok) calls of the month that starts on monthStart ("YYYY-MM-01"). */
   aiMonthTotals(monthStart: string): Promise<{ calls: number; input: number; output: number }>;
   aiSettings(): Promise<AiSettings>;

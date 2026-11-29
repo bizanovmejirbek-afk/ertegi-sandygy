@@ -341,6 +341,7 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       let query = db.from("ai_calls").select("id", { count: "exact", head: true }).eq("day", q.day);
       if (q.studentId) query = query.eq("student_id", q.studentId);
       if (q.classId) query = query.eq("class_id", q.classId);
+      if (q.upToId !== undefined) query = query.lte("id", q.upToId);
       const { count, error } = await query;
       if (error) fail("ai_calls", error);
       return count ?? 0;
