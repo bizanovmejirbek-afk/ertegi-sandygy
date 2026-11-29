@@ -14,3 +14,4 @@ content/.llm-cache
 *.docx
 test-results
 playwright-report
+suretter-original
