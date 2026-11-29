@@ -2,7 +2,8 @@ import "server-only";
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 import type { Glossary, GlossaryEntry } from "@/content/schema";
-import type { Game } from "./game";
+import { studentLabel } from "./codes";
+import type { FactsSource, Game } from "./game";
 import { forbidden, json, notConnected, requireStudent } from "./handlers";
 import { sameOrigin } from "./origin";
 import type { SessionStudent } from "./session";
@@ -20,6 +21,10 @@ export type GameDeps = {
   glossaryEntry(lemmaId: string): Promise<GlossaryEntry | null>;
   /** The whole glossary: wrong options for the word game when the chest is too small. */
   glossaryAll(): Promise<Glossary>;
+  /** Tale facts (secret targets) for «Құпия кітабым». */
+  facts: FactsSource;
+  /** slug → title of every tale. */
+  taleTitles(): Promise<Record<string, string>>;
 };
 
 const badRequest = () => json({ message: "bad-request" }, 400);
@@ -205,4 +210,63 @@ export async function jauapHandler(store: Store | null, req: Request, now: Date,
   if (!rightKk) return badRequest();
   const r = await deps.game.chestAnswer(store!, g.student.studentId, g.body.lemmaId, g.body.choice, rightKk);
   return json({ correct: r.correct, rightKk, points: r.points, total: r.total, badges: r.badges });
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const TOP = 10;
+const Period = z.enum(["week", "all"]);
+
+/**
+ * GET /api/reiting?period=week|all → the class rating: own row and the top 10. Places go by points
+ * (descending), then label (ascending); students with 0 points are included. Labels only, no names.
+ */
+export async function reitingHandler(store: Store | null, req: Request, now: Date, deps: GameDeps) {
+  const g = await guardGet(store, req, now, deps);
+  if (!g.ok) return g.res;
+  const p = Period.safeParse(new URL(req.url).searchParams.get("period") ?? "all");
+  if (!p.success) return badRequest();
+  const { classId, studentId } = g.student;
+  const since = p.data === "week" ? new Date(now.getTime() - WEEK_MS) : undefined;
+  const [cls, students, points, badges] = await Promise.all([
+    store!.classById(classId),
+    store!.studentsOf(classId),
+    store!.classPoints(classId, since),
+    store!.classBadges(classId),
+  ]);
+  if (!cls) return json({ message: LOGIN_FIRST }, 401);
+  const pts = new Map(points.map((r) => [r.studentId, r.points]));
+  const earned = new Map<string, string[]>();
+  for (const b of badges) earned.set(b.studentId, [...(earned.get(b.studentId) ?? []), b.badgeId]);
+  const rows = students
+    .map((s) => ({
+      id: s.id,
+      label: studentLabel(cls.name, s.number),
+      points: pts.get(s.id) ?? 0,
+      badges: earned.get(s.id) ?? [],
+    }))
+    .sort((a, b) => b.points - a.points || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+  const i = rows.findIndex((r) => r.id === studentId);
+  if (i < 0) return json({ message: LOGIN_FIRST }, 401);
+  return json({
+    me: { label: rows[i].label, points: rows[i].points, place: i + 1 },
+    top: rows.slice(0, TOP).map(({ label, points: pt, badges: bs }) => ({ label, points: pt, badges: bs })),
+  });
+}
+
+/** GET /api/synyp/men → the child's badges and the secrets found so far (target tale and its title). */
+export async function synypMenHandler(store: Store | null, req: Request, now: Date, deps: GameDeps) {
+  const g = await guardGet(store, req, now, deps);
+  if (!g.ok) return g.res;
+  const sid = g.student.studentId;
+  const [badges, finds, titles] = await Promise.all([store!.badgesOf(sid), store!.findsOf(sid), deps.taleTitles()]);
+  const secretFinds = finds.filter((f) => f.kind === "secret");
+  const slugs = [...new Set(secretFinds.map((f) => f.taleSlug))];
+  const factsBy = new Map(await Promise.all(slugs.map(async (s) => [s, await deps.facts.taleFacts(s)] as const)));
+  const secrets: { toSlug: string; title: string }[] = [];
+  for (const f of secretFinds) {
+    const toSlug = factsBy.get(f.taleSlug)?.secretIds.get(f.itemId);
+    if (!toSlug || !Object.hasOwn(titles, toSlug)) continue;
+    secrets.push({ toSlug, title: titles[toSlug] });
+  }
+  return json({ badges: badges.map((b) => b.badgeId), secrets });
 }

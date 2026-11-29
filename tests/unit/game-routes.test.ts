@@ -60,6 +60,8 @@ const deps = (secret: string | null = SECRET): GameDeps => ({
   secret,
   glossaryEntry: async (id) => (Object.hasOwn(GLOSSARY, id) ? GLOSSARY[id] : null),
   glossaryAll: async () => GLOSSARY,
+  facts,
+  taleTitles: async () => ({}),
 });
 
 async function setup() {

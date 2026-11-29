@@ -102,6 +102,12 @@ export function StudentBadge() {
   const who = state.name && !ask ? `${state.name} (${state.label})` : state.label;
   return (
     <>
+      <Link href="/sandyq" className={LINK}>
+        Сандық
+      </Link>
+      <Link href="/synyp" className={LINK}>
+        Сыныбым
+      </Link>
       <span data-testid="student-badge" className="inline-flex min-h-11 items-center text-ink">
         {`${who} · `}
         <button type="button" onClick={() => void logout()} className={`${LINK} text-muted`}>
