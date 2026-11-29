@@ -45,11 +45,21 @@ const entry = (id: string, kk: string): GlossaryEntry => ({
   id, lemma: id.slice(3), people: "uz", kind: "word", kk, uz: "", tt: "", kg: "", meaningKk: "",
   cognate: false, key: false, verified: true,
 });
-const GLOSSARY: Record<string, GlossaryEntry> = { "uz:чол": entry("uz:чол", "шал"), "uz:бос": entry("uz:бос", "") };
+const GLOSSARY: Record<string, GlossaryEntry> = {
+  "uz:чол": entry("uz:чол", "шал"),
+  "uz:бос": entry("uz:бос", ""),
+  "uz:от": entry("uz:от", "ат"),
+  "uz:сув": entry("uz:сув", "су"),
+  "uz:тоғ": entry("uz:тоғ", "тау"),
+  "uz:нон": entry("uz:нон", "нан"),
+  "uz:ош": entry("uz:ош", " Ас "),
+  "uz:бўш": entry("uz:бўш", "  "),
+};
 const deps = (secret: string | null = SECRET): GameDeps => ({
   game: createGame(facts),
   secret,
   glossaryEntry: async (id) => (Object.hasOwn(GLOSSARY, id) ? GLOSSARY[id] : null),
+  glossaryAll: async () => GLOSSARY,
 });
 
 async function setup() {
@@ -234,7 +244,7 @@ describe("word chest", () => {
     expect(await add.json()).toEqual({ points: 0, total: 0, badges: [] });
 
     const list = await sandyqListHandler(store, get("/api/sandyq", cookie), T0, d);
-    expect(await list.json()).toEqual({ words: [{ lemmaId: "uz:чол", learned: false }] });
+    expect(await list.json()).toMatchObject({ words: [{ lemmaId: "uz:чол", learned: false }] });
 
     const wrong = await jauapHandler(store, post("/api/sandyq/jauap", { lemmaId: "uz:чол", choice: "кемпір" }, { cookie }), T0, d);
     expect(await wrong.json()).toEqual({ correct: false, rightKk: "шал", points: 0, total: 0, badges: [] });
@@ -244,7 +254,50 @@ describe("word chest", () => {
     expect((await again.json()).points).toBe(0);
 
     const after = await sandyqListHandler(store, get("/api/sandyq", cookie), T0, d);
-    expect(await after.json()).toEqual({ words: [{ lemmaId: "uz:чол", learned: true }] });
+    expect(await after.json()).toMatchObject({ words: [{ lemmaId: "uz:чол", learned: true }] });
+  });
+
+  type ListWord = { lemmaId: string; lemma: string; kk: string; people: string; learned: boolean; options: string[] };
+  const listOf = async (store: Parameters<typeof sandyqListHandler>[0], cookie: string) =>
+    ((await (await sandyqListHandler(store, get("/api/sandyq", cookie), T0, deps())).json()) as { words: ListWord[] }).words;
+
+  it("list carries lemma, kk, people and 4 distinct options with the right kk", async () => {
+    const { store, cookie } = await setup();
+    await store.addWord("s2", "uz:чол");
+    const [w] = await listOf(store, cookie);
+    expect(w).toMatchObject({ lemmaId: "uz:чол", lemma: "чол", kk: "шал", people: "uz", learned: false });
+    expect(w.options).toHaveLength(4);
+    expect(new Set(w.options).size).toBe(4);
+    expect(w.options).toContain("шал");
+    // A one-word chest fills from the glossary: only non-empty, trimmed kk values.
+    for (const o of w.options) expect(["шал", "ат", "су", "тау", "нан", "Ас"]).toContain(o);
+  });
+
+  it("options prefer other words of the chest", async () => {
+    const { store, cookie } = await setup();
+    for (const id of ["uz:чол", "uz:от", "uz:сув", "uz:тоғ"]) await store.addWord("s2", id);
+    for (let i = 0; i < 5; i++) {
+      for (const w of await listOf(store, cookie)) {
+        expect([...w.options].sort()).toEqual(["ат", "су", "тау", "шал"].sort());
+      }
+    }
+  });
+
+  it("options are shuffled on the server", async () => {
+    const { store, cookie } = await setup();
+    await store.addWord("s2", "uz:чол");
+    const firsts = new Set<number>();
+    for (let i = 0; i < 40; i++) firsts.add((await listOf(store, cookie))[0].options.indexOf("шал"));
+    expect(firsts.size).toBeGreaterThan(1);
+  });
+
+  it("words without a glossary entry or with an empty kk are skipped", async () => {
+    const { store, cookie } = await setup();
+    for (const id of ["uz:жоқ", "uz:бос", "uz:бўш", "uz:ош"]) await store.addWord("s2", id);
+    const words = await listOf(store, cookie);
+    expect(words.map((w) => w.lemmaId)).toEqual(["uz:ош"]);
+    expect(words[0].kk).toBe("Ас");
+    expect(words[0].options).toContain("Ас");
   });
 
   it("no award when the word is not in the chest", async () => {
@@ -284,7 +337,20 @@ describe("/api/men", () => {
     const value = cookie.slice(SESSION_COOKIE.length + 1);
     const r = await menHandler(store, SECRET, value, T0.getTime());
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual({ label: "5Б-02", points: 5, badges: ["zerek-koz"] });
+    expect(await r.json()).toEqual({ label: "5Б-02", points: 5, badges: ["zerek-koz"], lastTale: null, read: [] });
+  });
+
+  it("adds the last started unfinished tale and the read tales", async () => {
+    const { store, cookie } = await setup();
+    await store.startReading("s2", "kz-tale", T0);
+    await store.startReading("s2", "uz-tale", at(MIN));
+    await store.startReading("s2", "tt-tale", at(2 * MIN));
+    await store.markRead("s2", "tt-tale", at(3 * MIN));
+    await store.markRead("s2", "kg-tale", at(3 * MIN));
+    const value = cookie.slice(SESSION_COOKIE.length + 1);
+    const body = await (await menHandler(store, SECRET, value, T0.getTime())).json();
+    expect(body.lastTale).toEqual({ slug: "uz-tale" });
+    expect([...body.read].sort()).toEqual(["kg-tale", "tt-tale"]);
   });
 });
 

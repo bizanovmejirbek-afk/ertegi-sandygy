@@ -16,6 +16,11 @@ function load(): Promise<Glossary> {
   return cached;
 }
 
+/** The whole server glossary (the word game draws its wrong options from it). */
+export function glossaryAll(): Promise<Glossary> {
+  return load();
+}
+
 /** The server glossary entry for a lemma id, or null (own keys only: "__proto__" is not an entry). */
 export async function glossaryEntry(lemmaId: string): Promise<GlossaryEntry | null> {
   const all = await load();

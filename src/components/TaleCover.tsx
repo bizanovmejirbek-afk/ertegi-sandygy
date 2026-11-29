@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PeopleSymbol } from "@/components/PeopleSymbol";
+import { ReadMark } from "@/components/game/MenProvider";
 import { PEOPLE_INFO } from "@/content/peoples";
 import type { TaleSummary } from "@/lib/content";
 
@@ -61,6 +62,8 @@ export function TaleCover({ tale }: { tale: TaleSummary }) {
             <span aria-hidden="true">👯</span> егізі бар
           </span>
         )}
+        {/* Only inside the home page's MenProvider, for a logged-in child who read this tale. */}
+        <ReadMark slug={tale.slug} />
       </div>
 
       <div className="relative z-20 flex min-h-0 flex-1 items-center justify-center px-4 py-2">

@@ -130,8 +130,24 @@ export async function menHandler(
     const res = json({ message: "unauthorized" }, 401);
     return cookieValue ? clearCookie(res) : res;
   }
-  const [points, badges] = await Promise.all([store.pointsOf(student.studentId), store.badgesOf(student.studentId)]);
-  const res = json({ label: student.label, points, badges: badges.map((b) => b.badgeId) });
+  const [points, badges, progress] = await Promise.all([
+    store.pointsOf(student.studentId),
+    store.badgesOf(student.studentId),
+    store.progressOf(student.studentId),
+  ]);
+  // «Жалғастыру» on the home page: the latest started tale that is not finished yet.
+  let last: { slug: string; at: number } | null = null;
+  for (const p of progress) {
+    if (p.readDone || !p.startedAt) continue;
+    if (!last || p.startedAt.getTime() > last.at) last = { slug: p.taleSlug, at: p.startedAt.getTime() };
+  }
+  const res = json({
+    label: student.label,
+    points,
+    badges: badges.map((b) => b.badgeId),
+    lastTale: last ? { slug: last.slug } : null,
+    read: progress.filter((p) => p.readDone).map((p) => p.taleSlug),
+  });
   // getStudent has verified this payload (signature, idle time, class version).
   const p = readSession(cookieValue, secret, now)!;
   res.cookies.set(SESSION_COOKIE, signSession({ ...p, last: now }, secret), sessionCookieOptions());

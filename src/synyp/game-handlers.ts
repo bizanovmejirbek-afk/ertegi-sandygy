@@ -1,7 +1,7 @@
 import "server-only";
 import type { NextResponse } from "next/server";
 import { z } from "zod";
-import type { GlossaryEntry } from "@/content/schema";
+import type { Glossary, GlossaryEntry } from "@/content/schema";
 import type { Game } from "./game";
 import { forbidden, json, notConnected, requireStudent } from "./handlers";
 import { sameOrigin } from "./origin";
@@ -18,6 +18,8 @@ export type GameDeps = {
   game: Game;
   secret: string | null;
   glossaryEntry(lemmaId: string): Promise<GlossaryEntry | null>;
+  /** The whole glossary: wrong options for the word game when the chest is too small. */
+  glossaryAll(): Promise<Glossary>;
 };
 
 const badRequest = () => json({ message: "bad-request" }, 400);
@@ -134,12 +136,57 @@ export async function tapsyrmaHandler(store: Store | null, req: Request, now: Da
   return json({ correct: r.correct, rightIndex: r.rightIndex, points: r.points, total: r.total, badges: r.badges });
 }
 
-/** GET /api/sandyq → the child's word chest. */
+const OPTIONS = 4;
+const normKk = (s: string) => s.trim().toLowerCase();
+
+function shuffled<T>(xs: readonly T[]): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * The right `kk` plus up to 3 other distinct `kk` values (other chest words first, then random
+ * glossary entries), shuffled. Distinct by the same trim/lowercase the answer check uses.
+ */
+function optionsFor(rightKk: string, chestKk: readonly string[], glossaryKk: readonly string[]): string[] {
+  const seen = new Set([normKk(rightKk)]);
+  const out = [rightKk];
+  for (const pool of [chestKk, glossaryKk]) {
+    for (const kk of shuffled(pool)) {
+      if (out.length >= OPTIONS) break;
+      if (seen.has(normKk(kk))) continue;
+      seen.add(normKk(kk));
+      out.push(kk);
+    }
+  }
+  return shuffled(out);
+}
+
+/**
+ * GET /api/sandyq → the child's word chest with the game's 4 options per word (shuffled here, so
+ * the client never needs the glossary). Words whose entry is gone or has an empty `kk` are skipped.
+ */
 export async function sandyqListHandler(store: Store | null, req: Request, now: Date, deps: GameDeps) {
   const g = await guardGet(store, req, now, deps);
   if (!g.ok) return g.res;
-  const words = await store!.wordsOf(g.student.studentId);
-  return json({ words: words.map((w) => ({ lemmaId: w.lemmaId, learned: w.learned })) });
+  const rows = await store!.wordsOf(g.student.studentId);
+  const entries = await Promise.all(rows.map((w) => deps.glossaryEntry(w.lemmaId)));
+  const chest = rows.flatMap((w, i) => {
+    const e = entries[i];
+    const kk = e?.kk.trim();
+    return e && kk ? [{ lemmaId: w.lemmaId, lemma: e.lemma, kk, people: e.people, learned: w.learned }] : [];
+  });
+  const chestKk = chest.map((w) => w.kk);
+  // The whole glossary is read only when the chest alone cannot fill the options.
+  const glossaryKk =
+    new Set(chestKk.map(normKk)).size >= OPTIONS
+      ? []
+      : Object.values(await deps.glossaryAll()).map((e) => e.kk.trim()).filter(Boolean);
+  return json({ words: chest.map((w) => ({ ...w, options: optionsFor(w.kk, chestKk, glossaryKk) })) });
 }
 
 /** POST /api/sandyq {lemmaId}: «🧺 Сандыққа» (no points). */
