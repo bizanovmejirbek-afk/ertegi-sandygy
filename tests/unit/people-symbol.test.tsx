@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { PeopleSymbol } from "@/components/PeopleSymbol";
 import { Header } from "@/components/Header";
@@ -41,8 +41,10 @@ describe("PeopleSymbol", () => {
 });
 
 describe("Header", () => {
-  it("shows the logo and only the «Ертегілер» nav link", () => {
+  it("shows the logo and only the «Ертегілер» nav link while /api/men has not answered", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<Header />);
+    vi.unstubAllGlobals();
     expect(screen.getByText("Ертегі сандығы")).toBeTruthy();
     const nav = screen.getByRole("navigation");
     const links = nav.querySelectorAll("a");

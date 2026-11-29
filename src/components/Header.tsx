@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { StudentBadge } from "./StudentBadge";
 
-/** Site header: chest logo «Ертегі сандығы» and the nav. Later phases add links. */
+/** Site header: chest logo «Ертегі сандығы», the nav and the student badge (client, keeps pages static). */
 export function Header() {
   return (
     <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-5 py-4">
@@ -16,13 +17,14 @@ export function Header() {
         </svg>
         <span>Ертегі сандығы</span>
       </Link>
-      <nav aria-label="Негізгі мәзір" className="flex gap-5 font-ui text-base font-bold text-muted">
+      <nav aria-label="Негізгі мәзір" className="flex flex-wrap items-center gap-5 font-ui text-base font-bold text-muted">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center rounded-full px-3 py-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Ертегілер
         </Link>
+        <StudentBadge />
       </nav>
     </header>
   );
