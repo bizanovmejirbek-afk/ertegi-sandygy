@@ -161,8 +161,12 @@ export function LoginForm() {
             spellCheck={false}
             maxLength={40}
             required
+            aria-describedby="kiru-code-hint"
             className={`${INPUT} uppercase`}
           />
+          <p id="kiru-code-hint" className="mt-2 font-ui text-base text-muted">
+            Латын әріптерімен, мысалы ANAR-5B. Кодты мұғалімнен сұра.
+          </p>
           {alert}
           <div className="mt-5 flex gap-3">
             <button type="submit" disabled={busy} className={PRIMARY}>
