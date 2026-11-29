@@ -7,6 +7,7 @@ import type { QuizItem } from "@/content/schema";
 /** A question as the static page carries it: no answer key (it comes from the server once answered). */
 export type QuizShown = Omit<QuizItem, "answer">;
 import { LOGIN_LINE, useGame, type Award } from "./GameProvider";
+import { Uki } from "./Uki";
 
 const BTN =
   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 py-2.5 font-ui text-[16px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -69,6 +70,8 @@ export function EndOfTale({ quiz }: { quiz: QuizShown[] }) {
           ))}
         </div>
       )}
+
+      {status === "in" && <Uki slug={game.slug} readDone={game.readDone} />}
 
       {status === "in" && (
         <p className="mt-6 mb-0">

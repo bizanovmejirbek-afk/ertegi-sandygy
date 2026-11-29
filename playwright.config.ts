@@ -14,6 +14,8 @@ export default defineConfig({
       SYNYP_SEED: "tests/fixtures/synyp-seed-e2e.json",
       // Fixed test value, used only by the e2e server.
       SESSION_SECRET: "6e2e5e55a0c0ffee0123456789abcdef6e2e5e55a0c0ffee0123456789abcdef",
+      // «Ақылды үкі» with a canned answer: no Claude call in tests.
+      UKI_FAKE: "1",
     },
     reuseExistingServer: false,
     timeout: 180_000,
