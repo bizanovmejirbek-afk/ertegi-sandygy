@@ -30,10 +30,12 @@ describe("codes", () => {
     expect(normalizeCode(" alma 5b ")).toBe("ALMA-5B");
     expect(normalizeCode("АLМА-5В")).toBe("ALMA-5B");
   });
-  it("makeClassCode avoids collisions", () => {
-    expect(makeClassCode("5Б", () => false, () => 0)).toBe("ALMA-5B");
-    expect(makeClassCode("5Б", (c) => c === "ALMA-5B", () => 0)).toBe("ALMA-5B2");
-    expect(makeClassCode("5Б", (c) => c === "ALMA-5B" || c === "ALMA-5B2", () => 0)).toBe("ALMA-5B3");
+  it("makeClassCode: plain code first, then a random 10–99 suffix after a collision", () => {
+    expect(makeClassCode("5Б", 0, () => 0)).toBe("ALMA-5B");
+    expect(makeClassCode("5Б", 1, () => 0)).toBe("ALMA-5B-10");
+    expect(makeClassCode("5Б", 7, () => 0.9999)).toBe("SAMAL-5B-99");
+    for (let i = 1; i < 200; i++) expect(makeClassCode("5Б", i)).toMatch(/^[A-Z]+-5B-[1-9]\d$/);
+    expect(normalizeCode(" alma 5b 47 ")).toBe("ALMA-5B-47");
   });
   it("hash and verify", async () => {
     const h = await hashSecret("бота-47");

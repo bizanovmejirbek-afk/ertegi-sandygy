@@ -49,6 +49,18 @@ describe("createClassAction", () => {
     expect(await m.store!.classesOf("t1")).toEqual([]);
   });
 
+  it("says no free code was found when every code is taken", async () => {
+    m.store!.codeTaken = async () => true;
+    expect(await createClassAction("5Б", 3)).toEqual({ error: "Сынып коды табылмады. Қайталап көріңіз." });
+  });
+
+  it("any other failure is a generic «Сынып ашылмады» message, not a thrown error", async () => {
+    m.store!.insertClass = async () => {
+      throw new Error("classes: connection reset");
+    };
+    expect(await createClassAction("5Б", 3)).toEqual({ error: "Сынып ашылмады. Қайталап көріңіз." });
+  });
+
   it("says the section is not connected when there is no store", async () => {
     m.store = null;
     expect(await createClassAction("5Б", 3)).toEqual({ error: "Сынып бөлімі әлі қосылмаған." });

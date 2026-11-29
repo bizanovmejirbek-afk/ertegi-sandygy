@@ -38,17 +38,15 @@ export function translitClassName(name: string): string {
   return out;
 }
 
-export function makeClassCode(
-  name: string,
-  taken: (c: string) => boolean,
-  rand: () => number = Math.random,
-): string {
+/**
+ * Candidate class code for try number `attempt` (0, 1, 2, …): a random word plus the class name,
+ * e.g. ALMA-5B; from the first collision on, also a random 10–99 suffix, e.g. BOTA-5B-47.
+ * 8 words × 90 numbers leave plenty of room for many classes with the same name.
+ */
+export function makeClassCode(name: string, attempt: number, rand: () => number = Math.random): string {
   const base = `${pick(CODE_WORDS, rand)}-${translitClassName(name)}`;
-  if (!taken(base)) return base;
-  for (let i = 2; ; i++) {
-    const c = `${base}${i}`;
-    if (!taken(c)) return c;
-  }
+  if (attempt === 0) return base;
+  return `${base}-${10 + Math.min(89, Math.floor(rand() * 90))}`;
 }
 
 const LOOKALIKE: Record<string, string> = {

@@ -3,7 +3,7 @@ import { hashSecret, verifySecret } from "./hash";
 import type { ClassRow, Store } from "./store";
 
 export class SynypError extends Error {
-  constructor(public code: "bad-input" | "forbidden" | "not-found") {
+  constructor(public code: "bad-input" | "forbidden" | "not-found" | "no-code") {
     super(code);
     this.name = "SynypError";
   }
@@ -16,6 +16,7 @@ export const LOGIN_MESSAGES = {
 } as const;
 
 const MAX_FAILURES = 5;
+const CODE_TRIES = 50;
 const WINDOW_MS = 10 * 60_000;
 
 export async function createClass(
@@ -33,14 +34,12 @@ export async function createClass(
     throw new SynypError("bad-input");
   }
 
-  const rejected = new Set<string>();
   let code: string | null = null;
-  for (let i = 0; i < 50 && code === null; i++) {
-    const candidate = makeClassCode(trimmed, (c) => rejected.has(c));
-    if (await store.codeTaken(candidate)) rejected.add(candidate);
-    else code = candidate;
+  for (let i = 0; i < CODE_TRIES && code === null; i++) {
+    const candidate = makeClassCode(trimmed, i);
+    if (!(await store.codeTaken(candidate))) code = candidate;
   }
-  if (code === null) throw new Error("could not find a free class code");
+  if (code === null) throw new SynypError("no-code");
 
   const secrets = Array.from({ length: count }, (_, i) => ({ number: i + 1, secret: makeSecret() }));
   const hashes = await Promise.all(secrets.map((s) => hashSecret(s.secret)));

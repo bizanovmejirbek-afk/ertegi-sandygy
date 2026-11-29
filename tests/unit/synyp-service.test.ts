@@ -35,6 +35,26 @@ describe("createClass", () => {
     await expect(createClass(store, "t", "!!", 5)).rejects.toMatchObject({ code: "bad-input" });
   });
 
+  it("keeps finding codes after many classes with the same name", async () => {
+    const store = createMemoryStore();
+    const codes = new Set<string>();
+    // More than the old limit (~50 classes with one name).
+    for (let i = 0; i < 60; i++) codes.add((await createClass(store, "t", "5Б", 1)).class.code);
+    expect(codes.size).toBe(60);
+  }, 30_000);
+
+  it("gives up after 50 tries with a friendly SynypError", async () => {
+    const store = createMemoryStore();
+    let tries = 0;
+    store.codeTaken = async () => {
+      tries += 1;
+      return true;
+    };
+    await expect(createClass(store, "t", "5Б", 1)).rejects.toMatchObject({ code: "no-code" });
+    expect(tries).toBe(50);
+    expect(await store.classesOf("t")).toEqual([]);
+  });
+
   it("gives two classes with the same name different codes", async () => {
     const store = createMemoryStore();
     const a = await createClass(store, "t", "5Б", 1);

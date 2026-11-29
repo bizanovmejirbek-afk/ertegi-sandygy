@@ -12,9 +12,15 @@ export type CreatedClass = { classId: string; code: string; secrets: Secret[] };
 
 const BAD_INPUT = "Сынып аты 1–10 таңба, оқушылар саны 1–40 болуы керек.";
 const NOT_YOURS = "Бұл сынып сізге тиесілі емес.";
+const NO_CODE = "Сынып коды табылмады. Қайталап көріңіз.";
+const NOT_CREATED = "Сынып ашылмады. Қайталап көріңіз.";
 
 function friendly(e: unknown): ActionError {
-  if (e instanceof SynypError) return { error: e.code === "bad-input" ? BAD_INPUT : NOT_YOURS };
+  if (e instanceof SynypError) {
+    if (e.code === "bad-input") return { error: BAD_INPUT };
+    if (e.code === "no-code") return { error: NO_CODE };
+    return { error: NOT_YOURS };
+  }
   throw e;
 }
 
@@ -28,6 +34,8 @@ export async function createClassAction(name: string, count: number): Promise<Cr
     const made = await createClass(store, teacher.id, name, count);
     return { classId: made.class.id, code: made.class.code, secrets: made.secrets };
   } catch (e) {
+    // A database failure (or a code taken a moment ago) is not «Байланыс жоқ»: say it plainly.
+    if (!(e instanceof SynypError)) return { error: NOT_CREATED };
     return friendly(e);
   }
 }
