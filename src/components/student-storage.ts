@@ -30,6 +30,25 @@ export const session = {
   set: (k: string, v: string) => safe(() => sessionStorage.setItem(k, v), undefined),
 };
 
+/**
+ * The child's name, stored as {label, name} under es_name. It is given only for the
+ * label it was saved with, so on a shared computer one child's name never shows for another.
+ */
+export const savedName = {
+  get(label: string): string | null {
+    try {
+      const v = JSON.parse(local.get(KEYS.name) ?? "null") as unknown;
+      if (typeof v !== "object" || v === null) return null;
+      const { label: l, name } = v as Record<string, unknown>;
+      return l === label && typeof name === "string" && name ? name : null;
+    } catch {
+      return null;
+    }
+  },
+  set: (label: string, name: string) => local.set(KEYS.name, JSON.stringify({ label, name })),
+  clear: () => local.remove(KEYS.name),
+};
+
 export function announceSession(): void {
   window.dispatchEvent(new Event(SESSION_EVENT));
 }

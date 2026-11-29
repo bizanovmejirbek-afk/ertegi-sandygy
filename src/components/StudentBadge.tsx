@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { WhoAreYou } from "./WhoAreYou";
-import { KEYS, SESSION_EVENT, local, session } from "./student-storage";
+import { KEYS, SESSION_EVENT, local, savedName, session } from "./student-storage";
 
 type State = { kind: "loading" } | { kind: "off" } | { kind: "out" } | { kind: "in"; label: string; name: string | null };
 
@@ -35,9 +35,11 @@ export function StudentBadge() {
       if (res.status === 200) {
         const { label } = (await res.json()) as { label: string };
         if (mine !== gen.current) return;
-        setState({ kind: "in", label, name: local.get(KEYS.name) });
+        setState({ kind: "in", label, name: savedName.get(label) });
         setAsk(session.get(KEYS.checked) !== "1");
       } else if (res.status === 401) {
+        // The session ran out (tab closed, idle on the server): the name must not wait for the next child.
+        savedName.clear();
         setState({ kind: "out" });
         setAsk(false);
       } else {
@@ -50,7 +52,7 @@ export function StudentBadge() {
 
   const logout = useCallback(async () => {
     gen.current += 1;
-    local.remove(KEYS.name);
+    savedName.clear();
     setAsk(false);
     setState({ kind: "out" });
     try {

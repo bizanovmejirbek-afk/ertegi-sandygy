@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StudentBadge } from "@/components/StudentBadge";
 
+const AIGERIM = JSON.stringify({ label: "5Б-02", name: "Айгерім С." });
 let men: { status: number; body: unknown };
 const fetchMock = vi.fn(async (url: string) => {
   if (url === "/api/men") return new Response(JSON.stringify(men.body), { status: men.status });
@@ -22,7 +23,7 @@ afterEach(() => {
 describe("StudentBadge", () => {
   it("logged in with a saved name: «Айгерім С. (5Б-02) · Шығу»; «Шығу» logs out and clears es_name", async () => {
     men = { status: 200, body: { label: "5Б-02" } };
-    localStorage.setItem("es_name", "Айгерім С.");
+    localStorage.setItem("es_name", AIGERIM);
     sessionStorage.setItem("es_checked", "1");
     render(<StudentBadge />);
     expect((await screen.findByTestId("student-badge")).textContent).toBe("Айгерім С. (5Б-02) · Шығу");
@@ -42,6 +43,28 @@ describe("StudentBadge", () => {
     expect(sessionStorage.getItem("es_checked")).toBe("1");
   });
 
+  it("a name saved for another label (or in the old plain form) is not shown", async () => {
+    men = { status: 200, body: { label: "5Б-05" } };
+    sessionStorage.setItem("es_checked", "1");
+    localStorage.setItem("es_name", AIGERIM);
+    render(<StudentBadge />);
+    expect((await screen.findByTestId("student-badge")).textContent).toBe("5Б-05 · Шығу");
+    cleanup();
+    localStorage.setItem("es_name", "Айгерім С.");
+    render(<StudentBadge />);
+    expect((await screen.findByTestId("student-badge")).textContent).toBe("5Б-05 · Шығу");
+  });
+
+  it("401 clears a leftover name (tab closed, session ran out on the server)", async () => {
+    men = { status: 401, body: {} };
+    localStorage.setItem("es_name", AIGERIM);
+    localStorage.setItem("es_code", "ALMA-5B");
+    render(<StudentBadge />);
+    await screen.findByRole("link", { name: "Кіру" });
+    expect(localStorage.getItem("es_name")).toBeNull();
+    expect(localStorage.getItem("es_code")).toBe("ALMA-5B");
+  });
+
   it("401 → «Кіру» link to /kiru; 503 → nothing", async () => {
     men = { status: 401, body: {} };
     render(<StudentBadge />);
@@ -58,14 +81,14 @@ describe("StudentBadge", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       men = { status: 200, body: { label: "5Б-02" } };
-      localStorage.setItem("es_name", "Айгерім С.");
+      localStorage.setItem("es_name", AIGERIM);
       sessionStorage.setItem("es_checked", "1");
       render(<StudentBadge />);
       await screen.findByTestId("student-badge");
       vi.advanceTimersByTime(29 * 60_000);
       fireEvent.keyDown(window, { key: "a" });
       vi.advanceTimersByTime(29 * 60_000);
-      expect(localStorage.getItem("es_name")).toBe("Айгерім С.");
+      expect(localStorage.getItem("es_name")).toBe(AIGERIM);
       vi.advanceTimersByTime(60_001);
       expect(await screen.findByRole("link", { name: "Кіру" })).toBeTruthy();
       expect(localStorage.getItem("es_name")).toBeNull();

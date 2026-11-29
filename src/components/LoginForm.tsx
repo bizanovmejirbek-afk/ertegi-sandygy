@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { normalizeCode, studentLabel } from "@/synyp/codes";
-import { KEYS, announceSession, local, session } from "./student-storage";
+import { KEYS, announceSession, local, savedName, session } from "./student-storage";
 
 type Step = "code" | "number" | "secret" | "name";
 type Cls = { code: string; name: string; count: number };
@@ -38,6 +38,8 @@ export function LoginForm() {
   const [number, setNumber] = useState(0);
   const [secret, setSecret] = useState("");
   const [name, setName] = useState("");
+  /** Label the server gave on login: the name is saved for this label only. */
+  const [loggedLabel, setLoggedLabel] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -110,7 +112,9 @@ export function LoginForm() {
         // The child has just proved who they are: no «Сен …-сің бе?» in this browser session.
         session.set(KEYS.checked, "1");
         setSecret("");
-        setName(local.get(KEYS.name) ?? "");
+        const l = typeof data.label === "string" ? data.label : "";
+        setLoggedLabel(l);
+        setName(savedName.get(l) ?? "");
         announceSession();
         go("name");
       } else {
@@ -127,8 +131,8 @@ export function LoginForm() {
   const submitName = (e: React.FormEvent) => {
     e.preventDefault();
     const n = name.trim().slice(0, 40);
-    if (n) local.set(KEYS.name, n);
-    else local.remove(KEYS.name);
+    if (n && loggedLabel) savedName.set(loggedLabel, n);
+    else savedName.clear();
     announceSession();
     router.push("/");
   };

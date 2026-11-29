@@ -59,8 +59,35 @@ describe("LoginForm", () => {
 
     type("Атың кім?", " Айгерім С. ");
     click("Сақтау");
-    expect(localStorage.getItem("es_name")).toBe("Айгерім С.");
+    expect(JSON.parse(localStorage.getItem("es_name")!)).toEqual({ label: "5Б-02", name: "Айгерім С." });
     expect(push).toHaveBeenCalledWith("/");
+  });
+
+  it("a name saved for another student is not prefilled and is replaced", async () => {
+    localStorage.setItem("es_name", JSON.stringify({ label: "5Б-01", name: "Асқар" }));
+    replies["/api/kiru"] = { body: { ok: true, label: "5Б-02" } };
+    render(<LoginForm />);
+    type("Сынып коды", "ALMA-5B");
+    click("Әрі қарай");
+    fireEvent.click(await screen.findByRole("button", { name: "5Б-02" }));
+    type("Құпия сөз", "бота-47");
+    click("Кіру");
+    await screen.findByRole("heading", { name: "Атың кім?" });
+    expect((screen.getByLabelText("Атың кім?") as HTMLInputElement).value).toBe("");
+    click("Сақтау");
+    expect(localStorage.getItem("es_name")).toBeNull();
+  });
+
+  it("a name saved for the same student is prefilled", async () => {
+    localStorage.setItem("es_name", JSON.stringify({ label: "5Б-02", name: "Айгерім С." }));
+    render(<LoginForm />);
+    type("Сынып коды", "ALMA-5B");
+    click("Әрі қарай");
+    fireEvent.click(await screen.findByRole("button", { name: "5Б-02" }));
+    type("Құпия сөз", "бота-47");
+    click("Кіру");
+    await screen.findByRole("heading", { name: "Атың кім?" });
+    expect((screen.getByLabelText("Атың кім?") as HTMLInputElement).value).toBe("Айгерім С.");
   });
 
   it("shows the exact locked message", async () => {
