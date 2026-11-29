@@ -4,10 +4,11 @@ import type { NextRequest } from "next/server";
 import { safeNext } from "@/lib/safe-next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-const TYPES: readonly EmailOtpType[] = ["invite", "recovery", "magiclink", "signup", "email", "email_change"];
+// Only links the app itself sends: the admin's invite and the password reset. Sign-up is off.
+const TYPES: readonly EmailOtpType[] = ["invite", "recovery"];
 
 /**
- * Link from the invite e-mail: verifies token_hash + type, which sets the session cookies,
+ * Link from the invite or password-reset e-mail: verifies token_hash + type, which sets the session cookies,
  * then sends the teacher on (only within /mugalim). Any failure → sign-in page with a notice.
  */
 export async function GET(request: NextRequest) {

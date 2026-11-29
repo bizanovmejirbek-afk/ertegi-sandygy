@@ -27,4 +27,13 @@ describe("memory store contract", () => {
     expect(await s.failuresSince("x", at)).toBe(1);
     expect(await s.failuresSince("x", new Date(at.getTime() + 1))).toBe(0);
   });
+
+  it("teacherById returns the upserted teacher, null for an unknown id", async () => {
+    const s = createMemoryStore();
+    expect(await s.teacherById("t")).toBeNull();
+    await s.upsertTeacher("t", "a@example.com");
+    expect(await s.teacherById("t")).toEqual({ id: "t", email: "a@example.com" });
+    await s.upsertTeacher("t", "b@example.com");
+    expect(await s.teacherById("t")).toEqual({ id: "t", email: "b@example.com" });
+  });
 });

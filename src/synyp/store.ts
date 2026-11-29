@@ -24,10 +24,12 @@ export type StudentRow = {
  * - setSecretHash and bumpSessionVersion throw Error("not found") for an unknown id.
  * - studentsOf is ordered by number ascending; classesOf by creation order.
  * - failuresSince counts failures with at >= since.
- * - classByCode, classById and studentById return null when nothing matches.
+ * - classByCode, classById, studentById and teacherById return null when nothing matches.
+ * - A teachers row exists only for invited teachers (inviteTeacher) and for ADMIN_EMAILS users.
  */
 export interface Store {
   upsertTeacher(id: string, email: string): Promise<void>;
+  teacherById(id: string): Promise<{ id: string; email: string } | null>;
   insertClass(
     c: Omit<ClassRow, "id" | "sessionVersion">,
     students: { number: number; secretHash: string }[],

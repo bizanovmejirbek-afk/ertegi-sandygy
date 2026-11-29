@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { inviteFormAction, type InviteState } from "@/app/admin/actions";
+import { inviteFormAction, resetPasswordFormAction, type InviteState } from "@/app/admin/actions";
 import { setTeacherPassword, signInTeacher, type FormState } from "@/app/mugalim/actions-auth";
 
 const BOX = "mt-6 rounded-2xl border border-gold/30 bg-paper p-6 shadow-sm";
@@ -101,6 +101,33 @@ export function InviteForm() {
           Шақыру
         </button>
       </div>
+    </form>
+  );
+}
+
+const SMALL =
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-gold px-4 py-2 font-ui text-base font-bold text-ink hover:bg-paper-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+/** Admin: send one teacher the password-reset e-mail. */
+export function ResetPasswordButton({ email }: { email: string }) {
+  const [state, action, pending] = useActionState<InviteState, FormData>(resetPasswordFormAction, null);
+  return (
+    <form action={action}>
+      <input type="hidden" name="email" value={email} />
+      <button type="submit" disabled={pending} className={SMALL}>
+        Құпия сөзді қалпына келтіру
+      </button>
+      {state?.ok ? (
+        <p role="status" className="mt-2 font-ui text-base text-ink">
+          {state.message}
+        </p>
+      ) : (
+        state && (
+          <p role="alert" className="mt-2 font-ui text-base font-bold text-kg">
+            {state.message}
+          </p>
+        )
+      )}
     </form>
   );
 }

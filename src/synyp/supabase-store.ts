@@ -37,6 +37,11 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       const { error } = await db.from("teachers").upsert({ id, email });
       if (error) fail("teachers", error);
     },
+    async teacherById(id) {
+      if (!UUID.test(id)) return null;
+      const r = await maybeOne<{ id: string; email: string }>("teachers", "id", id);
+      return r ? { id: r.id, email: r.email } : null;
+    },
     async insertClass(c, rows) {
       const { data, error } = await db
         .from("classes")

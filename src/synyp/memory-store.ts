@@ -18,6 +18,10 @@ export function createMemoryStore(seed?: MemorySeed): Store {
     async upsertTeacher(id, email) {
       teachers.set(id, email);
     },
+    async teacherById(id) {
+      const email = teachers.get(id);
+      return email === undefined ? null : { id, email };
+    },
     async insertClass(c, rows) {
       for (const existing of classes.values()) {
         if (existing.code === c.code) throw new Error("classes: duplicate code");

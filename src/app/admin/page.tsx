@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InviteForm } from "@/components/TeacherForms";
+import { InviteForm, ResetPasswordButton } from "@/components/TeacherForms";
 import { NOT_CONNECTED, serverEnv } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getTeacher, isAdmin } from "@/synyp/teacher";
@@ -17,7 +17,7 @@ function day(iso: string | undefined): string {
   return `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
 }
 
-/** Admin only (ADMIN_EMAILS): teachers list and the invite form. Everyone else gets 404. */
+/** Admin only (ADMIN_EMAILS): teachers list, the invite form and password reset. Everyone else gets 404. */
 export default async function AdminPage() {
   const env = serverEnv();
   if (!env) {
@@ -37,7 +37,7 @@ export default async function AdminPage() {
   const teachers = error
     ? null
     : data.users
-        .map((u) => ({ id: u.id, email: u.email ?? "—", created: u.created_at }))
+        .map((u) => ({ id: u.id, email: u.email ?? "", created: u.created_at }))
         .sort((a, b) => a.email.localeCompare(b.email));
 
   return (
@@ -57,16 +57,20 @@ export default async function AdminPage() {
               <th scope="col" className="py-2 pr-4">
                 E-mail
               </th>
-              <th scope="col" className="py-2">
+              <th scope="col" className="py-2 pr-4">
                 Қосылған күні
+              </th>
+              <th scope="col" className="py-2">
+                Құпия сөз
               </th>
             </tr>
           </thead>
           <tbody>
             {teachers.map((t) => (
               <tr key={t.id} className="border-b border-muted/20">
-                <td className="py-2 pr-4 break-all">{t.email}</td>
-                <td className="py-2 whitespace-nowrap">{day(t.created)}</td>
+                <td className="py-2 pr-4 break-all">{t.email || "—"}</td>
+                <td className="py-2 pr-4 whitespace-nowrap">{day(t.created)}</td>
+                <td className="py-2">{t.email ? <ResetPasswordButton email={t.email} /> : null}</td>
               </tr>
             ))}
           </tbody>

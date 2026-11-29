@@ -4,10 +4,13 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { serverEnv } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { getStore } from "@/synyp/get-store";
 import { getTeacher, isAdmin } from "@/synyp/teacher";
 
 const SENT = "Шақыру жіберілді.";
 const FAILED = "Шақыру жіберілмеді. E-mail мекенжайын тексеріп, қайталап көріңіз.";
+const RESET_SENT = "Құпия сөзді қалпына келтіру хаты жіберілді.";
+const RESET_FAILED = "Хат жіберілмеді. Қайталап көріңіз.";
 
 export type InviteState = { ok: boolean; message: string } | null;
 
@@ -23,19 +26,68 @@ async function siteUrl(): Promise<string> {
   return `${proto}://${host}`;
 }
 
-/** Admin only: send a Supabase invite e-mail. Throws for anyone else, before any admin client exists. */
-export async function inviteTeacher(email: string): Promise<void> {
+/** The server env when the caller is an admin; throws "forbidden" otherwise. */
+async function requireAdmin() {
   const env = serverEnv();
   const caller = await getTeacher();
   if (!env || !caller || !isAdmin(caller.email)) throw new Error("forbidden");
+  return env;
+}
 
+function parseEmail(email: string): string {
   const parsed = z.email().safeParse(email.trim().toLowerCase());
   if (!parsed.success) throw new Error("invalid e-mail");
+  return parsed.data;
+}
 
-  const redirectTo = `${await siteUrl()}/auth/confirm?next=/mugalim/qupiya-soz`;
+/**
+ * Where the e-mail link lands. The README's e-mail templates build the link from
+ * {{ .SiteURL }} and {{ .TokenHash }}, so this value is only a harmless fallback.
+ */
+async function confirmRedirect(): Promise<string> {
+  return `${await siteUrl()}/auth/confirm?next=/mugalim/qupiya-soz`;
+}
+
+/**
+ * Admin only: send a Supabase invite e-mail and create the teachers row for the new user
+ * (the only way, besides ADMIN_EMAILS, to become a teacher). Throws for anyone else,
+ * before any admin client exists.
+ */
+export async function inviteTeacher(email: string): Promise<void> {
+  const env = await requireAdmin();
+  const address = parseEmail(email);
+  const store = getStore();
+  if (!store) throw new Error("not connected");
+
   const admin = createSupabaseAdminClient(env);
-  const { error } = await admin.auth.admin.inviteUserByEmail(parsed.data, { redirectTo });
+  const { data, error } = await admin.auth.admin.inviteUserByEmail(address, {
+    redirectTo: await confirmRedirect(),
+  });
   if (error) throw new Error(`invite failed: ${error.message}`);
+  const id = data?.user?.id;
+  if (!id) throw new Error("invite failed: no user id");
+  await store.upsertTeacher(id, address);
+}
+
+/** Admin only: send a teacher the password-reset e-mail. Throws for anyone else. */
+export async function resetTeacherPassword(email: string): Promise<void> {
+  const env = await requireAdmin();
+  const address = parseEmail(email);
+  const admin = createSupabaseAdminClient(env);
+  const { error } = await admin.auth.resetPasswordForEmail(address, { redirectTo: await confirmRedirect() });
+  if (error) throw new Error(`reset failed: ${error.message}`);
+}
+
+/** Form wrapper for the «Құпия сөзді қалпына келтіру» button of one teacher row. */
+export async function resetPasswordFormAction(_prev: InviteState, formData: FormData): Promise<InviteState> {
+  const email = formData.get("email");
+  try {
+    await resetTeacherPassword(typeof email === "string" ? email : "");
+    return { ok: true, message: RESET_SENT };
+  } catch (e) {
+    if (e instanceof Error && e.message === "forbidden") throw e;
+    return { ok: false, message: RESET_FAILED };
+  }
 }
 
 /** Form wrapper for the admin page (useActionState). */

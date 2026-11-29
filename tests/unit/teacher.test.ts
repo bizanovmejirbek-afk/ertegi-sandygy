@@ -3,13 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => {
   const getClaims = vi.fn();
   const inviteUserByEmail = vi.fn();
+  const resetPasswordForEmail = vi.fn();
   const upsertTeacher = vi.fn(async () => {});
+  const teacherById = vi.fn(async (): Promise<{ id: string; email: string } | null> => null);
   return {
     getClaims,
     inviteUserByEmail,
+    resetPasswordForEmail,
     upsertTeacher,
+    teacherById,
     createServer: vi.fn(async () => ({ auth: { getClaims } })),
-    createAdmin: vi.fn(() => ({ auth: { admin: { inviteUserByEmail } } })),
+    createAdmin: vi.fn(() => ({ auth: { admin: { inviteUserByEmail }, resetPasswordForEmail } })),
     headers: vi.fn(async () => new Headers({ origin: "https://ertegi.example" })),
   };
 });
@@ -18,11 +22,12 @@ vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: m.createServer,
   createSupabaseAdminClient: m.createAdmin,
 }));
-vi.mock("@/synyp/get-store", () => ({ getStore: () => ({ upsertTeacher: m.upsertTeacher }) }));
+vi.mock("@/synyp/get-store", () => ({ getStore: () => ({ upsertTeacher: m.upsertTeacher, teacherById: m.teacherById }),
+}));
 vi.mock("next/headers", () => ({ headers: m.headers, cookies: vi.fn() }));
 
 import { getTeacher, isAdmin } from "@/synyp/teacher";
-import { inviteTeacher } from "@/app/admin/actions";
+import { inviteTeacher, resetTeacherPassword } from "@/app/admin/actions";
 import { safeNext } from "@/lib/safe-next";
 
 const ENV = {
@@ -47,7 +52,9 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined as unknown as string);
   delete process.env.NEXT_PUBLIC_SITE_URL;
   vi.clearAllMocks();
-  m.inviteUserByEmail.mockResolvedValue({ data: {}, error: null });
+  m.inviteUserByEmail.mockResolvedValue({ data: { user: { id: "new-id" } }, error: null });
+  m.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+  m.teacherById.mockResolvedValue(null);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -70,10 +77,24 @@ describe("isAdmin", () => {
 });
 
 describe("getTeacher", () => {
-  it("returns the teacher from the claims and upserts the row", async () => {
+  it("returns the invited teacher (a teachers row exists) without writing", async () => {
     signedInAs("Teacher@Example.com");
+    m.teacherById.mockResolvedValue({ id: "t-1", email: "teacher@example.com" });
     expect(await getTeacher()).toEqual({ id: "t-1", email: "teacher@example.com" });
-    expect(m.upsertTeacher).toHaveBeenCalledWith("t-1", "teacher@example.com");
+    expect(m.teacherById).toHaveBeenCalledWith("t-1");
+    expect(m.upsertTeacher).not.toHaveBeenCalled();
+  });
+
+  it("returns null for a signed-in user who was never invited (no teachers row)", async () => {
+    signedInAs("stranger@example.com");
+    expect(await getTeacher()).toBeNull();
+    expect(m.upsertTeacher).not.toHaveBeenCalled();
+  });
+
+  it("creates the row for an ADMIN_EMAILS user on first sign-in (first admin)", async () => {
+    signedInAs("Admin@Example.com");
+    expect(await getTeacher()).toEqual({ id: "t-1", email: "admin@example.com" });
+    expect(m.upsertTeacher).toHaveBeenCalledWith("t-1", "admin@example.com");
   });
 
   it("returns null when signed out", async () => {
@@ -111,6 +132,12 @@ describe("inviteTeacher", () => {
     });
   });
 
+  it("creates the teachers row with the invited user's id", async () => {
+    signedInAs("admin@example.com");
+    await inviteTeacher("new@example.com");
+    expect(m.upsertTeacher).toHaveBeenCalledWith("new-id", "new@example.com");
+  });
+
   it("prefers NEXT_PUBLIC_SITE_URL for the redirect", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://ertegi.kz/");
     signedInAs("admin@example.com");
@@ -130,6 +157,38 @@ describe("inviteTeacher", () => {
     signedInAs("admin@example.com");
     m.inviteUserByEmail.mockResolvedValue({ data: null, error: new Error("rate limit") });
     await expect(inviteTeacher("new@example.com")).rejects.toThrow();
+  });
+});
+
+describe("resetTeacherPassword", () => {
+  it("throws for a signed-in non-admin and never creates the admin client", async () => {
+    signedInAs("teacher@example.com");
+    m.teacherById.mockResolvedValue({ id: "t-1", email: "teacher@example.com" });
+    await expect(resetTeacherPassword("other@example.com")).rejects.toThrow("forbidden");
+    expect(m.createAdmin).not.toHaveBeenCalled();
+    expect(m.resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+
+  it("throws when signed out", async () => {
+    signedInAs(null);
+    await expect(resetTeacherPassword("other@example.com")).rejects.toThrow("forbidden");
+    expect(m.createAdmin).not.toHaveBeenCalled();
+  });
+
+  it("sends the recovery e-mail with the confirm redirect for an admin", async () => {
+    signedInAs("admin@example.com");
+    await resetTeacherPassword(" Teacher@Example.com ");
+    expect(m.resetPasswordForEmail).toHaveBeenCalledWith("teacher@example.com", {
+      redirectTo: "https://ertegi.example/auth/confirm?next=/mugalim/qupiya-soz",
+    });
+  });
+
+  it("rejects a malformed e-mail and a Supabase error", async () => {
+    signedInAs("admin@example.com");
+    await expect(resetTeacherPassword("nope")).rejects.toThrow();
+    expect(m.resetPasswordForEmail).not.toHaveBeenCalled();
+    m.resetPasswordForEmail.mockResolvedValue({ data: null, error: new Error("rate limit") });
+    await expect(resetTeacherPassword("teacher@example.com")).rejects.toThrow();
   });
 });
 

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Мұғалімнің кіруі — Ертегі сандығы" };
 
-const LINK_FAILED = "Сілтеме ескірген немесе қате. Әкімшіден жаңа шақыру сұраңыз.";
+const LINK_FAILED = "Сілтеме ескірген немесе қате. Әкімшіден жаңа сілтеме сұраңыз.";
 
 /** Teacher sign-in (invite only: there is no sign-up). */
 export default async function MugalimKiruPage({ searchParams }: { searchParams: Promise<{ qate?: string }> }) {
