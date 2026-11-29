@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PostTestToggle } from "@/components/teacher/PostTestToggle";
+import { Results } from "@/components/teacher/Results";
 import { StudentTable } from "@/components/teacher/StudentTable";
 import { NOT_CONNECTED } from "@/lib/env";
-import { loadOwnClass } from "./load-class";
+import { loadResults } from "./load-results";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Сынып — Ертегі сандығы" };
 
-/** One class: code, students (names and secrets come from the teacher's browser only). */
+/** One class: code, students and results (names and secrets come from the teacher's browser only). */
 export default async function ClassPage({ params }: { params: Promise<{ classId: string }> }) {
   const { classId } = await params;
-  const data = await loadOwnClass(classId);
+  const data = await loadResults(classId);
   return (
     <main className="mx-auto w-full max-w-[1080px] px-5 pb-20 pt-6">
       <Link href="/mugalim" className="font-ui text-base font-bold text-muted underline hover:text-ink">
@@ -27,6 +28,7 @@ export default async function ClassPage({ params }: { params: Promise<{ classId:
             code={data.cls.code}
             students={data.students}
           />
+          <Results classId={data.cls.id} className={data.cls.name} results={data.results} />
           <PostTestToggle classId={data.cls.id} open={data.cls.postTestOpen} />
         </>
       ) : (
