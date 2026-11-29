@@ -7,6 +7,15 @@
       "name": "5Б",
       "studentCount": 3,
       "sessionVersion": 1
+    },
+    {
+      "id": "c-beka-6a",
+      "teacherId": "t-e2e",
+      "code": "BEKA-6A",
+      "name": "6А",
+      "studentCount": 1,
+      "sessionVersion": 1,
+      "postTestOpen": true
     }
   ],
   "students": [
@@ -14,7 +23,7 @@
       "id": "s-alma-5b-1",
       "classId": "c-alma-5b",
       "number": 1,
-      "secretHash": "scrypt$a98fcb3ddc0592c3828e924f41af2073$8626ccb6b9573bfc6d10f978e7eb32316c249eab48a20334de0f7cf204439749"
+      "secretHash": "scrypt$a0b63cb9d2be10cba1ad51e37f013add$3babf6e2ea6be44f458276fc76437b3d7eb77d14dbb71886789771b33eae7657"
     },
     {
       "id": "s-alma-5b-2",
@@ -26,7 +35,21 @@
       "id": "s-alma-5b-3",
       "classId": "c-alma-5b",
       "number": 3,
-      "secretHash": "scrypt$d83ba4c440144667379a59edaddcae2c$47cbc9c5d8894209aaa41964e1f1a3bb84b9e69fbef1a4265d94d76e41e32200"
+      "secretHash": "scrypt$ea8f48ee0a4de6991e5593d32f314f92$aba9c65a2231397e17966f84c93149404c34fc2f1d2a26b83909fab0cdf46531"
+    },
+    {
+      "id": "s-beka-6a-1",
+      "classId": "c-beka-6a",
+      "number": 1,
+      "secretHash": "scrypt$70d2297b70b2b3e8fb0db5c1f77ecf89$ac9e313bbdad45d4e93617e111b6c5b9068a627fd98d8da27874d09d406fae01"
     }
+  ],
+  "tests": [
+    { "studentId": "s-alma-5b-1", "kind": "pre", "testVersion": "v1" },
+    { "studentId": "s-alma-5b-2", "kind": "pre", "testVersion": "v1" },
+    { "studentId": "s-beka-6a-1", "kind": "pre", "testVersion": "v1" }
+  ],
+  "progress": [
+    { "studentId": "s-alma-5b-1", "taleSlug": "uz-ur-tuqmoq", "startedAt": "2000-01-01T00:00:00Z" }
   ]
 }

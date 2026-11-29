@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { login } from "./helpers";
+import { QUIZ_KID, login } from "./helpers";
 
 // uz-ur-tuqmoq carries the fixture game: a feather «қауырсын», a secret to «Үги кыз», two questions.
 const TALE = "/ertegi/uz-ur-tuqmoq";
@@ -44,12 +44,16 @@ test("finds a hidden object and gets 5 points", async ({ page }) => {
 });
 
 test("answers a question", async ({ page }) => {
-  await login(page);
+  // 5Б-01's reading of this tale was started long ago in the seed, so the 40% rule is already met:
+  // the server clock decides, nothing is faked on the client.
+  await login(page, QUIZ_KID);
   await open(page);
-  await page.getByRole("button", { name: "Оқып болдым" }).click();
-  // Just opened: too early for the +10, the questions still come.
-  await expect(toast(page)).toContainText("Ертегіні соңына дейін оқы.");
   const q1 = page.getByRole("group", { name: "Сұрақ 1/2" });
+  // The questions open only once the tale is read to the end.
+  await expect(page.getByRole("button", { name: "Оқып болдым" })).toBeVisible();
+  await expect(q1).toHaveCount(0);
+  await page.getByRole("button", { name: "Оқып болдым" }).click();
+  await expect(toast(page)).toContainText("+10 ұпай!");
   await expect(q1).toContainText("Тұзаққа кім түсті?");
   await q1.getByRole("button", { name: "Лайлақ" }).click();
   await expect(q1).toContainText("Дұрыс!");

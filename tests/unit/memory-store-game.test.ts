@@ -12,6 +12,25 @@ async function setup() {
 }
 const d = (iso: string) => new Date(iso);
 
+describe("memory store: e2e seed", () => {
+  it("seeds taken tests and started readings", async () => {
+    const s = createMemoryStore({
+      classes: [{ id: "c1", teacherId: "t", code: "ALMA-5B", name: "5Б", studentCount: 1, sessionVersion: 1 }],
+      students: [{ id: "s1", classId: "c1", number: 1, secretHash: "x" }],
+      tests: [{ studentId: "s1", kind: "pre", testVersion: "v1" }],
+      progress: [{ studentId: "s1", taleSlug: "uz-tale", startedAt: "2000-01-01T00:00:00Z" }],
+    });
+    expect((await s.testsOf("s1")).map((t) => [t.kind, t.testVersion])).toEqual([["pre", "v1"]]);
+    expect(await s.saveTest("s1", "pre", "v1", [], 0, 12)).toBe(false);
+    expect(await s.progressOf("s1")).toEqual([
+      { taleSlug: "uz-tale", startedAt: d("2000-01-01T00:00:00Z"), readDone: false, readAt: null },
+    ]);
+    // A later start keeps the seeded time.
+    await s.startReading("s1", "uz-tale", d("2026-11-29T10:00:00Z"));
+    expect((await s.progressOf("s1"))[0].startedAt).toEqual(d("2000-01-01T00:00:00Z"));
+  });
+});
+
 describe("memory store: game", () => {
   it("duplicate addPoints returns false and counts once", async () => {
     const { s, a } = await setup();
