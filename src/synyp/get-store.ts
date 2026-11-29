@@ -24,7 +24,7 @@ export function getStore(): Store | null {
     if (!memory) {
       const seedPath = process.env.SYNYP_SEED;
       const seed = seedPath
-        ? (JSON.parse(readFileSync(path.resolve(process.cwd(), seedPath), "utf8")) as MemorySeed)
+        ? (JSON.parse(readFileSync(path.resolve(/*turbopackIgnore: true*/ process.cwd(), seedPath), "utf8")) as MemorySeed)
         : undefined;
       memory = createMemoryStore(seed);
     }

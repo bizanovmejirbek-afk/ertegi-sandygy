@@ -22,7 +22,7 @@ export function createMemoryStore(seed?: MemorySeed): Store {
       for (const existing of classes.values()) {
         if (existing.code === c.code) throw new Error("classes: duplicate code");
       }
-      const row: ClassRow = { ...c, id: crypto.randomUUID(), sessionVersion: 0 };
+      const row: ClassRow = { ...c, id: crypto.randomUUID(), sessionVersion: 1 };
       classes.set(row.id, row);
       for (const s of rows) {
         const id = crypto.randomUUID();

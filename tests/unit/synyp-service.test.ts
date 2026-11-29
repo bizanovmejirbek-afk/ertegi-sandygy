@@ -49,7 +49,7 @@ describe("login", () => {
     const found = await classForLogin(store, ` ${cls.code.toLowerCase()} `);
     expect(found).toEqual({ id: cls.id, name: "5Б", studentCount: 5 });
     const r = await studentLogin(store, cls.code.toLowerCase(), 3, secrets[2].secret);
-    expect(r).toMatchObject({ ok: true, classId: cls.id, label: "5Б-03", sessionVersion: 0 });
+    expect(r).toMatchObject({ ok: true, classId: cls.id, label: "5Б-03", sessionVersion: 1 });
   });
 
   it("unknown code and wrong secret", async () => {
@@ -114,8 +114,8 @@ describe("teacher actions", () => {
     const { store, class: cls, secrets } = await setup();
     await expect(logoutAll(store, "t2", cls.id)).rejects.toMatchObject({ code: "forbidden" });
     await logoutAll(store, "t1", cls.id);
-    expect((await store.classById(cls.id))!.sessionVersion).toBe(1);
-    expect(await studentLogin(store, cls.code, 1, secrets[0].secret)).toMatchObject({ ok: true, sessionVersion: 1 });
+    expect((await store.classById(cls.id))!.sessionVersion).toBe(2);
+    expect(await studentLogin(store, cls.code, 1, secrets[0].secret)).toMatchObject({ ok: true, sessionVersion: 2 });
   });
 
   it("has Kazakh messages", () => {

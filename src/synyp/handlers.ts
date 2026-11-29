@@ -1,0 +1,89 @@
+import "server-only";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { NOT_CONNECTED } from "@/lib/env";
+import { LOGIN_MESSAGES, classForLogin, studentLogin } from "./service";
+import { SESSION_COOKIE, getStudent, readSession, sessionCookieOptions, signSession } from "./session";
+import type { Store } from "./store";
+
+// Route logic for the student login API. The route files only read env, cookies and the clock.
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
+
+export const notConnected = () => json({ message: NOT_CONNECTED }, 503);
+
+const LoginBody = z.object({
+  code: z.string().trim().min(1).max(40),
+  number: z.number().int().min(1).max(99),
+  secret: z.string().min(1).max(60),
+});
+
+/** POST /api/kiru {code, number, secret}. */
+export async function kiruHandler(
+  store: Store | null,
+  secret: string | null,
+  req: Request,
+  now: number,
+): Promise<NextResponse> {
+  if (!store || !secret) return notConnected();
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return json({ message: "bad-request" }, 400);
+  }
+  const body = LoginBody.safeParse(raw);
+  if (!body.success) return json({ message: "bad-request" }, 400);
+
+  const r = await studentLogin(store, body.data.code, body.data.number, body.data.secret, new Date(now));
+  if (!r.ok) return json({ ok: false, reason: r.reason, message: LOGIN_MESSAGES[r.reason] });
+
+  const res = json({ ok: true, label: r.label });
+  res.cookies.set(
+    SESSION_COOKIE,
+    signSession({ sid: r.studentId, cid: r.classId, v: r.sessionVersion, last: now }, secret),
+    sessionCookieOptions(),
+  );
+  return res;
+}
+
+/** GET /api/kiru/synyp?code= → class name and number of students. */
+export async function synypHandler(store: Store | null, code: string | null): Promise<NextResponse> {
+  if (!store) return notConnected();
+  const c = code && code.trim() ? await classForLogin(store, code.slice(0, 40)) : null;
+  if (!c) return json({ message: LOGIN_MESSAGES["no-class"] }, 404);
+  return json({ name: c.name, studentCount: c.studentCount });
+}
+
+function clearCookie(res: NextResponse): NextResponse {
+  res.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions(), maxAge: 0 });
+  return res;
+}
+
+/** POST /api/shygu: logout. */
+export async function shyguHandler(store: Store | null): Promise<NextResponse> {
+  if (!store) return notConnected();
+  return clearCookie(json({ ok: true }));
+}
+
+/** GET /api/men: who is logged in. Re-issues the cookie with last = now (sliding idle window). */
+export async function menHandler(
+  store: Store | null,
+  secret: string | null,
+  cookieValue: string | undefined,
+  now: number,
+): Promise<NextResponse> {
+  if (!store || !secret) return notConnected();
+  const student = await getStudent(store, cookieValue, secret, now);
+  if (!student) {
+    const res = json({ message: "unauthorized" }, 401);
+    return cookieValue ? clearCookie(res) : res;
+  }
+  const res = json({ label: student.label });
+  // getStudent has verified this payload (signature, idle time, class version).
+  const p = readSession(cookieValue, secret, now)!;
+  res.cookies.set(SESSION_COOKIE, signSession({ ...p, last: now }, secret), sessionCookieOptions());
+  return res;
+}
