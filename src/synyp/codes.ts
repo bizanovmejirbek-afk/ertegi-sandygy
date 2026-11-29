@@ -70,10 +70,18 @@ export function studentLabel(className: string, n: number): string {
 
 const KEYLEN = 32;
 
+// Runs on the libuv thread pool, so it does not block the event loop.
+async function scryptAsync(password: string, salt: Buffer, keylen: number): Promise<Buffer> {
+  const { scrypt } = await import("node:crypto");
+  return new Promise((resolve, reject) =>
+    scrypt(password, salt, keylen, (err, key) => (err ? reject(err) : resolve(key))),
+  );
+}
+
 export async function hashSecret(secret: string): Promise<string> {
-  const { randomBytes, scryptSync } = await import("node:crypto");
+  const { randomBytes } = await import("node:crypto");
   const salt = randomBytes(16);
-  const hash = scryptSync(normalizeSecret(secret), salt, KEYLEN);
+  const hash = await scryptAsync(normalizeSecret(secret), salt, KEYLEN);
   return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
 }
 
@@ -81,9 +89,9 @@ export async function verifySecret(secret: string, stored: string): Promise<bool
   const parts = stored.split("$");
   if (parts.length !== 3 || parts[0] !== "scrypt") return false;
   if (!/^[0-9a-f]+$/.test(parts[1]) || !/^[0-9a-f]+$/.test(parts[2])) return false;
-  const { scryptSync, timingSafeEqual } = await import("node:crypto");
+  const { timingSafeEqual } = await import("node:crypto");
   const expected = Buffer.from(parts[2], "hex");
   if (expected.length === 0) return false;
-  const actual = scryptSync(normalizeSecret(secret), Buffer.from(parts[1], "hex"), expected.length);
+  const actual = await scryptAsync(normalizeSecret(secret), Buffer.from(parts[1], "hex"), expected.length);
   return timingSafeEqual(actual, expected);
 }
