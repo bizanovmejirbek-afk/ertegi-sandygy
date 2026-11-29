@@ -128,7 +128,7 @@ describe("inviteTeacher", () => {
     signedInAs("admin@example.com");
     await inviteTeacher(" New@Example.com ");
     expect(m.inviteUserByEmail).toHaveBeenCalledWith("new@example.com", {
-      redirectTo: "https://ertegi.example/auth/confirm?next=/mugalim/qupiya-soz",
+      redirectTo: "https://ertegi.example/auth/session?next=/mugalim/qupiya-soz",
     });
   });
 
@@ -143,7 +143,7 @@ describe("inviteTeacher", () => {
     signedInAs("admin@example.com");
     await inviteTeacher("new@example.com");
     expect(m.inviteUserByEmail).toHaveBeenCalledWith("new@example.com", {
-      redirectTo: "https://ertegi.kz/auth/confirm?next=/mugalim/qupiya-soz",
+      redirectTo: "https://ertegi.kz/auth/session?next=/mugalim/qupiya-soz",
     });
   });
 
@@ -179,7 +179,7 @@ describe("resetTeacherPassword", () => {
     signedInAs("admin@example.com");
     await resetTeacherPassword(" Teacher@Example.com ");
     expect(m.resetPasswordForEmail).toHaveBeenCalledWith("teacher@example.com", {
-      redirectTo: "https://ertegi.example/auth/confirm?next=/mugalim/qupiya-soz",
+      redirectTo: "https://ertegi.example/auth/session?next=/mugalim/qupiya-soz",
     });
   });
 

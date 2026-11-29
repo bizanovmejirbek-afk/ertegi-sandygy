@@ -41,11 +41,12 @@ function parseEmail(email: string): string {
 }
 
 /**
- * Where the e-mail link lands. The README's e-mail templates build the link from
- * {{ .SiteURL }} and {{ .TokenHash }}, so this value is only a harmless fallback.
+ * Where the e-mail link lands. Supabase's default e-mail ({{ .ConfirmationURL }}) verifies on Supabase and
+ * redirects here with the session in the URL fragment, which /auth/session reads in the browser.
+ * (With custom SMTP templates built from {{ .TokenHash }}, /auth/confirm is used instead.)
  */
 async function confirmRedirect(): Promise<string> {
-  return `${await siteUrl()}/auth/confirm?next=/mugalim/qupiya-soz`;
+  return `${await siteUrl()}/auth/session?next=/mugalim/qupiya-soz`;
 }
 
 /**

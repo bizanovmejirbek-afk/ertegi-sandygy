@@ -158,22 +158,20 @@ npx playwright test
    npx supabase db push
    ```
 6. Supabase панелінде Authentication -> URL Configuration бөлімінде Site URL өрісіне сайттың мекенжайын
-   жазыңыз (жергілікті жұмыс үшін `http://localhost:3000`). Сол бөлімдегі Redirect URLs тізіміне
-   `<сайт мекенжайы>/auth/confirm**` қосыңыз (мысалы `http://localhost:3000/auth/confirm**`).
+   жазыңыз (жергілікті жұмыс үшін `http://localhost:3000`, ол әдепкі бойынша тұр). Сол бөлімдегі Redirect URLs
+   тізіміне `<сайт мекенжайы>/auth/session**` қосыңыз (мысалы `http://localhost:3000/auth/session**`).
 7. Authentication -> Sign In / Providers бөлімінде «Allow new users to sign up» дегенді өшіріңіз. Сонда
    ешкім өзі тіркеле алмайды, мұғалімдерді тек әкімші шақырады (шақыру бұрынғыдай жұмыс істейді).
    Email бөліміндегі «Confirm email» қосулы тұрсын.
-8. Authentication -> Email Templates бөлімінде екі үлгідегі сілтемені өзгертіңіз.
-   «Invite user» үлгісінде сілтеме мына түрде болсын:
+8. Хат үлгілерін өзгертудің керегі жоқ: Supabase-тің әдепкі хаттары («Invite user», «Reset password»)
+   сайттың `/auth/session` бетіне әкеледі, ол кіруді өзі аяқтайды. Ескерту: Supabase-тің тегін поштасы
+   сағатына тек бірнеше хат жібереді. Көп мұғалім шақыру керек болса, Authentication -> Emails -> SMTP
+   арқылы өз пошта серверіңізді қосыңыз. Сонда үлгілерді де өзгертуге болады; сілтемені мына түрде жазсаңыз,
+   сайттың `/auth/confirm` беті де жұмыс істейді (Redirect URLs тізіміне `<сайт>/auth/confirm**` қосыңыз):
    ```
    {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/mugalim/qupiya-soz
    ```
-   «Reset password» үлгісінде сілтеме мына түрде болсын:
-   ```
-   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/mugalim/qupiya-soz
-   ```
-   Мысалы, хаттағы сілтеме: `<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/mugalim/qupiya-soz">Қабылдау</a>`.
-   `{{ .SiteURL }}` — 6-қадамдағы Site URL.
+   («Reset password» үлгісінде `type=recovery`.)
 9. Бәрін тексеріңіз (PowerShell):
    ```
    npm run db:check
@@ -184,8 +182,7 @@ npx playwright test
 Өзіңіздің e-mail мекенжайыңызды `ADMIN_EMAILS` қатарына жазыңыз. Содан кейін екі жолдың бірін таңдаңыз.
 
 - Бірінші жол: Supabase панелінде Authentication -> Users -> Add user -> Send invitation арқылы
-  өзіңізді бір рет шақырыңыз. Поштаңызды ашып, сілтемеге басыңыз да, құпия сөз қойыңыз (8-қадамдағы
-  «Invite user» үлгісі керек).
+  өзіңізді бір рет шақырыңыз. Поштаңызды ашып, сілтемеге басыңыз да, құпия сөз қойыңыз.
 - Екінші жол: Authentication -> Users -> Add user -> Create new user арқылы e-mail мен құпия сөзді өзіңіз
   жазыңыз, «Auto Confirm User» белгісін қойыңыз. Хат келмейді, бірден кіре аласыз.
 
