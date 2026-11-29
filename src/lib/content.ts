@@ -85,21 +85,25 @@ export async function getTale(slug: string): Promise<Tale | null> {
   }
 }
 
-export async function getGlossaryFor(tale: Tale): Promise<Glossary> {
+/** The whole glossary (server only: unverified entries keep their AI text here). {} when there is no file. */
+export async function getGlossary(): Promise<Glossary> {
   const file = path.join(contentDir(), "glossary.json");
-  let all: Glossary;
   try {
-    all = GlossarySchema.parse(JSON.parse(await readFile(file, "utf8")));
+    return GlossarySchema.parse(JSON.parse(await readFile(file, "utf8")));
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return {};
     throw new Error(`Invalid glossary file ${file}: ${e instanceof Error ? e.message : String(e)}`);
   }
+}
+
+export async function getGlossaryFor(tale: Tale): Promise<Glossary> {
+  const all = await getGlossary();
   const ids = new Set<string>();
   for (const p of [...tale.paragraphs, ...(tale.short ?? [])])
     for (const t of p.tokens) if (t.lemmaId) ids.add(t.lemmaId);
   for (const u of tale.units) ids.add(u.lemmaId);
   const out: Glossary = {};
-  for (const id of ids) if (all[id]) out[id] = forPage(all[id]);
+  for (const id of ids) if (Object.hasOwn(all, id)) out[id] = forPage(all[id]);
   return out;
 }
 

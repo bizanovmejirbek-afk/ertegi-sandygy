@@ -5,14 +5,16 @@ import { NOT_CONNECTED } from "@/lib/env";
 import { sameOrigin } from "./origin";
 import { RATE_MESSAGE, clientIp, limited } from "./rate-limit";
 import { LOGIN_MESSAGES, classForLogin, studentLogin } from "./service";
-import { SESSION_COOKIE, getStudent, readSession, sessionCookieOptions, signSession } from "./session";
+import {
+  SESSION_COOKIE, getStudent, readSession, sessionCookieOptions, signSession, type SessionStudent,
+} from "./session";
 import type { Store } from "./store";
 
 // Route logic for the student login API. The route files only read env, cookies and the clock.
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
-const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
+export const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
 
 export const notConnected = () => json({ message: NOT_CONNECTED }, 503);
 
@@ -26,7 +28,7 @@ const tooMany = async (store: Store, req: Request, now: number, prefix: string, 
     ? json({ message: RATE_MESSAGE }, 429)
     : null;
 
-const forbidden = () => json({ message: "forbidden" }, 403);
+export const forbidden = () => json({ message: "forbidden" }, 403);
 
 const LoginBody = z.object({
   code: z.string().trim().min(1).max(40),
@@ -96,6 +98,25 @@ export async function shyguHandler(store: Store | null, req: Request): Promise<N
   return clearCookie(json({ ok: true }));
 }
 
+/** The student of a request's session cookie (server time `now`), or null. */
+export function requireStudent(
+  store: Store,
+  secret: string,
+  req: Request,
+  now: number,
+): Promise<SessionStudent | null> {
+  return getStudent(store, cookieOf(req, SESSION_COOKIE), secret, now);
+}
+
+/** One cookie's value from the Cookie header (works for Request and NextRequest). */
+export function cookieOf(req: Request, name: string): string | undefined {
+  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return undefined;
+}
+
 /** GET /api/men: who is logged in. Re-issues the cookie with last = now (sliding idle window). */
 export async function menHandler(
   store: Store | null,
@@ -109,7 +130,8 @@ export async function menHandler(
     const res = json({ message: "unauthorized" }, 401);
     return cookieValue ? clearCookie(res) : res;
   }
-  const res = json({ label: student.label });
+  const [points, badges] = await Promise.all([store.pointsOf(student.studentId), store.badgesOf(student.studentId)]);
+  const res = json({ label: student.label, points, badges: badges.map((b) => b.badgeId) });
   // getStudent has verified this payload (signature, idle time, class version).
   const p = readSession(cookieValue, secret, now)!;
   res.cookies.set(SESSION_COOKIE, signSession({ ...p, last: now }, secret), sessionCookieOptions());
