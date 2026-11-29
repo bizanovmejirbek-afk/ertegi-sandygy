@@ -257,3 +257,35 @@ describe("import CLI", () => {
     expect(errors.join("\n")).toMatch(/табылмады/);
   });
 });
+
+describe("withCoverFile", () => {
+  it("uses public/covers/<slug>.<ext> only when the workbook names no cover", async () => {
+    const { withCoverFile } = await import("../../scripts/import");
+    const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const path = (await import("node:path")).default;
+    const pub = mkdtempSync(path.join(tmpdir(), "covers-"));
+    mkdirSync(path.join(pub, "covers"));
+    writeFileSync(path.join(pub, "covers", "kz-ayaz-bi.png"), "x");
+    const t = { slug: "kz-ayaz-bi" } as Parameters<typeof withCoverFile>[0];
+    expect(withCoverFile(t, pub).cover).toEqual({ src: "/covers/kz-ayaz-bi.png", credit: "" });
+    expect(withCoverFile({ ...t, slug: "kz-other" }, pub).cover).toBeUndefined();
+    const named = { ...t, cover: { src: "/x.jpg", credit: "A" } };
+    expect(withCoverFile(named, pub).cover).toEqual(named.cover);
+  });
+});
+
+describe("withKnowFiles", () => {
+  it("fills a know card's picture from public/know/<slug>-<n>.<ext>", async () => {
+    const { withKnowFiles } = await import("../../scripts/import");
+    const pub = mkdtempSync(path.join(tmpdir(), "know-"));
+    mkdirSync(path.join(pub, "know"));
+    writeFileSync(path.join(pub, "know", "kz-ayaz-bi-2.webp"), "x");
+    const card = { query: "q", textKk: "Мәтін.", image: "", credit: "", verified: false };
+    const r = { slug: "kz-ayaz-bi", know: [card, card] } as unknown as Parameters<typeof withKnowFiles>[0];
+    const out = withKnowFiles(r, pub, true).know;
+    expect(out[0]).toEqual(card);
+    expect(out[1]).toEqual({ ...card, image: "/know/kz-ayaz-bi-2.webp", credit: "ЖИ салған сурет", verified: true });
+    expect(withKnowFiles(r, pub, false).know[1].verified).toBe(false);
+  });
+});

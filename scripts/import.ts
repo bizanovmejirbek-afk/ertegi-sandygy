@@ -158,6 +158,41 @@ export function validateContent(tales: Tale[], glossary: Glossary): string[] {
   return errors;
 }
 
+/* ---------- Covers dropped into public/covers/ ---------- */
+
+const COVER_EXT = [".jpg", ".jpeg", ".png", ".webp"];
+
+/**
+ * A tale whose workbook names no cover gets public/covers/<slug>.jpg|.jpeg|.png|.webp when that file
+ * exists, so the team only has to drop the picture into the folder. A cover named in Excel wins.
+ */
+export function withCoverFile(t: Tale, publicDir: string): Tale {
+  if (t.cover?.src) return t;
+  for (const ext of COVER_EXT) {
+    if (existsSync(path.join(publicDir, "covers", t.slug + ext))) return { ...t, cover: { src: `/covers/${t.slug}${ext}`, credit: "" } };
+  }
+  return t;
+}
+
+const fileIn = (dir: string, name: string) => COVER_EXT.map((e) => name + e).find((n) => existsSync(path.join(dir, n)));
+
+/**
+ * A «Біліп ал» card with no picture in Excel gets public/know/<slug>-<n>.jpg|… (n = its row, from 1)
+ * when that file exists. Those pictures are drawn by AI, so the credit says so. With --accept-all
+ * such a card counts as approved (read.ts holds back every card that has no picture).
+ */
+export function withKnowFiles(r: ReviewedTale, publicDir: string, acceptAll = false): ReviewedTale {
+  const dir = path.join(publicDir, "know");
+  return {
+    ...r,
+    know: r.know.map((k, i) => {
+      if (k.image) return k;
+      const file = fileIn(dir, `${r.slug}-${i + 1}`);
+      return file ? { ...k, image: `/know/${file}`, credit: k.credit || "ЖИ салған сурет", verified: k.verified || acceptAll } : k;
+    }),
+  };
+}
+
 /* ---------- CLI ---------- */
 
 type Io = { log: (s: string) => void; error: (s: string) => void };
@@ -169,7 +204,7 @@ function needFile(file: string, root: string, kk: string, en: string): string {
   throw new Error(`${rel} табылмады: ${kk}.\n(${rel} not found: ${en}.)`);
 }
 
-export async function main(root = process.cwd(), io: Io = console): Promise<number> {
+export async function main(root = process.cwd(), io: Io = console, opts: { acceptAll?: boolean } = {}): Promise<number> {
   const reviewDir = path.join(root, "content", "review", "tales");
   if (!existsSync(reviewDir)) {
     io.log("content/review/tales/ not found: nothing to import yet. Run `npm run content:prepare` and `npm run review:export` first.");
@@ -193,9 +228,11 @@ export async function main(root = process.cwd(), io: Io = console): Promise<numb
         `${f} has no draft; run \`npm run content:prepare -- --only ${slug}\` or remove ${f}`,
       );
       const draft = DraftTaleSchema.parse(JSON.parse(await readFile(draftFile, "utf8")));
-      built.push(TaleSchema.parse(buildTale(await readTaleReview(path.join(reviewDir, f), draft))));
+      built.push(TaleSchema.parse(withCoverFile(buildTale(withKnowFiles(await readTaleReview(path.join(reviewDir, f), draft, opts), path.join(root, "public"), opts.acceptAll)), path.join(root, "public"))));
     }
-    const glossary = GlossarySchema.parse(await readGlossaryReview(gFile));
+    const glossary = GlossarySchema.parse(await readGlossaryReview(gFile, opts));
+    if (opts.acceptAll)
+      io.log("--accept-all: бос «Тексерілді» ұяшықтары «иә» деп есептелді (ЖИ мазмұны тексерусіз жарияланады).");
     const { tales, warnings } = resolveLinks(built);
     for (const w of warnings) io.log(`ескерту (warning): ${w}`);
     const errors = validateContent(tales, glossary);
@@ -218,5 +255,5 @@ export async function main(root = process.cwd(), io: Io = console): Promise<numb
 }
 
 if (isMain(import.meta.url)) {
-  main().then((c) => process.exit(c), (e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+  main(process.cwd(), console, { acceptAll: process.argv.includes("--accept-all") }).then((c) => process.exit(c), (e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
 }

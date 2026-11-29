@@ -340,3 +340,33 @@ describe("glossary workbook", () => {
     expect(g["kg:келин"]).toMatchObject({ cognate: true, key: false, kk: "келін", uz: "келин", tt: "килен" });
   });
 });
+
+describe("--accept-all", () => {
+  it("treats empty approval cells as yes, but not data flags, know cards without image or empty glossary rows", async () => {
+    const draft = fixture();
+    const file = path.join(dir, "accept-all.xlsx");
+    await exportTale(draft, file);
+    const r = await readTaleReview(file, draft, { acceptAll: true });
+    expect(r.titleKkVerified).toBe(true);
+    expect(r.shortVerified).toBe(true);
+    expect(r.paragraphs.every((p) => p.kkVerified)).toBe(true);
+    expect(r.quiz.every((q) => q.verified)).toBe(true);
+    expect([...r.hidden, ...r.secrets].every((x) => x.verified)).toBe(true);
+    expect(r.fixes.every((f) => f.accepted)).toBe(true);
+    expect(r.know[0].verified).toBe(false); // no image yet
+    expect((await readTaleReview(file, draft)).titleKkVerified).toBe(false);
+  });
+
+  it("keeps an explicit «жоқ»", async () => {
+    const draft = fixture();
+    const file = path.join(dir, "accept-all-no.xlsx");
+    await exportTale(draft, file);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(file);
+    const quiz = wb.worksheets.find((w) => /тапсырма/i.test(w.name))!;
+    quiz.getRow(2).getCell(4).value = "жоқ";
+    await wb.xlsx.writeFile(file);
+    const r = await readTaleReview(file, draft, { acceptAll: true });
+    expect(r.quiz[0].verified).toBe(false);
+  });
+});

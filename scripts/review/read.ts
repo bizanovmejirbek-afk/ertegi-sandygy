@@ -71,15 +71,32 @@ function cellFlag(v: ExcelJS.CellValue | undefined): unknown {
 /** Whitespace-normalised text, for comparing cells that Excel may have re-wrapped. */
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
-type Row = { n: number; cell: (c: number) => string; flag: (c: number) => boolean };
+/**
+ * `acceptAll` (import `--accept-all`): the team chose to publish the AI content without reviewing it.
+ * An EMPTY approval cell then counts as «иә»; a cell where someone wrote «жоқ» stays a no.
+ * Only approval columns use this — data flags such as «Туыс сөз» / «Негізгі» never do.
+ */
+export type ReadOptions = { acceptAll?: boolean };
 
-function rowsOf(ws: ExcelJS.Worksheet): Row[] {
+function isBlank(v: unknown): boolean {
+  return v === null || v === undefined || (typeof v === "string" && !v.trim());
+}
+
+/** An approval cell: «иә», or empty when `acceptAll` is on. */
+export function parseApproved(v: unknown, acceptAll = false): boolean {
+  return acceptAll && isBlank(v) ? true : parseYes(v);
+}
+
+type Row = { n: number; cell: (c: number) => string; flag: (c: number) => boolean; ok: (c: number) => boolean };
+
+function rowsOf(ws: ExcelJS.Worksheet, acceptAll = false): Row[] {
   const out: Row[] = [];
   ws.eachRow((row, n) => {
     if (n === 1) return;
     const cell = (c: number) => cellText(row.getCell(c).value).trim();
     const flag = (c: number) => parseYes(cellFlag(row.getCell(c).value));
-    out.push({ n, cell, flag });
+    const ok = (c: number) => parseApproved(cellFlag(row.getCell(c).value), acceptAll);
+    out.push({ n, cell, flag, ok });
   });
   return out.filter((r) => [1, 2, 3, 4, 5, 6, 7].some((c) => r.cell(c)));
 }
@@ -127,7 +144,8 @@ function retokenize(old: Token[], text: string, people: string): Remap {
 
 /* ---------- readTaleReview ---------- */
 
-export async function readTaleReview(file: string, draft: DraftTale): Promise<ReviewedTale> {
+export async function readTaleReview(file: string, draft: DraftTale, opts: ReadOptions = {}): Promise<ReviewedTale> {
+  const all = opts.acceptAll ?? false;
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(file);
 
@@ -141,17 +159,17 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
   const gText = (label: string) => cellText(gv.get(label)?.value).trim();
   const title = gText(GENERAL.title) || draft.title;
   const titleKk = gText(GENERAL.titleKk) || draft.titleKk;
-  const titleKkVerified = parseYes(cellFlag(gv.get(GENERAL.titleKkVerified)?.value));
+  const titleKkVerified = parseApproved(cellFlag(gv.get(GENERAL.titleKkVerified)?.value), all);
   const warning = gText(GENERAL.warning) || undefined;
   const coverSrc = gText(GENERAL.coverSrc);
   const cover = coverSrc ? { src: coverSrc, credit: gText(GENERAL.coverCredit) } : undefined;
-  const shortVerified = parseYes(cellFlag(gv.get(GENERAL.shortVerified)?.value));
+  const shortVerified = parseApproved(cellFlag(gv.get(GENERAL.shortVerified)?.value), all);
 
   // «Мәтін»
   const textRows = new Map<number, Row>();
   const textSheet = sheetOf(wb, SHEET.text, file)!;
   let seq = 0;
-  for (const r of rowsOf(textSheet)) {
+  for (const r of rowsOf(textSheet, all)) {
     seq++;
     const n = Number(r.cell(1));
     const i = Number.isInteger(n) && n >= 1 ? n - 1 : seq - 1;
@@ -171,7 +189,7 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
       text: p.text,
       tokens: p.tokens,
       ...(row ? (edited ? { kk: edited } : {}) : p.kk ? { kk: p.kk } : {}),
-      kkVerified: row ? row.flag(4) : false,
+      kkVerified: row ? row.ok(4) : all,
     };
   });
 
@@ -182,7 +200,7 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
   const fixSheet = sheetOf(wb, SHEET.fixes, file, true);
   const restored = new Map<number, string>();
   if (fixSheet) {
-    rowsOf(fixSheet).forEach((r, k) => {
+    rowsOf(fixSheet, all).forEach((r, k) => {
       const para = intCell(r, 1, "paragraph number", SHEET.fixes) - 1;
       const d = draft.fixes[k];
       if (!d || d.para !== para || squash(d.original) !== squash(r.cell(2)))
@@ -190,7 +208,7 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
           `«${SHEET.fixes}», row ${r.n}: does not match fix ${k + 1} of the draft ` +
             `(draft changed after export — re-export the workbook)`,
         );
-      const accepted = r.flag(5);
+      const accepted = r.ok(5);
       const edited = r.cell(3);
       if (accepted && !edited && d.fixed)
         throw new Error(
@@ -236,27 +254,27 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
   // «Тапсырмалар»
   const quiz: ReviewedTale["quiz"] = [];
   const quizSheet = sheetOf(wb, SHEET.quiz, file)!;
-  for (const r of rowsOf(quizSheet)) {
+  for (const r of rowsOf(quizSheet, all)) {
     const options = r.cell(2).split("|").map((s) => s.trim()).filter(Boolean);
     const answer = intCell(r, 3, "correct answer number", SHEET.quiz) - 1;
     const parsed = QuizItemSchema.safeParse({ id: `${draft.slug}-q${quiz.length}`, q: r.cell(1), options, answer });
     if (!parsed.success || options.length < 2)
       throw new Error(`«${SHEET.quiz}», row ${r.n}: need a question, at least 2 answers and a valid correct answer number`);
-    quiz.push({ ...parsed.data, verified: r.flag(4) });
+    quiz.push({ ...parsed.data, verified: r.ok(4) });
   }
 
   // «Жасырын»
   const hiddenSheet = sheetOf(wb, SHEET.hidden, file)!;
-  for (const r of rowsOf(hiddenSheet)) {
+  for (const r of rowsOf(hiddenSheet, all)) {
     const kind = r.cell(1).toLowerCase();
     const para = intCell(r, 2, "paragraph number", SHEET.hidden) - 1;
     const after = intCell(r, 3, "word number", SHEET.hidden);
     if (para < 0 || after < 0) throw new Error(`«${SHEET.hidden}», row ${r.n}: numbers must be positive`);
     // Column 4 («Сөз») is read-only and ignored.
     if (kind === KIND_HIDDEN) {
-      hidden.push({ id: `${draft.slug}-h${hidden.length}`, para, after, icon: r.cell(5), nameKk: r.cell(6), verified: r.flag(7) });
+      hidden.push({ id: `${draft.slug}-h${hidden.length}`, para, after, icon: r.cell(5), nameKk: r.cell(6), verified: r.ok(7) });
     } else if (kind === KIND_SECRET) {
-      secrets.push({ id: `${draft.slug}-s${secrets.length}`, para, after, toSlug: r.cell(6), verified: r.flag(7) });
+      secrets.push({ id: `${draft.slug}-s${secrets.length}`, para, after, toSlug: r.cell(6), verified: r.ok(7) });
     } else {
       throw new Error(`«${SHEET.hidden}», row ${r.n}: type must be «${KIND_HIDDEN}» or «${KIND_SECRET}», got «${r.cell(1)}»`);
     }
@@ -272,8 +290,8 @@ export async function readTaleReview(file: string, draft: DraftTale): Promise<Re
 
   // «Біліп ал»
   const know: ReviewedTale["know"] = [];
-  for (const r of rowsOf(sheetOf(wb, SHEET.know, file)!)) {
-    know.push({ query: r.cell(1), image: r.cell(2), credit: r.cell(3), textKk: r.cell(4), verified: r.flag(5) });
+  for (const r of rowsOf(sheetOf(wb, SHEET.know, file)!, all)) {
+    know.push({ query: r.cell(1), image: r.cell(2), credit: r.cell(3), textKk: r.cell(4), verified: all && !r.cell(2) ? false : r.ok(5) });
   }
 
   // «Қысқа нұсқа»
@@ -312,7 +330,8 @@ const KIND_BY_NAME = new Map<string, "word" | "phrase" | "proverb">([
   ...(["word", "phrase", "proverb"] as const).map((c) => [c, c] as const),
 ]);
 
-export async function readGlossaryReview(file: string): Promise<Glossary> {
+export async function readGlossaryReview(file: string, opts: ReadOptions = {}): Promise<Glossary> {
+  const all = opts.acceptAll ?? false;
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(file);
   const ws = sheetOf(wb, SHEET.glossary, file)!;
@@ -339,7 +358,8 @@ export async function readGlossaryReview(file: string): Promise<Glossary> {
       meaningKk: c(9),
       cognate: flag(10),
       key: flag(11),
-      verified: flag(14),
+      // With --accept-all an entry still needs its Kazakh word and meaning to count as approved.
+      verified: all && (!c(5) || !c(9)) ? false : parseApproved(cellFlag(row.getCell(14).value), all),
       ...(c(12) ? { grammarNote: c(12) } : {}),
       ...(c(13) ? { proverbKk: c(13) } : {}),
     });
