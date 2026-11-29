@@ -3,7 +3,7 @@
 // Teacher actions. They never receive a child's name: only class name, count and ids.
 import { NOT_CONNECTED } from "@/lib/env";
 import { getStore } from "@/synyp/get-store";
-import { SynypError, createClass, logoutAll, resetSecret, setPostTest } from "@/synyp/service";
+import { SynypError, createClass, logoutAll, resetSecret, setAiLimits, setPostTest } from "@/synyp/service";
 import { requireTeacher } from "@/synyp/teacher";
 
 export type ActionError = { error: string };
@@ -80,6 +80,29 @@ export async function setPostTestAction(classId: string, open: boolean): Promise
     await setPostTest(store, teacher.id, classId, open);
     return { open };
   } catch (e) {
+    return friendly(e);
+  }
+}
+
+const AI_BAD = "Бір оқушыға 0–5, сыныпқа 0–150 сұрақ болуы керек.";
+
+/** «Ақылды үкі» limits for the teacher's own class (they may only lower them). */
+export async function setAiLimitsAction(
+  classId: string,
+  perStudent: number,
+  perClass: number,
+): Promise<{ perStudent: number; perClass: number } | ActionError> {
+  const teacher = await requireTeacher();
+  const store = getStore();
+  if (!store) return { error: NOT_CONNECTED };
+  if (typeof classId !== "string" || typeof perStudent !== "number" || typeof perClass !== "number") {
+    return { error: AI_BAD };
+  }
+  try {
+    await setAiLimits(store, teacher.id, classId, perStudent, perClass);
+    return { perStudent, perClass };
+  } catch (e) {
+    if (e instanceof SynypError && e.code === "bad-input") return { error: AI_BAD };
     return friendly(e);
   }
 }

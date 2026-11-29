@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AiSettingsForm } from "@/components/AiSettingsForm";
 import { InviteForm, ResetPasswordButton } from "@/components/TeacherForms";
+import { getStore } from "@/synyp/get-store";
+import { aiUsageSummary } from "@/synyp/uki-admin";
 import { NOT_CONNECTED, serverEnv } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getTeacher, isAdmin } from "@/synyp/teacher";
@@ -44,6 +47,7 @@ export default async function AdminPage() {
     <main className="mx-auto w-full max-w-[680px] px-5 pb-20 pt-6">
       <h1 className="font-tale text-3xl font-bold text-ink">Әкімші</h1>
       <InviteForm />
+      <AiUsage />
 
       <h2 className="mt-10 font-tale text-2xl font-bold text-ink">Мұғалімдер</h2>
       {teachers === null ? (
@@ -77,5 +81,24 @@ export default async function AdminPage() {
         </table>
       )}
     </main>
+  );
+}
+
+/** «Ақылды үкі»: this month's use and estimated cost, and the site-wide limits. */
+async function AiUsage() {
+  const store = getStore();
+  if (!store) return null;
+  const u = await aiUsageSummary(store, new Date());
+  const n = (x: number) => x.toLocaleString("ru-RU");
+  return (
+    <section className="mt-10">
+      <h2 className="font-tale text-2xl font-bold text-ink">Ақылды үкі шығыны</h2>
+      <ul className="mt-3 list-none p-0 font-ui text-base text-ink">
+        <li>{`Бүгін: ${n(u.today)} сұрақ`}</li>
+        <li>{`Осы ай: ${n(u.monthCalls)} сұрақ, ${n(u.input)} кіріс + ${n(u.output)} шығыс токен`}</li>
+        <li className="font-bold">{`Шамамен ≈ ${u.costUsd.toFixed(2)} $ (бюджет: ${u.settings.monthlyBudgetUsd} $)`}</li>
+      </ul>
+      <AiSettingsForm daily={u.settings.siteDailyLimit} budget={u.settings.monthlyBudgetUsd} />
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AiLimits } from "@/components/teacher/AiLimits";
 import { PostTestToggle } from "@/components/teacher/PostTestToggle";
 import { Results } from "@/components/teacher/Results";
 import { StudentTable } from "@/components/teacher/StudentTable";
@@ -30,6 +31,7 @@ export default async function ClassPage({ params }: { params: Promise<{ classId:
           />
           <Results classId={data.cls.id} className={data.cls.name} results={data.results} />
           <PostTestToggle classId={data.cls.id} open={data.cls.postTestOpen} />
+          <AiLimits classId={data.cls.id} perStudent={data.cls.aiStudentLimit} perClass={data.cls.aiClassLimit} />
         </>
       ) : (
         <p className="mt-6 font-ui text-lg text-muted">{NOT_CONNECTED}</p>

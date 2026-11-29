@@ -102,3 +102,21 @@ export async function inviteFormAction(_prev: InviteState, formData: FormData): 
     return { ok: false, message: FAILED };
   }
 }
+
+const AI_SAVED = "Сақталды.";
+const AI_BAD_SETTINGS = "Сандарды тексеріңіз: шек — 0 не одан көп бүтін сан, бюджет — 0 не одан көп.";
+export type AiSettingsState = { ok: boolean; message: string } | null;
+
+/** Admin only: the site-wide daily limit and monthly budget of «Ақылды үкі». */
+export async function saveAiSettingsAction(_prev: AiSettingsState, form: FormData): Promise<AiSettingsState> {
+  await requireAdmin();
+  const store = getStore();
+  if (!store) return { ok: false, message: AI_BAD_SETTINGS };
+  const daily = Number(String(form.get("daily") ?? "").trim());
+  const budget = Number(String(form.get("budget") ?? "").trim().replace(",", "."));
+  if (!Number.isInteger(daily) || daily < 0 || !Number.isFinite(budget) || budget < 0 || budget > 1000) {
+    return { ok: false, message: AI_BAD_SETTINGS };
+  }
+  await store.setAiSettings({ siteDailyLimit: daily, monthlyBudgetUsd: Math.round(budget * 100) / 100 });
+  return { ok: true, message: AI_SAVED };
+}

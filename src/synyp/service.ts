@@ -1,3 +1,4 @@
+import { AI_LIMITS } from "./store";
 import { makeClassCode, makeSecret, normalizeCode, studentLabel, translitClassName } from "./codes";
 import { hashSecret, verifySecret } from "./hash";
 import type { ClassRow, Store } from "./store";
@@ -116,4 +117,21 @@ export async function setPostTest(store: Store, teacherId: string, classId: stri
   const cls = await store.classById(classId);
   if (!cls || cls.teacherId !== teacherId) throw new SynypError("forbidden");
   await store.setPostTestOpen(classId, open);
+}
+
+/** The teacher may only lower the owl's limits for their own class: 0–5 per child, 0–150 per class. */
+export async function setAiLimits(
+  store: Store,
+  teacherId: string,
+  classId: string,
+  perStudent: number,
+  perClass: number,
+): Promise<void> {
+  const cls = await store.classById(classId);
+  if (!cls || cls.teacherId !== teacherId) throw new SynypError("forbidden");
+  const ok = (v: number, max: number) => Number.isInteger(v) && v >= 0 && v <= max;
+  if (!ok(perStudent, AI_LIMITS.perStudentMax) || !ok(perClass, AI_LIMITS.perClassMax)) {
+    throw new SynypError("bad-input");
+  }
+  await store.setClassAiLimits(classId, perStudent, perClass);
 }
