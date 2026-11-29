@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { fetchAll } from "./paging";
 import type {
   BadgeRow, ClassRow, FindRow, ProgressRow, QuizAnswerRow, StudentRow, Store, TestRow, WordRow,
 } from "./store";
@@ -62,11 +63,12 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
     return true;
   }
 
-  async function selectOf<T>(table: string, studentId: string, order: string): Promise<T[]> {
-    const { data, error } = await db
-      .from(table).select("*").eq("student_id", studentId).order(order, { ascending: true });
-    if (error) fail(table, error);
-    return (data ?? []) as T[];
+  async function selectOf<T>(table: string, studentId: string, orders: string[]): Promise<T[]> {
+    return fetchAll<T>(table, (from, to) => {
+      let q = db.from(table).select("*").eq("student_id", studentId);
+      for (const o of orders) q = q.order(o, { ascending: true });
+      return q.range(from, to) as unknown as PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+    });
   }
 
   async function studentIdsOf(classId: string): Promise<string[]> {
@@ -77,12 +79,14 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
     return ((data ?? []) as { id: string }[]).map((r) => r.id);
   }
 
-  async function selectForClass<T>(table: string, classId: string): Promise<T[]> {
+  async function selectForClass<T>(table: string, classId: string, orders: string[]): Promise<T[]> {
     const ids = await studentIdsOf(classId);
     if (ids.length === 0) return [];
-    const { data, error } = await db.from(table).select("*").in("student_id", ids);
-    if (error) fail(table, error);
-    return (data ?? []) as T[];
+    return fetchAll<T>(table, (from, to) => {
+      let q = db.from(table).select("*").in("student_id", ids);
+      for (const o of orders) q = q.order(o, { ascending: true });
+      return q.range(from, to) as unknown as PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+    });
   }
 
   return {
@@ -210,7 +214,7 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       return { startedAt: new Date((again as { started_at: string }).started_at) };
     },
     async progressOf(sid) {
-      const rows = await selectOf<ProgressDb>("progress", sid, "tale_slug");
+      const rows = await selectOf<ProgressDb>("progress", sid, ["tale_slug"]);
       return rows.map((r): ProgressRow => ({
         taleSlug: r.tale_slug, startedAt: day(r.started_at), readDone: r.read_done, readAt: day(r.read_at),
       }));
@@ -230,7 +234,7 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       return insertOnce("finds", { student_id: sid, kind, item_id: itemId, tale_slug: slug });
     },
     async findsOf(sid) {
-      const rows = await selectOf<FindDb>("finds", sid, "at");
+      const rows = await selectOf<FindDb>("finds", sid, ["kind", "item_id"]);
       return rows.map((r): FindRow => ({
         kind: r.kind, itemId: r.item_id, taleSlug: r.tale_slug, at: new Date(r.at),
       }));
@@ -241,7 +245,7 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       });
     },
     async quizAnswersOf(sid) {
-      const rows = await selectOf<QuizDb>("quiz_answers", sid, "at");
+      const rows = await selectOf<QuizDb>("quiz_answers", sid, ["item_id"]);
       return rows.map((r): QuizAnswerRow => ({
         itemId: r.item_id, taleSlug: r.tale_slug, firstCorrect: r.first_correct, at: new Date(r.at),
       }));
@@ -250,7 +254,7 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       return insertOnce("word_box", { student_id: sid, lemma_id: lemmaId });
     },
     async wordsOf(sid) {
-      const rows = await selectOf<WordDb>("word_box", sid, "added_at");
+      const rows = await selectOf<WordDb>("word_box", sid, ["lemma_id"]);
       return rows.map((r): WordRow => ({
         lemmaId: r.lemma_id, learned: r.learned, addedAt: new Date(r.added_at),
       }));
@@ -266,34 +270,34 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       return insertOnce("points_log", { student_id: sid, reason, ref, amount });
     },
     async pointsOf(sid, since) {
-      let q = db.from("points_log").select("amount").eq("student_id", sid);
-      if (since) q = q.gte("at", since.toISOString());
-      const { data, error } = await q;
-      if (error) fail("points_log", error);
-      return ((data ?? []) as { amount: number }[]).reduce((n, r) => n + r.amount, 0);
+      const rows = await fetchAll<{ amount: number }>("points_log", (from, to) => {
+        let q = db.from("points_log").select("id, amount").eq("student_id", sid);
+        if (since) q = q.gte("at", since.toISOString());
+        return q.order("id", { ascending: true }).range(from, to);
+      });
+      return rows.reduce((n, r) => n + r.amount, 0);
     },
     async classPoints(classId, since) {
       const ids = await studentIdsOf(classId);
       if (ids.length === 0) return [];
-      let q = db.from("points_log").select("student_id, amount").in("student_id", ids);
-      if (since) q = q.gte("at", since.toISOString());
-      const { data, error } = await q;
-      if (error) fail("points_log", error);
+      const rows = await fetchAll<{ student_id: string; amount: number }>("points_log", (from, to) => {
+        let q = db.from("points_log").select("id, student_id, amount").in("student_id", ids);
+        if (since) q = q.gte("at", since.toISOString());
+        return q.order("id", { ascending: true }).range(from, to);
+      });
       const sums = new Map(ids.map((id) => [id, 0]));
-      for (const r of (data ?? []) as { student_id: string; amount: number }[]) {
-        sums.set(r.student_id, (sums.get(r.student_id) ?? 0) + r.amount);
-      }
+      for (const r of rows) sums.set(r.student_id, (sums.get(r.student_id) ?? 0) + r.amount);
       return ids.map((studentId) => ({ studentId, points: sums.get(studentId)! }));
     },
     async addBadge(sid, badgeId) {
       return insertOnce("badges", { student_id: sid, badge_id: badgeId });
     },
     async badgesOf(sid) {
-      const rows = await selectOf<BadgeDb>("badges", sid, "earned_at");
+      const rows = await selectOf<BadgeDb>("badges", sid, ["badge_id"]);
       return rows.map((r): BadgeRow => ({ badgeId: r.badge_id, earnedAt: new Date(r.earned_at) }));
     },
     async classBadges(classId) {
-      const rows = await selectForClass<BadgeDb>("badges", classId);
+      const rows = await selectForClass<BadgeDb>("badges", classId, ["student_id", "badge_id"]);
       return rows.map((r) => ({ studentId: r.student_id, badgeId: r.badge_id }));
     },
     async saveTest(sid, kind, version, answers, score, total) {
@@ -302,11 +306,11 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       });
     },
     async testsOf(sid) {
-      const rows = await selectOf<TestDb>("tests", sid, "taken_at");
+      const rows = await selectOf<TestDb>("tests", sid, ["kind", "test_version"]);
       return rows.map(toTest);
     },
     async classTests(classId) {
-      const rows = await selectForClass<TestDb>("tests", classId);
+      const rows = await selectForClass<TestDb>("tests", classId, ["student_id", "kind", "test_version"]);
       return rows.map((r) => ({ studentId: r.student_id, ...toTest(r) }));
     },
     async setPostTestOpen(classId, open) {

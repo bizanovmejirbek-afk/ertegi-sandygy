@@ -55,6 +55,10 @@ export type TestRow = {
  * - addPoints is idempotent per (studentId, reason, ref); pointsOf sums amounts with at >= since.
  * - classPoints returns every student of the class (0 when none); classBadges and classTests cover the
  *   class's students. An unknown class gives [].
+ * - Order: progressOf by taleSlug; findsOf by kind, itemId; quizAnswersOf by itemId; wordsOf by lemmaId;
+ *   badgesOf by badgeId; testsOf by kind, testVersion; classBadges by studentId, badgeId;
+ *   classTests by studentId, kind, testVersion (plain string comparison; Supabase reads page through
+ *   PostgREST's 1000-row cap with the same unique order).
  * - setPostTestOpen throws Error("not found") for an unknown class.
  * - A teachers row exists only for invited teachers (inviteTeacher) and for ADMIN_EMAILS users.
  */
