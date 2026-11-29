@@ -157,11 +157,18 @@ describe("hidden objects and secrets", () => {
     render(<Reader />);
     const obj = await screen.findByRole("button", { name: "қауырсын" });
     await ready();
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // Fake time only: with shouldAdvanceTime a slow run let real time pass the 3 s mark before the
+    // first assertion, so the toast was already gone (flaky under load).
+    vi.useFakeTimers();
     fireEvent.click(obj);
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("қауырсын"));
+    for (let i = 0; i < 20 && !screen.getByRole("status").textContent; i++) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+    }
+    expect(screen.getByRole("status").textContent).toContain("қауырсын");
     await act(async () => {
-      vi.advanceTimersByTime(3100);
+      await vi.advanceTimersByTimeAsync(3100);
     });
     expect(screen.getByRole("status").textContent).toBe("");
   });
