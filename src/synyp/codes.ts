@@ -14,7 +14,7 @@ const pick = <T,>(list: readonly T[], rand: () => number): T =>
 
 export function makeSecret(rand: () => number = Math.random): string {
   const word = pick(SECRET_WORDS, rand);
-  const n = 10 + Math.min(89, Math.floor(rand() * 90));
+  const n = 100 + Math.min(899, Math.floor(rand() * 900));
   return `${word}-${n}`;
 }
 

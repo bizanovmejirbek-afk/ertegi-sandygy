@@ -24,6 +24,7 @@ export type StudentRow = {
  * - setSecretHash and bumpSessionVersion throw Error("not found") for an unknown id.
  * - studentsOf is ordered by number ascending; classesOf by creation order.
  * - failuresSince counts failures with at >= since.
+ * - hitsSince counts hits under a key with at >= since (rate limiting).
  * - classByCode, classById, studentById and teacherById return null when nothing matches.
  * - A teachers row exists only for invited teachers (inviteTeacher) and for ADMIN_EMAILS users.
  */
@@ -45,4 +46,6 @@ export interface Store {
   addFailure(studentId: string, at: Date): Promise<void>;
   failuresSince(studentId: string, since: Date): Promise<number>;
   clearFailures(studentId: string): Promise<void>;
+  hit(key: string, at: Date): Promise<void>;
+  hitsSince(key: string, since: Date): Promise<number>;
 }

@@ -7,6 +7,7 @@ export function createMemoryStore(seed?: MemorySeed): Store {
   const classes = new Map<string, ClassRow>();
   const students = new Map<string, StudentRow>();
   const failures = new Map<string, Date[]>();
+  const hits = new Map<string, Date[]>();
 
   for (const c of seed?.classes ?? []) classes.set(c.id, { ...c });
   for (const s of seed?.students ?? []) students.set(s.id, { ...s });
@@ -76,6 +77,12 @@ export function createMemoryStore(seed?: MemorySeed): Store {
     },
     async clearFailures(studentId) {
       failures.delete(studentId);
+    },
+    async hit(key, at) {
+      hits.set(key, [...(hits.get(key) ?? []), new Date(at)]);
+    },
+    async hitsSince(key, since) {
+      return (hits.get(key) ?? []).filter((d) => d >= since).length;
     },
   };
 }

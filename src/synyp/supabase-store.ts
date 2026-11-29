@@ -127,5 +127,16 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       const { error } = await db.from("login_failures").delete().eq("student_id", studentId);
       if (error) fail("login_failures", error);
     },
+    async hit(key, at) {
+      const { error } = await db.from("rate_limits").insert({ key, at: at.toISOString() });
+      if (error) fail("rate_limits", error);
+    },
+    async hitsSince(key, since) {
+      const { count, error } = await db
+        .from("rate_limits").select("id", { count: "exact", head: true })
+        .eq("key", key).gte("at", since.toISOString());
+      if (error) fail("rate_limits", error);
+      return count ?? 0;
+    },
   };
 }

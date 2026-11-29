@@ -3,6 +3,6 @@ import { shyguHandler } from "@/synyp/handlers";
 
 export const dynamic = "force-dynamic";
 
-export function POST() {
-  return shyguHandler(getStore());
+export function POST(req: Request) {
+  return shyguHandler(getStore(), req);
 }

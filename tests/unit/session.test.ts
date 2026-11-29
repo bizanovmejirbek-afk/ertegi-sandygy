@@ -8,6 +8,7 @@ import { hashSecret } from "@/synyp/hash";
 import { NOT_CONNECTED } from "@/lib/env";
 import { resetStoreForTests } from "@/synyp/get-store";
 import { kiruHandler, menHandler, shyguHandler, synypHandler } from "@/synyp/handlers";
+import { RATE_MESSAGE } from "@/synyp/rate-limit";
 import { GET as menGET } from "@/app/api/men/route";
 
 const SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -91,8 +92,8 @@ describe("handlers", () => {
     const req = new NextRequest("http://x/api/kiru", { method: "POST", body: "{}" });
     for (const res of [
       await kiruHandler(null, SECRET, req, T0),
-      await synypHandler(null, "ALMA-5B"),
-      await shyguHandler(null),
+      await synypHandler(null, "ALMA-5B", req, T0),
+      await shyguHandler(null, req),
       await menHandler(null, SECRET, undefined, T0),
       await menHandler(await seeded(), null, undefined, T0),
     ]) {
@@ -104,7 +105,11 @@ describe("handlers", () => {
   it("kiru: ok sets an httpOnly cookie, wrong secret gives the message, bad body is 400", async () => {
     const store = await seeded();
     const post = (body: unknown) =>
-      new NextRequest("http://x/api/kiru", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) });
+      new NextRequest("http://x/api/kiru", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      });
 
     const ok = await kiruHandler(store, SECRET, post({ code: " alma-5b ", number: 2, secret: "бота-47" }), T0);
     expect(ok.status).toBe(200);
@@ -125,15 +130,44 @@ describe("handlers", () => {
     expect((await kiruHandler(store, SECRET, post({ code: "ALMA-5B", number: "2" }), T0)).status).toBe(400);
   });
 
+  it("kiru: text/plain is 400, cross-origin is 403, the 31st request from one IP is 429", async () => {
+    const store = await seeded();
+    const body = JSON.stringify({ code: "ALMA-5B", number: 2, secret: "аю-11" });
+    const mk = (h: Record<string, string>) =>
+      new NextRequest("http://x/api/kiru", { method: "POST", headers: h, body });
+    const json = { "content-type": "application/json" };
+
+    expect((await kiruHandler(store, SECRET, mk({ "content-type": "text/plain" }), T0)).status).toBe(400);
+    const evil = await kiruHandler(store, SECRET, mk({ ...json, origin: "https://evil.example", host: "x" }), T0);
+    expect(evil.status).toBe(403);
+
+    const ip = { ...json, "x-forwarded-for": " 9.9.9.9 , 10.0.0.1" };
+    for (let i = 0; i < 30; i++) expect((await kiruHandler(store, SECRET, mk(ip), T0 + i)).status).toBe(200);
+    const over = await kiruHandler(store, SECRET, mk(ip), T0 + 40);
+    expect(over.status).toBe(429);
+    expect(await over.json()).toEqual({ message: RATE_MESSAGE });
+    // Another client is unaffected; synyp shares the same key.
+    expect((await kiruHandler(store, SECRET, mk({ ...json, "x-forwarded-for": "8.8.8.8" }), T0 + 40)).status).toBe(200);
+    const syn = await synypHandler(store, "ALMA-5B", new Request("http://x/api/kiru/synyp", { headers: ip }), T0 + 40);
+    expect(syn.status).toBe(429);
+  });
+
+  it("shygu: cross-origin is 403", async () => {
+    const res = await shyguHandler(await seeded(), new Request("http://x/api/shygu", {
+      method: "POST", headers: { origin: "https://evil.example", host: "x" },
+    }));
+    expect(res.status).toBe(403);
+  });
+
   it("synyp: class name and count, or 404 with the no-class message", async () => {
     const store = await seeded();
-    const ok = await synypHandler(store, "alma-5b");
+    const ok = await synypHandler(store, "alma-5b", new Request("http://x/api/kiru/synyp"), T0);
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ name: "5Б", studentCount: 3 });
-    const no = await synypHandler(store, "NOPE-1");
+    const no = await synypHandler(store, "NOPE-1", new Request("http://x/api/kiru/synyp"), T0);
     expect(no.status).toBe(404);
     expect(await no.json()).toEqual({ message: "Мұндай сынып коды жоқ." });
-    expect((await synypHandler(store, null)).status).toBe(404);
+    expect((await synypHandler(store, null, new Request("http://x/api/kiru/synyp"), T0)).status).toBe(404);
   });
 
   it("men: 200 with label and a re-issued cookie (sliding window), else 401", async () => {
@@ -150,7 +184,7 @@ describe("handlers", () => {
   });
 
   it("shygu clears the cookie", async () => {
-    const res = await shyguHandler(await seeded());
+    const res = await shyguHandler(await seeded(), new Request("http://x/api/shygu", { method: "POST" }));
     expect(res.status).toBe(200);
     expect(cookieOf(res).raw).toMatch(new RegExp(`${SESSION_COOKIE}=;.*Max-Age=0`, "i"));
   });

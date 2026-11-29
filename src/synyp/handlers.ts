@@ -2,6 +2,8 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { NOT_CONNECTED } from "@/lib/env";
+import { sameOrigin } from "./origin";
+import { RATE_MESSAGE, clientIp, limited } from "./rate-limit";
 import { LOGIN_MESSAGES, classForLogin, studentLogin } from "./service";
 import { SESSION_COOKIE, getStudent, readSession, sessionCookieOptions, signSession } from "./session";
 import type { Store } from "./store";
@@ -13,6 +15,16 @@ const NO_STORE = { "Cache-Control": "no-store" };
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
 
 export const notConnected = () => json({ message: NOT_CONNECTED }, 503);
+
+const KIRU_MAX = 30;
+const KIRU_WINDOW_MS = 10 * 60 * 1000;
+
+const tooMany = async (store: Store, req: Request, now: number) =>
+  (await limited(store, `kiru:${clientIp(req)}`, KIRU_MAX, KIRU_WINDOW_MS, now))
+    ? json({ message: RATE_MESSAGE }, 429)
+    : null;
+
+const forbidden = () => json({ message: "forbidden" }, 403);
 
 const LoginBody = z.object({
   code: z.string().trim().min(1).max(40),
@@ -28,6 +40,12 @@ export async function kiruHandler(
   now: number,
 ): Promise<NextResponse> {
   if (!store || !secret) return notConnected();
+  if (!sameOrigin(req)) return forbidden();
+  const over = await tooMany(store, req, now);
+  if (over) return over;
+  if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+    return json({ message: "bad-request" }, 400);
+  }
   let raw: unknown;
   try {
     raw = await req.json();
@@ -50,8 +68,15 @@ export async function kiruHandler(
 }
 
 /** GET /api/kiru/synyp?code= → class name and number of students. */
-export async function synypHandler(store: Store | null, code: string | null): Promise<NextResponse> {
+export async function synypHandler(
+  store: Store | null,
+  code: string | null,
+  req: Request,
+  now: number,
+): Promise<NextResponse> {
   if (!store) return notConnected();
+  const over = await tooMany(store, req, now);
+  if (over) return over;
   const c = code && code.trim() ? await classForLogin(store, code.slice(0, 40)) : null;
   if (!c) return json({ message: LOGIN_MESSAGES["no-class"] }, 404);
   return json({ name: c.name, studentCount: c.studentCount });
@@ -63,8 +88,9 @@ function clearCookie(res: NextResponse): NextResponse {
 }
 
 /** POST /api/shygu: logout. */
-export async function shyguHandler(store: Store | null): Promise<NextResponse> {
+export async function shyguHandler(store: Store | null, req: Request): Promise<NextResponse> {
   if (!store) return notConnected();
+  if (!sameOrigin(req)) return forbidden();
   return clearCookie(json({ ok: true }));
 }
 

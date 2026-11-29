@@ -10,9 +10,9 @@ describe("codes", () => {
     expect(studentLabel("5Б", 12)).toBe("5Б-12");
   });
   it("makeSecret has word-NN shape on Russian-keyboard letters", () => {
-    for (let i = 0; i < 200; i++) expect(makeSecret()).toMatch(/^[а-я]+-[1-9]\d$/);
+    for (let i = 0; i < 200; i++) expect(makeSecret()).toMatch(/^[а-я]+-[1-9]\d\d$/);
     for (const w of SECRET_WORDS) expect(w).toMatch(/^[а-яё]+$/);
-    expect(makeSecret(() => 0)).toBe("аю-10");
+    expect(makeSecret(() => 0)).toBe("аю-100");
   });
   it("normalizeSecret", () => {
     expect(normalizeSecret("  Бота_47 ")).toBe("бота-47");
