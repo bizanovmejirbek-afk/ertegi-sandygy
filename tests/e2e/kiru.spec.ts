@@ -33,6 +33,8 @@ test("shared computer asks who you are", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Сен 5Б-02-сің бе?" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Иә" })).toBeFocused();
+  // The previous child's name must not show behind the question.
+  await expect(header(page)).not.toContainText("Айгерім");
   await dialog.getByRole("button", { name: "Жоқ" }).click();
   await expect(page).toHaveURL(/\/kiru$/);
   await expect(header(page).getByRole("link", { name: "Кіру" })).toBeVisible();

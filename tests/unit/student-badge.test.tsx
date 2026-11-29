@@ -43,6 +43,17 @@ describe("StudentBadge", () => {
     expect(sessionStorage.getItem("es_checked")).toBe("1");
   });
 
+  it("while «Сен …-сің бе?» is open the header shows only the label, never the saved name", async () => {
+    men = { status: 200, body: { label: "5Б-02" } };
+    localStorage.setItem("es_name", AIGERIM);
+    render(<StudentBadge />);
+    await screen.findByRole("dialog");
+    expect(screen.getByTestId("student-badge").textContent).toBe("5Б-02 · Шығу");
+    expect(document.body.textContent).not.toContain("Айгерім");
+    fireEvent.click(screen.getByRole("button", { name: "Иә" }));
+    expect(screen.getByTestId("student-badge").textContent).toBe("Айгерім С. (5Б-02) · Шығу");
+  });
+
   it("a name saved for another label (or in the old plain form) is not shown", async () => {
     men = { status: 200, body: { label: "5Б-05" } };
     sessionStorage.setItem("es_checked", "1");

@@ -98,7 +98,8 @@ export function StudentBadge() {
     );
   }
 
-  const who = state.name ? `${state.name} (${state.label})` : state.label;
+  // While «Сен …-сің бе?» is open the saved name may belong to the previous child: label only.
+  const who = state.name && !ask ? `${state.name} (${state.label})` : state.label;
   return (
     <>
       <span data-testid="student-badge" className="inline-flex min-h-11 items-center text-ink">
