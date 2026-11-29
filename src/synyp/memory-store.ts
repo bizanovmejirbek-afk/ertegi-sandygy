@@ -1,9 +1,11 @@
+import { AI_LIMITS } from "./store";
 import type {
-  BadgeRow, ClassRow, FindRow, ProgressRow, QuizAnswerRow, StudentRow, Store, TestRow, WordRow,
+  AiSettings, BadgeRow, ClassRow, FindRow, ProgressRow, QuizAnswerRow, StudentRow, Store, TestRow, WordRow,
 } from "./store";
 
 export type MemorySeed = {
-  classes: (Omit<ClassRow, "postTestOpen"> & { postTestOpen?: boolean })[];
+  classes: (Omit<ClassRow, "postTestOpen" | "aiStudentLimit" | "aiClassLimit"> &
+    Partial<Pick<ClassRow, "postTestOpen" | "aiStudentLimit" | "aiClassLimit">>)[];
   students: StudentRow[];
   /** e2e only: test results already taken (a child past the pre-test). Answers are not kept. */
   tests?: { studentId: string; kind: "pre" | "post"; testVersion: string }[];
@@ -18,7 +20,14 @@ export function createMemoryStore(seed?: MemorySeed): Store {
   const failures = new Map<string, Date[]>();
   const hits = new Map<string, Date[]>();
 
-  for (const c of seed?.classes ?? []) classes.set(c.id, { ...c, postTestOpen: c.postTestOpen ?? false });
+  for (const c of seed?.classes ?? []) {
+    classes.set(c.id, {
+      ...c,
+      postTestOpen: c.postTestOpen ?? false,
+      aiStudentLimit: c.aiStudentLimit ?? AI_LIMITS.perStudentMax,
+      aiClassLimit: c.aiClassLimit ?? AI_LIMITS.perClassMax,
+    });
+  }
   for (const s of seed?.students ?? []) students.set(s.id, { ...s });
 
   const progress = new Map<string, ProgressRow>();
@@ -53,7 +62,12 @@ export function createMemoryStore(seed?: MemorySeed): Store {
     });
   }
 
-  const copyClass =(c: ClassRow | undefined): ClassRow | null => (c ? { ...c } : null);
+  type AiCall = { studentId: string; classId: string; day: string; ok: boolean; input: number; output: number };
+  const aiCalls = new Map<number, AiCall>();
+  let aiNext = 1;
+  let settings: AiSettings = { siteDailyLimit: 500, monthlyBudgetUsd: 5 };
+
+  const copyClass = (c: ClassRow | undefined): ClassRow | null => (c ? { ...c } : null);
   const copyStudent = (s: StudentRow | undefined): StudentRow | null => (s ? { ...s } : null);
 
   return {
@@ -68,7 +82,10 @@ export function createMemoryStore(seed?: MemorySeed): Store {
       for (const existing of classes.values()) {
         if (existing.code === c.code) throw new Error("classes: duplicate code");
       }
-      const row: ClassRow = { ...c, id: crypto.randomUUID(), sessionVersion: 1, postTestOpen: false };
+      const row: ClassRow = {
+        ...c, id: crypto.randomUUID(), sessionVersion: 1, postTestOpen: false,
+        aiStudentLimit: AI_LIMITS.perStudentMax, aiClassLimit: AI_LIMITS.perClassMax,
+      };
       classes.set(row.id, row);
       for (const s of rows) {
         const id = crypto.randomUUID();
@@ -231,6 +248,58 @@ export function createMemoryStore(seed?: MemorySeed): Store {
       const c = classes.get(classId);
       if (!c) throw new Error("not found");
       c.postTestOpen = open;
+    },
+    async reserveAiCall(studentId, classId, day) {
+      const id = aiNext++;
+      aiCalls.set(id, { studentId, classId, day, ok: false, input: 0, output: 0 });
+      return id;
+    },
+    async finishAiCall(id, ok, inputTokens, outputTokens) {
+      const c = aiCalls.get(id);
+      if (!c) return;
+      if (!ok && inputTokens === 0 && outputTokens === 0) {
+        aiCalls.delete(id);
+        return;
+      }
+      Object.assign(c, { ok, input: inputTokens, output: outputTokens });
+    },
+    async aiCallsCount(q) {
+      let n = 0;
+      for (const c of aiCalls.values()) {
+        if (c.day !== q.day) continue;
+        if (q.studentId && c.studentId !== q.studentId) continue;
+        if (q.classId && c.classId !== q.classId) continue;
+        n++;
+      }
+      return n;
+    },
+    async aiMonthTotals(monthStart) {
+      const prefix = monthStart.slice(0, 7);
+      const t = { calls: 0, input: 0, output: 0 };
+      for (const c of aiCalls.values()) {
+        if (!c.ok || !c.day.startsWith(prefix)) continue;
+        t.calls++;
+        t.input += c.input;
+        t.output += c.output;
+      }
+      return t;
+    },
+    async aiSettings() {
+      return { ...settings };
+    },
+    async setAiSettings(s) {
+      if (!(s.siteDailyLimit >= 0) || !(s.monthlyBudgetUsd >= 0)) throw new Error("ai_settings: negative value");
+      settings = { ...s };
+    },
+    async setClassAiLimits(classId, perStudent, perClass) {
+      const c = classes.get(classId);
+      if (!c) throw new Error("not found");
+      const ok = (v: number, max: number) => Number.isInteger(v) && v >= 0 && v <= max;
+      if (!ok(perStudent, AI_LIMITS.perStudentMax) || !ok(perClass, AI_LIMITS.perClassMax)) {
+        throw new Error("classes: ai limit out of range");
+      }
+      c.aiStudentLimit = perStudent;
+      c.aiClassLimit = perClass;
     },
   };
 }

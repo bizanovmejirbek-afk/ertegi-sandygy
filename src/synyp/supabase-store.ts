@@ -8,12 +8,14 @@ import type {
 type ClassDb = {
   id: string; teacher_id: string; code: string; name: string;
   student_count: number; session_version: number; post_test_open: boolean;
+  ai_student_limit: number; ai_class_limit: number;
 };
 type StudentDb = { id: string; class_id: string; number: number; secret_hash: string };
 
 const toClass = (r: ClassDb): ClassRow => ({
   id: r.id, teacherId: r.teacher_id, code: r.code, name: r.name,
   studentCount: r.student_count, sessionVersion: r.session_version, postTestOpen: r.post_test_open,
+  aiStudentLimit: r.ai_student_limit, aiClassLimit: r.ai_class_limit,
 });
 const toStudent = (r: StudentDb): StudentRow => ({
   id: r.id, classId: r.class_id, number: r.number, secretHash: r.secret_hash,
@@ -316,6 +318,68 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
     async setPostTestOpen(classId, open) {
       const { data, error } = await db
         .from("classes").update({ post_test_open: open }).eq("id", classId).select("id");
+      if (error) fail("classes", error);
+      if (!data || data.length === 0) throw new Error("not found");
+    },
+    async reserveAiCall(studentId, classId, dayStr) {
+      const { data, error } = await db
+        .from("ai_calls").insert({ student_id: studentId, class_id: classId, day: dayStr }).select("id").single();
+      if (error) fail("ai_calls", error);
+      return (data as { id: number }).id;
+    },
+    async finishAiCall(id, ok, inputTokens, outputTokens) {
+      if (!ok && inputTokens === 0 && outputTokens === 0) {
+        const { error } = await db.from("ai_calls").delete().eq("id", id);
+        if (error) fail("ai_calls", error);
+        return;
+      }
+      const { error } = await db
+        .from("ai_calls").update({ ok, input_tokens: inputTokens, output_tokens: outputTokens }).eq("id", id);
+      if (error) fail("ai_calls", error);
+    },
+    async aiCallsCount(q) {
+      let query = db.from("ai_calls").select("id", { count: "exact", head: true }).eq("day", q.day);
+      if (q.studentId) query = query.eq("student_id", q.studentId);
+      if (q.classId) query = query.eq("class_id", q.classId);
+      const { count, error } = await query;
+      if (error) fail("ai_calls", error);
+      return count ?? 0;
+    },
+    async aiMonthTotals(monthStart) {
+      const [y, m] = monthStart.split("-").map(Number);
+      const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+      const rows = await fetchAll<{ input_tokens: number; output_tokens: number }>("ai_calls", (from, to) =>
+        db.from("ai_calls").select("id, input_tokens, output_tokens")
+          .eq("ok", true).gte("day", monthStart).lt("day", next)
+          .order("id", { ascending: true }).range(from, to) as unknown as PromiseLike<{
+          data: { input_tokens: number; output_tokens: number }[] | null; error: { message: string } | null;
+        }>,
+      );
+      return rows.reduce(
+        (t, r) => ({ calls: t.calls + 1, input: t.input + r.input_tokens, output: t.output + r.output_tokens }),
+        { calls: 0, input: 0, output: 0 },
+      );
+    },
+    async aiSettings() {
+      const { data, error } = await db
+        .from("ai_settings").select("site_daily_limit, monthly_budget_usd").eq("id", 1).maybeSingle();
+      if (error) fail("ai_settings", error);
+      const r = data as { site_daily_limit: number; monthly_budget_usd: number | string } | null;
+      return r
+        ? { siteDailyLimit: r.site_daily_limit, monthlyBudgetUsd: Number(r.monthly_budget_usd) }
+        : { siteDailyLimit: 500, monthlyBudgetUsd: 5 };
+    },
+    async setAiSettings(s) {
+      const { error } = await db.from("ai_settings").upsert({
+        id: 1, site_daily_limit: s.siteDailyLimit, monthly_budget_usd: s.monthlyBudgetUsd,
+      });
+      if (error) fail("ai_settings", error);
+    },
+    async setClassAiLimits(classId, perStudent, perClass) {
+      if (!UUID.test(classId)) throw new Error("not found");
+      const { data, error } = await db
+        .from("classes").update({ ai_student_limit: perStudent, ai_class_limit: perClass })
+        .eq("id", classId).select("id");
       if (error) fail("classes", error);
       if (!data || data.length === 0) throw new Error("not found");
     },

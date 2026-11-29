@@ -9,7 +9,14 @@ export type ClassRow = {
   studentCount: number;
   sessionVersion: number;
   postTestOpen: boolean;
+  /** Owl retellings per child per day (0–5, default 5). The teacher may only lower it. */
+  aiStudentLimit: number;
+  /** Owl retellings per class per day (0–150, default 150). */
+  aiClassLimit: number;
 };
+
+export type AiSettings = { siteDailyLimit: number; monthlyBudgetUsd: number };
+export const AI_LIMITS = { perStudentMax: 5, perClassMax: 150 } as const;
 
 export type StudentRow = {
   id: string;
@@ -66,7 +73,7 @@ export interface Store {
   upsertTeacher(id: string, email: string): Promise<void>;
   teacherById(id: string): Promise<{ id: string; email: string } | null>;
   insertClass(
-    c: Omit<ClassRow, "id" | "sessionVersion" | "postTestOpen">,
+    c: Omit<ClassRow, "id" | "sessionVersion" | "postTestOpen" | "aiStudentLimit" | "aiClassLimit">,
     students: { number: number; secretHash: string }[],
   ): Promise<ClassRow>;
   classByCode(code: string): Promise<ClassRow | null>;
@@ -105,4 +112,19 @@ export interface Store {
   testsOf(studentId: string): Promise<TestRow[]>;
   classTests(classId: string): Promise<({ studentId: string } & TestRow)[]>;
   setPostTestOpen(classId: string, open: boolean): Promise<void>;
+
+  /*
+   * «Ақылды үкі» usage. A call is reserved before Claude is asked, so parallel asks are counted;
+   * finishAiCall(id, false, 0, 0) deletes the reservation (a failed call does not use up a try).
+   * Days are "YYYY-MM-DD" strings (Asia/Almaty date).
+   */
+  reserveAiCall(studentId: string, classId: string, day: string): Promise<number>;
+  finishAiCall(id: number, ok: boolean, inputTokens: number, outputTokens: number): Promise<void>;
+  aiCallsCount(q: { studentId?: string; classId?: string; day: string }): Promise<number>;
+  /** Finished (ok) calls of the month that starts on monthStart ("YYYY-MM-01"). */
+  aiMonthTotals(monthStart: string): Promise<{ calls: number; input: number; output: number }>;
+  aiSettings(): Promise<AiSettings>;
+  setAiSettings(s: AiSettings): Promise<void>;
+  /** Throws for an unknown class ("not found") or out-of-range limits (0–5, 0–150). */
+  setClassAiLimits(classId: string, perStudent: number, perClass: number): Promise<void>;
 }
