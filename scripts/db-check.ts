@@ -18,17 +18,22 @@ const opts = { auth: { persistSession: false } };
 
 const admin = await createClient(url, secret, opts)
   .from("classes")
-  .select("*", { count: "exact", head: true });
+  .select("id", { count: "exact" })
+  .limit(1); // not head: a HEAD request returns no error body, so the reason would be lost
 if (admin.error) {
   console.error(
     `ҚАТЕ: secret кілт classes кестесін оқи алмады: ${admin.error.message}\n` +
-      `FAIL: secret key could not read classes: ${admin.error.message}`,
+      `FAIL: secret key could not read classes: ${admin.error.message}` +
+      (admin.error.code === "42501"
+        ? "\nsupabase/migrations/20261129000100_service_role_grants.sql файлын SQL Editor-да іске қосыңыз."
+        : ""),
   );
   process.exit(1);
 }
 
 const pub = await createClient(url, publishable, opts).from("classes").select("id").limit(1);
-if (!pub.error && (pub.data?.length ?? 0) > 0) {
+// A correct setup refuses the public key (grants revoked), even on an empty table.
+if (!pub.error) {
   console.error(
     "ҚАТЕ: жария кілт classes кестесін оқып тұр. RLS пен grants тексеріңіз.\n" +
       "FAIL: the public key can read classes. Check RLS and grants.",
