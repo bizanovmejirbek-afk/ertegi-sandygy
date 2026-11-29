@@ -1,6 +1,5 @@
-import {
-  hashSecret, makeClassCode, makeSecret, normalizeCode, studentLabel, translitClassName, verifySecret,
-} from "./codes";
+import { makeClassCode, makeSecret, normalizeCode, studentLabel, translitClassName } from "./codes";
+import { hashSecret, verifySecret } from "./hash";
 import type { ClassRow, Store } from "./store";
 
 export class SynypError extends Error {

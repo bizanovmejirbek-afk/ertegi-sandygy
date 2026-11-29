@@ -4,7 +4,7 @@ import {
   IDLE_MS, SESSION_COOKIE, getStudent, readSession, sessionSecret, signSession,
 } from "@/synyp/session";
 import { createMemoryStore } from "@/synyp/memory-store";
-import { hashSecret } from "@/synyp/codes";
+import { hashSecret } from "@/synyp/hash";
 import { NOT_CONNECTED } from "@/lib/env";
 import { resetStoreForTests } from "@/synyp/get-store";
 import { kiruHandler, menHandler, shyguHandler, synypHandler } from "@/synyp/handlers";

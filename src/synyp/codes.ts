@@ -1,6 +1,6 @@
-// Class codes, student labels, secret words and secret hashing.
-// Pure code: safe to import on the client for studentLabel / translitClassName.
-// node:crypto is loaded lazily, only inside the hashing functions (server use).
+// Class codes, student labels and secret words.
+// Pure code: safe to import on the client (studentLabel, translitClassName, normalizeCode).
+// Secret hashing lives in the server-only ./hash.ts, so no crypto polyfill reaches the browser.
 
 export const SECRET_WORDS: readonly string[] = [
   "аю", "барыс", "бота", "бура", "жылан", "жолбарыс", "марал", "нар", "сазан", "сусар",
@@ -66,32 +66,4 @@ export function normalizeCode(s: string): string {
 
 export function studentLabel(className: string, n: number): string {
   return `${className}-${String(n).padStart(2, "0")}`;
-}
-
-const KEYLEN = 32;
-
-// Runs on the libuv thread pool, so it does not block the event loop.
-async function scryptAsync(password: string, salt: Buffer, keylen: number): Promise<Buffer> {
-  const { scrypt } = await import("node:crypto");
-  return new Promise((resolve, reject) =>
-    scrypt(password, salt, keylen, (err, key) => (err ? reject(err) : resolve(key))),
-  );
-}
-
-export async function hashSecret(secret: string): Promise<string> {
-  const { randomBytes } = await import("node:crypto");
-  const salt = randomBytes(16);
-  const hash = await scryptAsync(normalizeSecret(secret), salt, KEYLEN);
-  return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
-}
-
-export async function verifySecret(secret: string, stored: string): Promise<boolean> {
-  const parts = stored.split("$");
-  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
-  if (!/^[0-9a-f]+$/.test(parts[1]) || !/^[0-9a-f]+$/.test(parts[2])) return false;
-  const { timingSafeEqual } = await import("node:crypto");
-  const expected = Buffer.from(parts[2], "hex");
-  if (expected.length === 0) return false;
-  const actual = await scryptAsync(normalizeSecret(secret), Buffer.from(parts[1], "hex"), expected.length);
-  return timingSafeEqual(actual, expected);
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  SECRET_WORDS, hashSecret, makeClassCode, makeSecret, normalizeCode,
-  normalizeSecret, studentLabel, translitClassName, verifySecret,
+  SECRET_WORDS, makeClassCode, makeSecret, normalizeCode, normalizeSecret, studentLabel, translitClassName,
 } from "@/synyp/codes";
+import { hashSecret, verifySecret } from "@/synyp/hash";
 
 describe("codes", () => {
   it("studentLabel pads the number", () => {
