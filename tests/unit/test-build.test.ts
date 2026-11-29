@@ -50,6 +50,19 @@ const LIST: GlossaryEntry[] = [
   // uz cognates that come first by id but last by sha256(id): the order must not be alphabetical.
   e("uz", "баланд", "биік"),
   e("uz", "бош", "бас"),
+  // non-cognates: the test asks 2 per people
+  e("tt", "кибет", "дүкен", { cognate: false }),
+  e("kg", "чоң", "үлкен", { cognate: false }),
+  e("kg", "тез", "жылдам", { cognate: false }),
+  // a space or a hyphen in either word: never asked, never an option
+  e("uz", "оқсоқол", "ақ сақал"),
+  e("tt", "ак-кош", "аққу"),
+  e("kz", "аяқ", "аяқ киім", { key: false }),
+  e("kz", "қазы", "қазы-қарта", { key: false }),
+  // more Kazakh words, so that distractors can share the answer's first letter
+  ...["сүт", "сән", "сақ", "сарай", "келін", "кітап", "кеме", "ақын", "ағаш", "ана", "қала", "қой", "қақпа",
+    "дала", "дән", "дауыс", "адал", "бал", "бет", "бие", "тас", "тон", "ту", "ыдыс", "жел", "жер", "жау",
+    "үй", "үкі", "үн", "ер", "ел", "ет"].map((k) => e("kz", k, k, { key: false })),
 ];
 const GLOSSARY: Glossary = Object.fromEntries(LIST.map((x) => [x.id, x]));
 const norm = (s: string) => s.trim().toLowerCase();
@@ -77,31 +90,62 @@ describe("buildTest", () => {
     expect(buildTest(reversed, "v1")).toEqual(t);
   });
 
-  it("4 per people, cognates first in sha256(id) order, only key + verified + word entries whose word differs from kk", () => {
-    const uz = t.questions.slice(0, 4).map((q) => word(q.text));
-    // uz cognates by sha256(id): сув 5a8c…, тулки 79c2…, келмоқ b137…, лайлак d592…, баланд e849…, бош f52d….
-    // Question 2 is kind 2, so its starred word is the Kazakh «түлкі».
-    expect(uz).toEqual(["сув", "түлкі", "келмоқ", "лайлак"]);
-    const lemmas = t.questions.slice(0, 4).map((q) => q.options[q.answer]);
-    expect(lemmas).toEqual(["су", "тулки", "келу", "лайлақ"]);
+  it("per people 2 cognates + 2 non-cognates in sha256(id) order; only key + verified one-word entries whose word differs from kk", () => {
+    // uz cognates by sha256(id): сув 5a8c…, тулки 79c2…, (келмоқ b137…, лайлак d592…, баланд e849…, бош f52d…);
+    // uz non-cognates: бўри 0bcb…, дўст 5a9e…. Cognate and non-cognate alternate.
+    const right = t.questions.map((q) => q.options[q.answer]);
+    expect(right).toEqual(["су", "қасқыр", "түлкі", "дўст", "жылқы", "дүкен", "бүре", "кеше", "бұлақ", "жылдам", "түлкі", "чоң"]);
     const all = t.questions.map((q) => word(q.text));
-    for (const w of ["нон", "ош", "тоғ", "сўз", "су", "тау"]) expect(all).not.toContain(w);
+    for (const w of ["нон", "ош", "тоғ", "сўз", "су", "тау", "оқсоқол", "ак-кош"]) expect(all).not.toContain(w);
+  });
+
+  it("6 non-cognate questions, asked only as kind 1 or 2", () => {
+    // kind 1 stars the lemma; kind 2 has the lemma as its answer
+    const non = new Set(LIST.filter((x) => !x.cognate).map((x) => x.lemma));
+    const nonQs = t.questions.filter((q) => non.has(word(q.text)) || non.has(q.options[q.answer]));
+    expect(nonQs).toHaveLength(6);
+    for (const q of nonQs) expect(q.text).not.toContain("қай қазақ сөзіне ұқсас?");
+    expect(t.questions.filter((q) => q.text.endsWith("қай қазақ сөзіне ұқсас?"))).toHaveLength(3);
   });
 
   it("question kinds and their exact Kazakh text", () => {
-    const [q1, q2, q3] = t.questions;
-    expect(q1.text).toBe("Өзбекше *сув* қазақша қалай?");
-    expect(q1.options[q1.answer]).toBe("су");
-    expect(q2.text).toBe("Қазақша *түлкі* өзбекше қалай?");
-    expect(q2.options[q2.answer]).toBe("тулки");
-    expect(q3.text).toBe("Өзбекше *келмоқ* қай қазақ сөзіне ұқсас?");
-    expect(q3.options[q3.answer]).toBe("келу");
-    const tt = t.questions.slice(4, 8);
-    expect(tt[0].text).toMatch(/^Қазақша \*.+\* татарша қалай\?$/);
-    expect(tt[1].text).toMatch(/^Татарша \*.+\* қай қазақ сөзіне ұқсас\?$/);
-    const kg = t.questions.slice(8, 10);
-    expect(kg[0].text).toBe("Қырғызша *булак* қай қазақ сөзіне ұқсас?");
-    expect(kg[1].text).toBe("Қырғызша *түлкү* қазақша қалай?");
+    const texts = t.questions.map((q) => q.text);
+    expect(texts).toEqual([
+      "Өзбекше *сув* қай қазақ сөзіне ұқсас?",
+      "Өзбекше *бўри* қазақша қалай?",
+      "Өзбекше *тулки* қазақша қалай?",
+      "Қазақша *дос* өзбекше қалай?",
+      "Татарша *ат* қай қазақ сөзіне ұқсас?",
+      "Татарша *кибет* қазақша қалай?",
+      "Қазақша *қасқыр* татарша қалай?",
+      "Қазақша *адам* татарша қалай?",
+      "Қырғызша *булак* қай қазақ сөзіне ұқсас?",
+      "Қырғызша *тез* қазақша қалай?",
+      "Қырғызша *түлкү* қазақша қалай?",
+      "Қазақша *үлкен* қырғызша қалай?",
+    ]);
+  });
+
+  it("no option or asked word contains a space or a hyphen", () => {
+    for (const q of t.questions) for (const w of [word(q.text), ...q.options]) expect(w).not.toMatch(/[\s-]/);
+  });
+
+  it("distractors prefer the answer's first letter", () => {
+    let shared = 0;
+    let total = 0;
+    for (const q of t.questions) {
+      const a = q.options[q.answer];
+      for (const [i, o] of q.options.entries()) {
+        if (i === q.answer) continue;
+        total++;
+        if (o[0].toLowerCase() === a[0].toLowerCase()) shared++;
+      }
+    }
+    expect(total).toBe(36);
+    expect(shared).toBeGreaterThan(total / 2);
+    // where the pool has enough such words, all 3 share it
+    const q1 = t.questions[0];
+    expect(q1.options.every((o) => o.startsWith("с"))).toBe(true);
   });
 
   it("Kazakh options for kinds 1 and 3, target-language options for kind 2", () => {
@@ -116,16 +160,15 @@ describe("buildTest", () => {
   });
 
   it("a people with fewer than 4 entries is filled from the others", () => {
-    const people = t.questions.map((q) => q.text);
-    const kgCount = people.filter((x) => /Қырғызша|қырғызша/.test(x)).length;
-    expect(kgCount).toBe(2);
-    // The fill-ins, one from each other people in turn (uz баланд, then tt кеше), after the kg questions;
-    // кеше is not a cognate, so its kind-3 slot becomes kind 1.
-    const [a, b] = t.questions.slice(10);
-    expect(a.text).toBe("Қазақша *биік* өзбекше қалай?");
-    expect(a.options[a.answer]).toBe("баланд");
-    expect(b.text).toBe("Татарша *кеше* қазақша қалай?");
-    expect(b.options[b.answer]).toBe("адам");
+    // Without the kg non-cognates kg has only 2 words: the next uz word (келмоқ), then the next tt word (төлке).
+    const fewer: Glossary = Object.fromEntries(LIST.filter((x) => x.lemma !== "чоң" && x.lemma !== "тез").map((x) => [x.id, x]));
+    const f = buildTest(fewer, "v1");
+    expect(f.questions).toHaveLength(12);
+    expect(f.questions.filter((q) => /Қырғызша|қырғызша/.test(q.text))).toHaveLength(2);
+    expect(f.questions.slice(10).map((q) => q.text)).toEqual([
+      "Өзбекше *келмоқ* қай қазақ сөзіне ұқсас?",
+      "Қазақша *түлкі* татарша қалай?",
+    ]);
   });
 
   it("the selection is not simply the alphabetically-first ids", () => {

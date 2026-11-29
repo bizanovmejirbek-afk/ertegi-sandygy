@@ -64,32 +64,44 @@ const plain = (s: string) => {
   return t !== "" && !/[A-Za-z]/.test(t) && t[0] === t[0].toLowerCase();
 };
 
-/** A verified single word with plain text on both sides. */
-const isWord = (e: GlossaryEntry) => e.verified && e.kind === "word" && plain(e.lemma) && plain(e.kk);
+/** One written word: no space and no hyphen («он пұттық», «аяқ киім», «қазы-қарта» are left out). */
+const oneWord = (s: string) => !/[\s\-‐-―]/.test(s.trim());
+
+/** A verified single word with plain, one-word text on both sides. */
+const isWord = (e: GlossaryEntry) =>
+  e.verified && e.kind === "word" && plain(e.lemma) && plain(e.kk) && oneWord(e.lemma) && oneWord(e.kk);
 
 /** A word the test may ask: its Kazakh equivalent is not the same word. */
 const usable = (e: GlossaryEntry) => isWord(e) && norm(e.lemma) !== norm(e.kk);
 
 /** sha256(id) in hex: a fixed order that spreads over the vocabulary (not the start of the alphabet). */
 const spread = (id: string) => createHash("sha256").update(id).digest("hex");
+const bySpread = (a: GlossaryEntry, b: GlossaryEntry) => byCode(spread(a.id), spread(b.id)) || byCode(a.id, b.id);
+
+const COGNATES = 2;
 
 /**
- * The 12 entries: per people cognates first, then by sha256(id); a people short of 4 is filled from
- * the others in turn.
+ * The 12 entries. Per people: 2 cognates and 2 non-cognates, each group by sha256(id), alternating
+ * cognate / non-cognate. A people short in one group takes the rest from its other group; a people
+ * still short of 4 is filled from the other peoples' leftovers in turn.
  */
 function pick(entries: GlossaryEntry[]): GlossaryEntry[] {
-  const ranked = new Map(
-    TARGETS.map((p) => [
-      p,
-      entries
-        .filter((e) => e.people === p && e.key && usable(e))
-        .map((e) => ({ e, h: spread(e.id) }))
-        .sort((a, b) => Number(b.e.cognate) - Number(a.e.cognate) || byCode(a.h, b.h) || byCode(a.e.id, b.e.id))
-        .map((x) => x.e),
-    ]),
-  );
-  const chosen = TARGETS.flatMap((p) => ranked.get(p)!.slice(0, PER_PEOPLE));
-  const left = TARGETS.map((p) => ranked.get(p)!.slice(PER_PEOPLE));
+  const chosen: GlossaryEntry[] = [];
+  const left: GlossaryEntry[][] = [];
+  for (const p of TARGETS) {
+    const mine = entries.filter((e) => e.people === p && e.key && usable(e));
+    const cog = mine.filter((e) => e.cognate).sort(bySpread);
+    const non = mine.filter((e) => !e.cognate).sort(bySpread);
+    const nc = Math.min(cog.length, Math.max(COGNATES, PER_PEOPLE - non.length));
+    const nn = Math.min(non.length, PER_PEOPLE - nc);
+    const c = cog.slice(0, nc);
+    const n = non.slice(0, nn);
+    for (let i = 0; i < Math.max(c.length, n.length); i++) {
+      if (c[i]) chosen.push(c[i]);
+      if (n[i]) chosen.push(n[i]);
+    }
+    left.push([...cog.slice(nc), ...non.slice(nn)].sort(bySpread));
+  }
   while (chosen.length < QUESTIONS && left.some((l) => l.length > 0)) {
     for (const l of left) if (chosen.length < QUESTIONS && l.length > 0) chosen.push(l.shift()!);
   }
@@ -101,21 +113,36 @@ function pick(entries: GlossaryEntry[]): GlossaryEntry[] {
 
 type Kind = 1 | 2 | 3;
 
-/** The right answer plus 3 distinct distractors from `pool` (seeded), in a seeded order. */
+const first = (s: string) => norm(s)[0];
+const letters = (s: string) => [...s.trim()].length;
+
+/**
+ * The right answer plus 3 distinct distractors from `pool`: first words sharing the answer's first
+ * letter, then words of similar length (±2 letters), then any (each tier seeded), in a seeded order.
+ */
 function options(right: string, pool: string[], seed: string): { options: string[]; answer: number } {
   const rand = rng(hash(seed));
-  const seen = new Set([norm(right)]);
+  const r = right.trim();
+  const words = [...new Set(pool.map((s) => s.trim()))].sort(byCode);
+  const tiers = [
+    words.filter((w) => first(w) === first(r)),
+    words.filter((w) => first(w) !== first(r) && Math.abs(letters(w) - letters(r)) <= 2),
+    words.filter((w) => first(w) !== first(r) && Math.abs(letters(w) - letters(r)) > 2),
+  ];
+  const seen = new Set([norm(r)]);
   const wrong: string[] = [];
-  for (const w of shuffle([...new Set(pool.map((s) => s.trim()))].sort(byCode), rand)) {
-    if (wrong.length === OPTION_COUNT - 1) break;
-    if (seen.has(norm(w))) continue;
-    seen.add(norm(w));
-    wrong.push(w);
+  for (const tier of tiers) {
+    for (const w of shuffle(tier, rand)) {
+      if (wrong.length === OPTION_COUNT - 1) break;
+      if (seen.has(norm(w))) continue;
+      seen.add(norm(w));
+      wrong.push(w);
+    }
   }
-  if (wrong.length < OPTION_COUNT - 1) throw new Error(`Not enough distinct options for «${right}» (${seed}).`);
+  if (wrong.length < OPTION_COUNT - 1) throw new Error(`Not enough distinct options for «${r}» (${seed}).`);
   const answer = Math.floor(rand() * OPTION_COUNT);
   const out = [...wrong];
-  out.splice(answer, 0, right.trim());
+  out.splice(answer, 0, r);
   return { options: out, answer };
 }
 
@@ -137,14 +164,19 @@ function question(e: GlossaryEntry, kind: Kind, id: string, words: GlossaryEntry
   return { id, text, ...options(kk, pool, id) };
 }
 
-/** The test file for `version`: kinds 1, 2, 3 in turn (kind 3 only for cognates, else kind 1). */
+/** Cognates take kinds 3, 1, 3, 2 in turn; non-cognates 1, 2 in turn (never «қай қазақ сөзіне ұқсас?»). */
+const COGNATE_KINDS: readonly Kind[] = [3, 1, 3, 2];
+const OTHER_KINDS: readonly Kind[] = [1, 2];
+
+/** The test file for `version`. */
 export function buildTest(glossary: Glossary, version: string = TEST_VERSION): TestFile {
   const entries = Object.values(glossary).sort((a, b) => byCode(a.id, b.id));
   // Options come from verified single words with plain text.
   const words = entries.filter(isWord);
+  let c = 0;
+  let n = 0;
   const questions = pick(entries).map((e, i) => {
-    const slot = ((i % 3) + 1) as Kind;
-    const kind: Kind = slot === 3 && !e.cognate ? 1 : slot;
+    const kind = e.cognate ? COGNATE_KINDS[c++ % COGNATE_KINDS.length] : OTHER_KINDS[n++ % OTHER_KINDS.length];
     return question(e, kind, `${version}-${String(i + 1).padStart(2, "0")}`, words);
   });
   return TestFileSchema.parse({ version, questions });
