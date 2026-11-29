@@ -9,6 +9,14 @@ export type UkiLlm = (p: { system: string; user: string }) => Promise<{
   outputTokens: number;
 }>;
 
+/** Claude answered (and charged) but the answer can't be used: refusal, cut at max_tokens, or empty. */
+export class UkiBilledError extends Error {
+  constructor(public stop: string, public inputTokens: number, public outputTokens: number) {
+    super(`uki: unusable answer (${stop})`);
+    this.name = "UkiBilledError";
+  }
+}
+
 export const UKI_MESSAGES = {
   limit: "Ақылды үкі демалып жатыр, ертең кел.",
   failed: "Ақылды үкі қазір жауап бере алмады. Кейінірек қайталап көр.",
@@ -81,8 +89,12 @@ export async function askUki(
   let answer: Awaited<ReturnType<UkiLlm>>;
   try {
     answer = await deps.llm(buildRetelling(tale, text));
-  } catch {
-    await store.finishAiCall(id, false, 0, 0);
+  } catch (e) {
+    // A billed failure keeps its row with the real tokens: it counts toward every limit and the budget.
+    // Only a call that never got an answer (network, 5xx) is deleted, so the child keeps that try.
+    if (e instanceof UkiBilledError) await store.finishAiCall(id, false, e.inputTokens, e.outputTokens);
+    else await store.finishAiCall(id, false, 0, 0);
+    console.error("uki: call failed", e instanceof UkiBilledError ? e.stop : (e as Error)?.name ?? "error");
     return { ok: false, reason: "failed" };
   }
   await store.finishAiCall(id, true, answer.inputTokens, answer.outputTokens);

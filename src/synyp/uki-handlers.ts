@@ -31,7 +31,8 @@ export async function ukiStatusHandler(store: Store | null, req: Request, now: D
   }
   const used = await store!.aiCallsCount({ studentId, day: almatyDay(now) });
   const left = Math.max(0, cls.aiStudentLimit - used);
-  return json({ enabled: left > 0, left });
+  // Enabled while the class allows the owl at all; with 0 tries left the owl says «ертең кел».
+  return json({ enabled: cls.aiStudentLimit > 0, left });
 }
 
 /** POST /api/uki { slug, text } → { text, left } or { message }. */
@@ -39,7 +40,7 @@ export async function ukiAskHandler(store: Store | null, req: Request, now: Date
   if (!deps.llm) return notConnected();
   const g = await guardPost(store, req, now, deps, AskBody);
   if (!g.ok) return g.res;
-  if (await limited(store!, `uki:${clientIp(req)}`, 60, 10 * 60_000, now.getTime())) {
+  if (await limited(store!, `uki:${clientIp(req)}`, 300, 10 * 60_000, now.getTime())) {
     return json({ message: RATE_MESSAGE }, 429);
   }
   const { studentId, classId } = g.student;

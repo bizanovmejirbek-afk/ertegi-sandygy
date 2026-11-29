@@ -79,4 +79,12 @@ describe("<Uki>", () => {
     expect(await screen.findByText("Бір нәрсе дұрыс болмады. Қайталап көр.")).toBeTruthy();
     expect(screen.queryByText("internal")).toBeNull();
   });
+
+  it("with no tries left shows «ертең кел» and a disabled button", async () => {
+    replies["GET /api/uki"] = [{ status: 200, body: { enabled: true, left: 0 } }];
+    mockFetch();
+    render(<Uki slug="kz-test" readDone />);
+    expect(await screen.findByText("Ақылды үкі демалып жатыр, ертең кел.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Ақылды үкіге жіберу" }) as HTMLButtonElement).disabled).toBe(true);
+  });
 });

@@ -278,8 +278,8 @@ export function createMemoryStore(seed?: MemorySeed): Store {
       const prefix = monthStart.slice(0, 7);
       const t = { calls: 0, input: 0, output: 0 };
       for (const c of aiCalls.values()) {
-        if (!c.ok || !c.day.startsWith(prefix)) continue;
-        t.calls++;
+        if (!c.day.startsWith(prefix)) continue;
+        if (c.ok) t.calls++;
         t.input += c.input;
         t.output += c.output;
       }

@@ -112,3 +112,21 @@ describe("/api/uki route file", () => {
     expect((await route.GET(new Request("http://x/api/uki", { headers: { host: "x" } }))).status).toBe(503);
   });
 });
+
+describe("/api/uki status when the tries are used up", () => {
+  it("stays enabled with left 0, so the owl can say «ертең кел»", async () => {
+    const t = await setup();
+    for (let i = 0; i < 5; i++) await ukiAskHandler(t.store, post({ slug: "kz-test", text: TEXT }, { cookie: t.cookie }), NOW, t.deps());
+    expect(await (await ukiStatusHandler(t.store, get(t.cookie), NOW, t.deps())).json()).toEqual({ enabled: true, left: 0 });
+  });
+  it("a whole class behind one school IP is not stopped by the per-IP cap (150 asks fit)", async () => {
+    const t = await setup();
+    await t.store.setClassAiLimits("c1", 5, 150);
+    let rate = 0;
+    for (let i = 0; i < 150; i++) {
+      const r = await ukiAskHandler(t.store, post({ slug: "kz-test", text: "қысқа" }, { cookie: t.cookie }), NOW, t.deps());
+      if (r.status === 429) rate++;
+    }
+    expect(rate).toBe(0);
+  });
+});

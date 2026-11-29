@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 
 const SOMETHING_WRONG = "Бір нәрсе дұрыс болмады. Қайталап көр.";
+const LIMIT = "Ақылды үкі демалып жатыр, ертең кел.";
 const MAX = 400;
 
 const BTN =
@@ -52,6 +53,7 @@ export function Uki({ slug, readDone }: { slug: string; readDone: boolean }) {
   }, [readDone]);
 
   if (!readDone || !status?.enabled) return null;
+  const noTries = status.left <= 0 || blocked;
 
   const send = async () => {
     if (busy || blocked) return;
@@ -113,7 +115,7 @@ export function Uki({ slug, readDone }: { slug: string; readDone: boolean }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={send} disabled={busy || blocked} className={BTN}>
+        <button type="button" onClick={send} disabled={busy || noTries} className={BTN}>
           Ақылды үкіге жіберу
         </button>
         <span className="text-[15px] text-muted">{`Бүгін тағы ${status.left} рет жібере аласың.`}</span>
@@ -121,6 +123,7 @@ export function Uki({ slug, readDone }: { slug: string; readDone: boolean }) {
 
       <div aria-live="polite" className="mt-4">
         {busy && <p className="m-0 text-[16px] text-muted">Ақылды үкі оқып жатыр…</p>}
+        {!busy && !answer && status.left <= 0 && <p className="m-0 text-[16px] font-bold text-ink">{LIMIT}</p>}
         {!busy && answer && (
           <p className="m-0 whitespace-pre-line rounded-xl bg-white p-4 text-[17px] leading-relaxed text-ink">{answer}</p>
         )}

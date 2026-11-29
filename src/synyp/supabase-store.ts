@@ -349,15 +349,16 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
     async aiMonthTotals(monthStart) {
       const [y, m] = monthStart.split("-").map(Number);
       const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
-      const rows = await fetchAll<{ input_tokens: number; output_tokens: number }>("ai_calls", (from, to) =>
-        db.from("ai_calls").select("id, input_tokens, output_tokens")
-          .eq("ok", true).gte("day", monthStart).lt("day", next)
+      // All rows: billed failures (ok=false with tokens) count toward the budget too.
+      const rows = await fetchAll<{ ok: boolean; input_tokens: number; output_tokens: number }>("ai_calls", (from, to) =>
+        db.from("ai_calls").select("id, ok, input_tokens, output_tokens")
+          .gte("day", monthStart).lt("day", next)
           .order("id", { ascending: true }).range(from, to) as unknown as PromiseLike<{
-          data: { input_tokens: number; output_tokens: number }[] | null; error: { message: string } | null;
+          data: { ok: boolean; input_tokens: number; output_tokens: number }[] | null; error: { message: string } | null;
         }>,
       );
       return rows.reduce(
-        (t, r) => ({ calls: t.calls + 1, input: t.input + r.input_tokens, output: t.output + r.output_tokens }),
+        (t, r) => ({ calls: t.calls + (r.ok ? 1 : 0), input: t.input + r.input_tokens, output: t.output + r.output_tokens }),
         { calls: 0, input: 0, output: 0 },
       );
     },

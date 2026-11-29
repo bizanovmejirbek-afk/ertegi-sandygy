@@ -1,6 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import type { UkiLlm } from "./uki";
+import { UkiBilledError, type UkiLlm } from "./uki";
 
 export const UKI_MODEL = "claude-haiku-5-5";
 
@@ -15,14 +15,15 @@ export function anthropicUki(apiKey: string): UkiLlm {
       system,
       messages: [{ role: "user", content: user }],
     });
-    if (res.stop_reason === "refusal" || res.stop_reason === "max_tokens") {
-      throw new Error(`uki: stop_reason ${res.stop_reason}`);
+    const used = [res.usage.input_tokens, res.usage.output_tokens] as const;
+    if (res.stop_reason !== "end_turn" && res.stop_reason !== "stop_sequence") {
+      throw new UkiBilledError(String(res.stop_reason), ...used);
     }
     const text = res.content
       .flatMap((b) => (b.type === "text" ? [b.text] : []))
       .join("")
       .trim();
-    if (!text) throw new Error("uki: empty answer");
+    if (!text) throw new UkiBilledError("empty", ...used);
     return { text, inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens };
   };
 }

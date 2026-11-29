@@ -125,3 +125,17 @@ describe("askUki", () => {
     expect(UKI_MESSAGES["not-read"]).toBe("Алдымен ертегіні соңына дейін оқы.");
   });
 });
+
+describe("billed failures (refusal / cut answer) still count", () => {
+  it("their tokens reach the month totals and they use up the child's tries", async () => {
+    const { UkiBilledError } = await import("../../src/synyp/uki");
+    const t = setup();
+    await t.read();
+    const billed = { ...t.deps, llm: (async () => { throw new UkiBilledError("max_tokens", 9000, 700); }) as UkiLlm };
+    for (let i = 0; i < 5; i++) {
+      expect(await askUki(t.store, billed, student, { slug: "kz-test", text: TEXT })).toEqual({ ok: false, reason: "failed" });
+    }
+    expect(await askUki(t.store, billed, student, { slug: "kz-test", text: TEXT })).toEqual({ ok: false, reason: "limit" });
+    expect(await t.store.aiMonthTotals("2026-11-01")).toEqual({ calls: 0, input: 45_000, output: 3500 });
+  });
+});
