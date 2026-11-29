@@ -1,0 +1,4836 @@
+{
+  "slug": "kz-ur-toqpaq",
+  "people": "kz",
+  "title": "Ұр, Тоқпақ!",
+  "titleKk": "Ұр, Тоқпақ!",
+  "readingMinutes": 6,
+  "twinOf": "uz-ur-tuqmoq",
+  "cover": {
+    "src": "/covers/kz-ur-toqpaq.jpg",
+    "credit": ""
+  },
+  "paragraphs": [
+    {
+      "tokens": [
+        {
+          "t": "Бұрынғы",
+          "w": true,
+          "lemmaId": "kz:бұрынғы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "өткен",
+          "w": true,
+          "lemmaId": "kz:өту"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "заманда",
+          "w": true,
+          "lemmaId": "kz:заман"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "мен",
+          "w": true,
+          "lemmaId": "kz:мен"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кемпір",
+          "w": true,
+          "lemmaId": "kz:кемпір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "болыпты",
+          "w": true,
+          "lemmaId": "kz:болу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "мен",
+          "w": true,
+          "lemmaId": "kz:мен"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кемпір",
+          "w": true,
+          "lemmaId": "kz:кемпір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кедей",
+          "w": true,
+          "lemmaId": "kz:кедей"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "болып",
+          "w": true,
+          "lemmaId": "kz:болу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "тұзақ",
+          "w": true,
+          "lemmaId": "kz:тұзақ"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "құрып",
+          "w": true,
+          "lemmaId": "kz:құру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "күнін",
+          "w": true,
+          "lemmaId": "kz:күн"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "көреді",
+          "w": true,
+          "lemmaId": "kz:көру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "екен",
+          "w": true,
+          "lemmaId": "kz:екен"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "күні",
+          "w": true,
+          "lemmaId": "kz:күн"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тұзағын",
+          "w": true,
+          "lemmaId": "kz:тұзақ"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келіп",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қараса",
+          "w": true,
+          "lemmaId": "kz:қарау"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қаз",
+          "w": true,
+          "lemmaId": "kz:қаз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түсіп",
+          "w": true,
+          "lemmaId": "kz:түсу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қалыпты",
+          "w": true,
+          "lemmaId": "kz:қалу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазды",
+          "w": true,
+          "lemmaId": "kz:қаз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тұзақтан",
+          "w": true,
+          "lemmaId": "kz:тұзақ"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "босатып",
+          "w": true,
+          "lemmaId": "kz:босату"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "бауыздайын",
+          "w": true,
+          "lemmaId": "kz:бауыздау"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қаз",
+          "w": true,
+          "lemmaId": "kz:қаз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "айтыпты",
+          "w": true,
+          "lemmaId": "kz:айту"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Мені",
+          "w": true,
+          "lemmaId": "kz:мен"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "сен",
+          "w": true,
+          "lemmaId": "kz:сен"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "босат",
+          "w": true,
+          "lemmaId": "kz:босату"
+        },
+        {
+          "t": "! ",
+          "w": false
+        },
+        {
+          "t": "Менен",
+          "w": true,
+          "lemmaId": "kz:мен"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "не",
+          "w": true,
+          "lemmaId": "kz:не"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "сұрасаң",
+          "w": true,
+          "lemmaId": "kz:сұрау"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "соны",
+          "w": true,
+          "lemmaId": "kz:со"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жылдан",
+          "w": true,
+          "lemmaId": "kz:жыл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кейін",
+          "w": true,
+          "lemmaId": "kz:кейін"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ал",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "мақұл",
+          "w": true,
+          "lemmaId": "kz:мақұл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "көріп",
+          "w": true,
+          "lemmaId": "kz:көру"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қазды",
+          "w": true,
+          "lemmaId": "kz:қаз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "босатып",
+          "w": true,
+          "lemmaId": "kz:босату"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қоя",
+          "w": true,
+          "lemmaId": "kz:қою"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "береді",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Үйіне",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келіп",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "жаңағыны",
+          "w": true,
+          "lemmaId": "kz:жаңағы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "айтса",
+          "w": true,
+          "lemmaId": "kz:айту"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "кемпірі",
+          "w": true,
+          "lemmaId": "kz:кемпір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ұрсады",
+          "w": true,
+          "lemmaId": "kz:ұрсу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Қой",
+          "w": true,
+          "lemmaId": "kz:қой"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "сен",
+          "w": true,
+          "lemmaId": "kz:сен"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түк",
+          "w": true,
+          "lemmaId": "kz:түк"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "білмейсің",
+          "w": true,
+          "lemmaId": "kz:білу"
+        },
+        {
+          "t": "! - ",
+          "w": false
+        },
+        {
+          "t": "деп",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "сөзін",
+          "w": true,
+          "lemmaId": "kz:сөз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тыңдамай",
+          "w": true,
+          "lemmaId": "kz:тыңдау"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "жүре",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "береді",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жыл",
+          "w": true,
+          "lemmaId": "kz:жыл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "өтеді",
+          "w": true,
+          "lemmaId": "kz:өту"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазға",
+          "w": true,
+          "lemmaId": "kz:қаз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бармақшы",
+          "w": true,
+          "lemmaId": "kz:бару"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "болады",
+          "w": true,
+          "lemmaId": "kz:болу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Жүре-жүре",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жерге",
+          "w": true,
+          "lemmaId": "kz:жер"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келсе",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "өңкей",
+          "w": true,
+          "lemmaId": "kz:өңкей"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түйе",
+          "w": true,
+          "lemmaId": "kz:түйе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жайылып",
+          "w": true,
+          "lemmaId": "kz:жайылу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жүр",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "екен",
+          "w": true,
+          "lemmaId": "kz:екен"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Келіп",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түйешіден",
+          "w": true,
+          "lemmaId": "kz:түйеші"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Бұл",
+          "w": true,
+          "lemmaId": "kz:бұл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кімнің",
+          "w": true,
+          "lemmaId": "kz:кім"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түйесі",
+          "w": true,
+          "lemmaId": "kz:түйе"
+        },
+        {
+          "t": "? - ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Бұл",
+          "w": true,
+          "lemmaId": "kz:бұл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "Қазбайдың",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түйесі",
+          "w": true,
+          "lemmaId": "kz:түйе"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". «",
+          "w": false
+        },
+        {
+          "t": "Бұл",
+          "w": true,
+          "lemmaId": "kz:бұл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "Қазбай",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " - ",
+          "w": false
+        },
+        {
+          "t": "баяғы",
+          "w": true,
+          "lemmaId": "kz:баяғы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қаз",
+          "w": true,
+          "lemmaId": "kz:қаз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "екен",
+          "w": true,
+          "lemmaId": "kz:екен"
+        },
+        {
+          "t": "», - ",
+          "w": false
+        },
+        {
+          "t": "деп",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ойланып",
+          "w": true,
+          "lemmaId": "kz:ойлану"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тұрып",
+          "w": true,
+          "lemmaId": "kz:тұру"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "жүріп",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кетеді",
+          "w": true,
+          "lemmaId": "kz:кету"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жерге",
+          "w": true,
+          "lemmaId": "kz:жер"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келіп",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Бұл",
+          "w": true,
+          "lemmaId": "kz:бұл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кімнің",
+          "w": true,
+          "lemmaId": "kz:кім"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қойы",
+          "w": true,
+          "lemmaId": "kz:қой"
+        },
+        {
+          "t": "? - ",
+          "w": false
+        },
+        {
+          "t": "деп",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қойшыдан",
+          "w": true,
+          "lemmaId": "kz:қойшы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "сұрайды",
+          "w": true,
+          "lemmaId": "kz:сұрау"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Қойшы",
+          "w": true,
+          "lemmaId": "kz:қойшы"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Бұл",
+          "w": true,
+          "lemmaId": "kz:бұл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "Қазбайдың",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қойы",
+          "w": true,
+          "lemmaId": "kz:қой"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жаңағы",
+          "w": true,
+          "lemmaId": "kz:жаңағы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қойшы",
+          "w": true,
+          "lemmaId": "kz:қойшы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "баладан",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Шырағым",
+          "w": true,
+          "lemmaId": "kz:шырағым"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "Қазбайдың",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бұдан",
+          "w": true,
+          "lemmaId": "kz:бұдан"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "басқа",
+          "w": true,
+          "lemmaId": "kz:басқа"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "несі",
+          "w": true,
+          "lemmaId": "kz:не"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бар",
+          "w": true,
+          "lemmaId": "kz:бар"
+        },
+        {
+          "t": "? - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Бала",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Қазбайдың",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үш",
+          "w": true,
+          "lemmaId": "kz:үш"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жақсы",
+          "w": true,
+          "lemmaId": "kz:жақсы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "нәрсесі",
+          "w": true,
+          "lemmaId": "kz:нәрсе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бар",
+          "w": true,
+          "lemmaId": "kz:бар"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Біреуі",
+          "w": true,
+          "lemmaId": "kz:біреу"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:пісу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қазаным",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "піс",
+          "w": true,
+          "lemmaId": "kz:пісу"
+        },
+        {
+          "t": "!» - ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "әр",
+          "w": true,
+          "lemmaId": "kz:әр"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түрлі",
+          "w": true,
+          "lemmaId": "kz:түрлі"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тамақ",
+          "w": true,
+          "lemmaId": "kz:тамақ"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "пісіп",
+          "w": true,
+          "lemmaId": "kz:пісу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шығады",
+          "w": true,
+          "lemmaId": "kz:шығу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "енді",
+          "w": true,
+          "lemmaId": "kz:енді"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "біреуі",
+          "w": true,
+          "lemmaId": "kz:біреу"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құсу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есегім",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "құс",
+          "w": true,
+          "lemmaId": "kz:құсу"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есегі",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алтын",
+          "w": true,
+          "lemmaId": "kz:алтын"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "құсады",
+          "w": true,
+          "lemmaId": "kz:құсу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "тағы",
+          "w": true,
+          "lemmaId": "kz:тағы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "біреуі",
+          "w": true,
+          "lemmaId": "kz:біреу"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "тоқпағым",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "адамдарды",
+          "w": true,
+          "lemmaId": "kz:адам"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ұра",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "береді",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ".",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Мақұл",
+          "w": true,
+          "lemmaId": "kz:мақұл"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "деп",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жүріп",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кетеді",
+          "w": true,
+          "lemmaId": "kz:кету"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "Қазбайдың",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "аулына",
+          "w": true,
+          "lemmaId": "kz:аул"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келеді",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Қазбай",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шалды",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "күтіп",
+          "w": true,
+          "lemmaId": "kz:күту"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алады",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "Қазбайдан",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:пісу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанын",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "сұрайды",
+          "w": true,
+          "lemmaId": "kz:сұрау"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Қазбай",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "сұрағанын",
+          "w": true,
+          "lemmaId": "kz:сұрау"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "береді",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйіне",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келе",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатса",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "бір",
+          "w": true,
+          "lemmaId": "kz:бір"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жерде",
+          "w": true,
+          "lemmaId": "kz:жер"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "асық",
+          "w": true,
+          "lemmaId": "kz:асық"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ойнап",
+          "w": true,
+          "lemmaId": "kz:ойнау"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатқан",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Ата",
+          "w": true,
+          "lemmaId": "kz:ата"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "асқа",
+          "w": true,
+          "lemmaId": "kz:ас"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түсіңіз",
+          "w": true,
+          "lemmaId": "kz:түсу"
+        },
+        {
+          "t": "! - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ".",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "асқа",
+          "w": true,
+          "lemmaId": "kz:ас"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түседі",
+          "w": true,
+          "lemmaId": "kz:түсу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Үйге",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кіріп",
+          "w": true,
+          "lemmaId": "kz:кіру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бара",
+          "w": true,
+          "lemmaId": "kz:бару"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатып",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балаларға",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Шырақтарым",
+          "w": true,
+          "lemmaId": "kz:шырақ"
+        },
+        {
+          "t": "! «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қазаным",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "демеңдер",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйге",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кіріп",
+          "w": true,
+          "lemmaId": "kz:кіру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кеткен",
+          "w": true,
+          "lemmaId": "kz:кету"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "соң",
+          "w": true,
+          "lemmaId": "kz:соң"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тыңдасын",
+          "w": true,
+          "lemmaId": "kz:тыңдау"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ба",
+          "w": true,
+          "lemmaId": "kz:ба"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қазаным",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "деп",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шулап",
+          "w": true,
+          "lemmaId": "kz:шулау"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қоя",
+          "w": true,
+          "lemmaId": "kz:қою"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "береді",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Сүйдегенде",
+          "w": true,
+          "lemmaId": "kz:сүйдеу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "әр",
+          "w": true,
+          "lemmaId": "kz:әр"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түрлі",
+          "w": true,
+          "lemmaId": "kz:түрлі"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тамақ",
+          "w": true,
+          "lemmaId": "kz:тамақ"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "пісіп",
+          "w": true,
+          "lemmaId": "kz:пісу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "даяр",
+          "w": true,
+          "lemmaId": "kz:даяр"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "болады",
+          "w": true,
+          "lemmaId": "kz:болу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "айырбастап",
+          "w": true,
+          "lemmaId": "kz:айырбастау"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қояды",
+          "w": true,
+          "lemmaId": "kz:қою"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шығып",
+          "w": true,
+          "lemmaId": "kz:шығу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйіне",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "барып",
+          "w": true,
+          "lemmaId": "kz:бару"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қазаным",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": "!» - ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "еш",
+          "w": true,
+          "lemmaId": "kz:еш"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "нәрсе",
+          "w": true,
+          "lemmaId": "kz:нәрсе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "піспейді",
+          "w": true,
+          "lemmaId": "kz:пісу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "Қазбайдың",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйіне",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қайта",
+          "w": true,
+          "lemmaId": "kz:қайта"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келеді",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Қазбайға",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Бұдан",
+          "w": true,
+          "lemmaId": "kz:бұл"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "еш",
+          "w": true,
+          "lemmaId": "kz:еш"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "нәрсе",
+          "w": true,
+          "lemmaId": "kz:нәрсе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шықпады",
+          "w": true,
+          "lemmaId": "kz:шығу"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Қазбай",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "қазаным",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "еш",
+          "w": true,
+          "lemmaId": "kz:еш"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "нәрсе",
+          "w": true,
+          "lemmaId": "kz:нәрсе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шықпайды",
+          "w": true,
+          "lemmaId": "kz:шығу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Қазбай",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "беріп",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жібереді",
+          "w": true,
+          "lemmaId": "kz:жіберу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйіне",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қайтады",
+          "w": true,
+          "lemmaId": "kz:қайту"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Жолда",
+          "w": true,
+          "lemmaId": "kz:жол"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келе",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатса",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Ата",
+          "w": true,
+          "lemmaId": "kz:ата"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "асқа",
+          "w": true,
+          "lemmaId": "kz:ас"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түсіңіз",
+          "w": true,
+          "lemmaId": "kz:түсу"
+        },
+        {
+          "t": "! - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "асты",
+          "w": true,
+          "lemmaId": "kz:ас"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тастағысы",
+          "w": true,
+          "lemmaId": "kz:тастау"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келмей",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есектен",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түседі",
+          "w": true,
+          "lemmaId": "kz:түсу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Үйге",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кіріп",
+          "w": true,
+          "lemmaId": "kz:кіру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бара",
+          "w": true,
+          "lemmaId": "kz:бару"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатып",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балаларға",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Шырақтарым",
+          "w": true,
+          "lemmaId": "kz:шырақ"
+        },
+        {
+          "t": "! «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есегім",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "демеңдер",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Мақұл",
+          "w": true,
+          "lemmaId": "kz:мақұл"
+        },
+        {
+          "t": "! - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйге",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кіріп",
+          "w": true,
+          "lemmaId": "kz:кіру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кеткен",
+          "w": true,
+          "lemmaId": "kz:кету"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "соң-ақ",
+          "w": true,
+          "lemmaId": "kz:соң"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есегім",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": ",",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есек",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алтын",
+          "w": true,
+          "lemmaId": "kz:алтын"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "құсады",
+          "w": true,
+          "lemmaId": "kz:құсау"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "айырбастап",
+          "w": true,
+          "lemmaId": "kz:айырбастау"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "орнына",
+          "w": true,
+          "lemmaId": "kz:орын"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "басқа",
+          "w": true,
+          "lemmaId": "kz:басқа"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есек",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қояды",
+          "w": true,
+          "lemmaId": "kz:қою"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйіне",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кетеді",
+          "w": true,
+          "lemmaId": "kz:кету"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Кемпір",
+          "w": true,
+          "lemmaId": "kz:кемпір"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Қаздан",
+          "w": true,
+          "lemmaId": "kz:қаз"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "барып",
+          "w": true,
+          "lemmaId": "kz:бару"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келгенің",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "осы",
+          "w": true,
+          "lemmaId": "kz:осы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ма",
+          "w": true,
+          "lemmaId": "kz:ма"
+        },
+        {
+          "t": "? - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекке",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есегім",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есек",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "еш",
+          "w": true,
+          "lemmaId": "kz:еш"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "нәрсе",
+          "w": true,
+          "lemmaId": "kz:нәрсе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "құспайды",
+          "w": true,
+          "lemmaId": "kz:құсау"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "Қазбайға",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тағы",
+          "w": true,
+          "lemmaId": "kz:тағы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қайта",
+          "w": true,
+          "lemmaId": "kz:қайта"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келеді",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ".",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Есектен",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "еш",
+          "w": true,
+          "lemmaId": "kz:еш"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "нәрсе",
+          "w": true,
+          "lemmaId": "kz:нәрсе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шықпайды",
+          "w": true,
+          "lemmaId": "kz:шығу"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Қазбай",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "есегім",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "алтын",
+          "w": true,
+          "lemmaId": "kz:алтын"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "десе",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "еш",
+          "w": true,
+          "lemmaId": "kz:еш"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "нәрсе",
+          "w": true,
+          "lemmaId": "kz:нәрсе"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "құспайды",
+          "w": true,
+          "lemmaId": "kz:құсау"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "Қазбай",
+          "w": true,
+          "lemmaId": "kz:қазбай"
+        },
+        {
+          "t": " «",
+          "w": false
+        },
+        {
+          "t": "Ұр",
+          "w": true,
+          "lemmaId": "kz:ұр"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тоқпағын",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "береді",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " «",
+          "w": false
+        },
+        {
+          "t": "Ұр",
+          "w": true,
+          "lemmaId": "kz:ұр"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тоқпақты",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келе",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатса",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "баяғы",
+          "w": true,
+          "lemmaId": "kz:баяғы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жерде",
+          "w": true,
+          "lemmaId": "kz:жер"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тағы",
+          "w": true,
+          "lemmaId": "kz:тағы"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "да",
+          "w": true,
+          "lemmaId": "kz:да"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жүр",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "екен",
+          "w": true,
+          "lemmaId": "kz:екен"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шалға",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Ата",
+          "w": true,
+          "lemmaId": "kz:ата"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "асқа",
+          "w": true,
+          "lemmaId": "kz:ас"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "түсіңіз",
+          "w": true,
+          "lemmaId": "kz:түсу"
+        },
+        {
+          "t": "! - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйге",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кіріп",
+          "w": true,
+          "lemmaId": "kz:кіру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "бара",
+          "w": true,
+          "lemmaId": "kz:бару"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатып",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Шырақтарым",
+          "w": true,
+          "lemmaId": "kz:шырақ"
+        },
+        {
+          "t": "! «",
+          "w": false
+        },
+        {
+          "t": "Ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "тоқпағым",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": "!» ",
+          "w": false
+        },
+        {
+          "t": "демеңдер",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ", - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "үйге",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кіріп",
+          "w": true,
+          "lemmaId": "kz:кіру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кеткен",
+          "w": true,
+          "lemmaId": "kz:кету"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "соң",
+          "w": true,
+          "lemmaId": "kz:соң"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "дәндеген",
+          "w": true,
+          "lemmaId": "kz:дәндеу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "тоқпағым",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": "!» - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Тоқпақ",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "балалардың",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "әрқайсысын",
+          "w": true,
+          "lemmaId": "kz:әрқайсы"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "ал",
+          "w": true,
+          "lemmaId": "kz:ал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "кеп",
+          "w": true,
+          "lemmaId": "kz:кеп"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": "! ",
+          "w": false
+        },
+        {
+          "t": "Ұрып",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жүр",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "ұрып",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жүр",
+          "w": true,
+          "lemmaId": "kz:жүру"
+        },
+        {
+          "t": "... ",
+          "w": false
+        },
+        {
+          "t": "Балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тоқпаққа",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жалынады",
+          "w": true,
+          "lemmaId": "kz:жалыну"
+        },
+        {
+          "t": ": «",
+          "w": false
+        },
+        {
+          "t": "Ойбай",
+          "w": true,
+          "lemmaId": "kz:ойбай"
+        },
+        {
+          "t": ", «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазаныңды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": "», «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есегіңді",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "берейік",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": "!» - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "шығып",
+          "w": true,
+          "lemmaId": "kz:шығу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келе",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жатып",
+          "w": true,
+          "lemmaId": "kz:жату"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "естіп",
+          "w": true,
+          "lemmaId": "kz:есту"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қояды",
+          "w": true,
+          "lemmaId": "kz:қою"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келіп",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": "», «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "бересіңдер",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "ме",
+          "w": true,
+          "lemmaId": "kz:ме"
+        },
+        {
+          "t": "? - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": ":",
+          "w": false
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "t": "-  ",
+          "w": false
+        },
+        {
+          "t": "Мақұл",
+          "w": true,
+          "lemmaId": "kz:мақұл"
+        },
+        {
+          "t": "! ",
+          "w": false
+        },
+        {
+          "t": "Әкеліп",
+          "w": true,
+          "lemmaId": "kz:әкелу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "береміз",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": "! - ",
+          "w": false
+        },
+        {
+          "t": "дейді",
+          "w": true,
+          "lemmaId": "kz:деу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " «",
+          "w": false
+        },
+        {
+          "t": "Ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тоқпақты",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "қойғызады",
+          "w": true,
+          "lemmaId": "kz:қойғызу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Балалар",
+          "w": true,
+          "lemmaId": "kz:бала"
+        },
+        {
+          "t": " «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": "», «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "әкеліп",
+          "w": true,
+          "lemmaId": "kz:әкелу"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "береді",
+          "w": true,
+          "lemmaId": "kz:беру"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Шал",
+          "w": true,
+          "lemmaId": "kz:шал"
+        },
+        {
+          "t": " «",
+          "w": false
+        },
+        {
+          "t": "Піс",
+          "w": true,
+          "lemmaId": "kz:піс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "қазанды",
+          "w": true,
+          "lemmaId": "kz:қазан"
+        },
+        {
+          "t": "», «",
+          "w": false
+        },
+        {
+          "t": "Құс",
+          "w": true,
+          "lemmaId": "kz:құс"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "есекті",
+          "w": true,
+          "lemmaId": "kz:есек"
+        },
+        {
+          "t": "», «",
+          "w": false
+        },
+        {
+          "t": "Ұр",
+          "w": true,
+          "lemmaId": "kz:ұру"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "тоқпақты",
+          "w": true,
+          "lemmaId": "kz:тоқпақ"
+        },
+        {
+          "t": "» ",
+          "w": false
+        },
+        {
+          "t": "алып",
+          "w": true,
+          "lemmaId": "kz:алу"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "үйіне",
+          "w": true,
+          "lemmaId": "kz:үй"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "келеді",
+          "w": true,
+          "lemmaId": "kz:келу"
+        },
+        {
+          "t": ". ",
+          "w": false
+        },
+        {
+          "t": "Сөйтіп",
+          "w": true,
+          "lemmaId": "kz:сөйтіп"
+        },
+        {
+          "t": ", ",
+          "w": false
+        },
+        {
+          "t": "мұратына",
+          "w": true,
+          "lemmaId": "kz:мұрат"
+        },
+        {
+          "t": " ",
+          "w": false
+        },
+        {
+          "t": "жетеді",
+          "w": true,
+          "lemmaId": "kz:жету"
+        },
+        {
+          "t": ".",
+          "w": false
+        }
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "kz-ur-toqpaq-u0",
+      "para": 0,
+      "from": 0,
+      "to": 4,
+      "lemmaId": "kz:бұрынғы өткен заманда"
+    },
+    {
+      "id": "kz-ur-toqpaq-u1",
+      "para": 23,
+      "from": 53,
+      "to": 55,
+      "lemmaId": "kz:мұратына жету"
+    }
+  ],
+  "hidden": [
+    {
+      "id": "kz-ur-toqpaq-h0",
+      "para": 0,
+      "after": 54,
+      "icon": "🪶",
+      "nameKk": "қаз"
+    },
+    {
+      "id": "kz-ur-toqpaq-h1",
+      "para": 2,
+      "after": 43,
+      "icon": "🐫",
+      "nameKk": "түйе"
+    },
+    {
+      "id": "kz-ur-toqpaq-h2",
+      "para": 9,
+      "after": 57,
+      "icon": "🎲",
+      "nameKk": "асық"
+    },
+    {
+      "id": "kz-ur-toqpaq-h3",
+      "para": 12,
+      "after": 59,
+      "icon": "🍲",
+      "nameKk": "қазан"
+    }
+  ],
+  "secrets": [
+    {
+      "id": "kz-ur-toqpaq-s0",
+      "para": 21,
+      "after": 23,
+      "toSlug": "uz-ur-tuqmoq"
+    },
+    {
+      "id": "kz-ur-toqpaq-s1",
+      "para": 12,
+      "after": 25,
+      "toSlug": "kz-tazsha-bala"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "kz-ur-toqpaq-q0",
+      "q": "«Тоқпақ» сөзі қазақ тілінде нені білдіреді?",
+      "options": [
+        "ағаш таяқ",
+        "үлкен қазан",
+        "алтын құс",
+        "қойдың баласы"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "kz-ur-toqpaq-q1",
+      "q": "Ертегідегі «қазан» сөзі қазақ тілінде не?",
+      "options": [
+        "тамақ пісіретін ыдыс",
+        "ат",
+        "үй",
+        "киім"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "kz-ur-toqpaq-q2",
+      "q": "«Түйе» мен «есек» сөздері қазақ тілінде нені білдіреді?",
+      "options": [
+        "екі түрлі мал",
+        "екі түрлі құс",
+        "екі түрлі ағаш",
+        "екі түрлі тамақ"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "kz-ur-toqpaq-q3",
+      "q": "Балалар шалдың қазанын не істеді?",
+      "options": [
+        "айырбастап, басқа қазан қойды",
+        "үйге алып қайтты",
+        "суға салып жуды"
+      ],
+      "answer": 0
+    }
+  ],
+  "know": []
+}

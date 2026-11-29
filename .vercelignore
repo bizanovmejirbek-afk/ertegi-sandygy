@@ -1,14 +1,16 @@
-# Not needed on Vercel: only content/tales, content/glossary.json, src/ and public/ are.
-.env*
-content/.llm-cache/
-content/draft/
-content/review/
-content/raw/
+# Never upload secrets or local work files to Vercel
+.env
+.env.*
+!.env.example
+node_modules
+.next
+.superpowers
+.worktrees
+.claude
+content/draft
+content/review
+content/raw
+content/.llm-cache
 *.docx
-docs/
-tests/
-.superpowers/
-node_modules/
-.next/
-test-results/
-playwright-report/
+test-results
+playwright-report
