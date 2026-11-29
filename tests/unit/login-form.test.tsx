@@ -84,8 +84,15 @@ describe("LoginForm", () => {
     expect(push).toHaveBeenCalledTimes(1);
   });
 
-  it("goes home when only the post-test is due, or the check fails", async () => {
+  it("goes to /test when the post-test is due", async () => {
     replies["/api/test"] = { body: { due: "post", version: "v1", questions: [], token: "t" } };
+    await toNameStep();
+    click("Сақтау");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/test"));
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes home when no test is due, or the check fails", async () => {
     await toNameStep();
     click("Сақтау");
     await waitFor(() => expect(push).toHaveBeenCalledWith("/"));

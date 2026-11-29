@@ -1,16 +1,21 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { badgeTitle } from "@/content/badges";
 import { PointsToast } from "./PointsToast";
 
 /** Shown for a 400 / 5xx / network error: never the server's raw message. */
 export const SOMETHING_WRONG = "Бір нәрсе дұрыс болмады. Қайталап көр.";
 export const LOGIN_LINE = "Ұпай жинау үшін сыныпқа кір.";
+/** The game routes answer 409 with this line while the pre-test is due. */
+export const TEST_FIRST_LINE = "Алдымен тестті тапсыр.";
 
 export type NextTale = { slug: string; title: string };
-type Status = "loading" | "off" | "out" | "in";
-type QuizState = { id: string; firstCorrect: boolean };
+/** "pre": logged in, but the pre-test is due, so the game is closed (reading stays). */
+type Status = "loading" | "off" | "out" | "pre" | "in";
+/** An answered question; rightIndex comes from the server (the page has no answer key). */
+type QuizState = { id: string; firstCorrect: boolean; rightIndex: number };
 
 /** Shape the award routes share. */
 export type Award = { points: number; total: number; badges: string[]; message?: string };
@@ -60,7 +65,8 @@ const TOAST_MS = 3000;
 /**
  * Client game layer for a static tale page: asks /api/men once. Logged out (or class section
  * off) it renders its children only, so the page stays as it was. Logged in it starts the reading
- * timer on the server and loads this tale's finds, answers and the chest.
+ * timer on the server and loads this tale's finds, answers and the chest. While the pre-test is
+ * due it shows «Алдымен тестті тапсыр.» with a link to /test instead of the game.
  */
 export function GameProvider({ slug, secrets, next, secretTargets, children }: Props) {
   const [status, setStatus] = useState<Status>("loading");
@@ -91,6 +97,10 @@ export function GameProvider({ slug, secrets, next, secretTargets, children }: P
         if (!live) return;
         if (res.status === 401) return setStatus("out");
         if (res.status !== 200) return setStatus("off");
+        const me = (await res.json().catch(() => null)) as { testDue?: unknown } | null;
+        if (!live) return;
+        // The pre-test comes first (spec §7): no timer, no markers, no chest until it is taken.
+        if (me?.testDue === "pre") return setStatus("pre");
         // Markers show only once the server has started the timer: a find before that would be a 409.
         await fetch("/api/oqu/bastau", {
           method: "POST",
@@ -183,6 +193,17 @@ export function GameProvider({ slug, secrets, next, secretTargets, children }: P
 
   return (
     <GameContext.Provider value={value}>
+      {status === "pre" && (
+        <p className="mt-0 mb-5 rounded-xl border border-gold/40 bg-paper px-4 py-3 font-ui text-[16px] font-bold text-ink">
+          {`${TEST_FIRST_LINE} `}
+          <Link
+            href="/test"
+            className="inline-flex min-h-11 items-center rounded-md font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            Тестке өту →
+          </Link>
+        </p>
+      )}
       {children}
       <PointsToast lines={toast.lines} />
     </GameContext.Provider>

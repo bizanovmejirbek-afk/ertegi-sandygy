@@ -90,7 +90,8 @@ export default async function TalePage({ params }: Props) {
               hidden={tale.hidden}
               secrets={secrets}
             />
-            <EndOfTale quiz={tale.quiz} />
+            {/* No answer key in the static HTML: the server sends rightIndex once a question is answered. */}
+            <EndOfTale quiz={tale.quiz.map(({ id, q, options }) => ({ id, q, options }))} />
           </GameProvider>
 
           {tale.collectorNote && <p className="mt-8 mb-0 text-[13px] text-muted">{tale.collectorNote}</p>}

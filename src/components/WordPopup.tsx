@@ -217,8 +217,9 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
           </div>
         </>
       )}
-      {/* Logged-in readers only (renders nothing outside the reader's GameProvider). */}
-      {entry && (
+      {/* Logged-in readers only (renders nothing outside the reader's GameProvider); verified words
+          only, so unchecked AI text never becomes a «right answer» in the chest game. */}
+      {verified && entry && (
         <div className="mt-3 empty:hidden">
           <ChestButton lemmaId={entry.id} />
         </div>

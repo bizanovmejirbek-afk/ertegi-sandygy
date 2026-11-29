@@ -64,6 +64,7 @@ describe("TestRunner", () => {
     fireEvent.click(next());
 
     expect(await screen.findByText("Рақмет! Тест аяқталды.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ертегілерге →" }).getAttribute("href")).toBe("/");
     expect(posts()).toHaveLength(1);
     expect(JSON.parse(String(posts()[0][1]!.body))).toEqual({ kind: "pre", token: "tok.sig", choices: [1, 0, 3] });
     // no score anywhere

@@ -66,6 +66,20 @@ describe("StudentBadge", () => {
     expect((await screen.findByTestId("student-badge")).textContent).toBe("5Б-05 · Шығу");
   });
 
+  it("«Тест» links to /test while a test is due (pre or post), not otherwise", async () => {
+    sessionStorage.setItem("es_checked", "1");
+    for (const due of ["pre", "post"]) {
+      men = { status: 200, body: { label: "5Б-02", testDue: due } };
+      render(<StudentBadge />);
+      expect((await screen.findByRole("link", { name: "Тест" })).getAttribute("href")).toBe("/test");
+      cleanup();
+    }
+    men = { status: 200, body: { label: "5Б-02", testDue: null } };
+    render(<StudentBadge />);
+    await screen.findByTestId("student-badge");
+    expect(screen.queryByRole("link", { name: "Тест" })).toBeNull();
+  });
+
   it("401 clears a leftover name (tab closed, session ran out on the server)", async () => {
     men = { status: 401, body: {} };
     localStorage.setItem("es_name", AIGERIM);

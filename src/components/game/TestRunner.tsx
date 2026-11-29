@@ -92,7 +92,19 @@ export function TestRunner() {
   if (state.s === "none") return <p className="mt-6 font-ui text-[17px] text-ink">{NOTHING_DUE}</p>;
   if (state.s === "error") return <p className="mt-6 font-ui text-[17px] font-bold text-kg">{SOMETHING_WRONG}</p>;
   if (state.s === "done") {
-    return <p className="mt-6 font-tale text-[24px] font-bold text-ink">{THANKS}</p>;
+    return (
+      <>
+        <p className="mt-6 font-tale text-[24px] font-bold text-ink">{THANKS}</p>
+        <p className="mt-4 mb-0">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-md py-1 font-ui text-[17px] font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            Ертегілерге →
+          </Link>
+        </p>
+      </>
+    );
   }
 
   const { questions, kind, token } = state;

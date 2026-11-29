@@ -29,12 +29,13 @@ async function lookup(code: string): Promise<{ ok: true; cls: Cls } | { ok: fals
   }
 }
 
-/** True when GET /api/test says the pre-test is due; any failure means «go home». */
-async function preTestDue(): Promise<boolean> {
+/** True when GET /api/test says a pre- or post-test is due; any failure means «go home». */
+async function testDueNow(): Promise<boolean> {
   try {
     const res = await fetch("/api/test");
     if (!res.ok) return false;
-    return ((await res.json()) as { due?: unknown }).due === "pre";
+    const due = ((await res.json()) as { due?: unknown }).due;
+    return due === "pre" || due === "post";
   } catch {
     return false;
   }
@@ -146,9 +147,9 @@ export function LoginForm() {
     if (n && loggedLabel) savedName.set(loggedLabel, n);
     else savedName.clear();
     announceSession();
-    // The pre-test is required on the first login (spec §7): go there when it is due.
+    // The pre-test is required on the first login (spec §7); the post-test once the teacher opens it.
     setBusy(true);
-    router.push((await preTestDue()) ? "/test" : "/");
+    router.push((await testDueNow()) ? "/test" : "/");
   };
 
   const label = cls ? studentLabel(cls.name, number) : null;

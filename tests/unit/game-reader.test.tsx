@@ -15,12 +15,20 @@ const para = (text: string, link?: (w: string) => string | undefined): Paragraph
   }),
 });
 
-const paragraphs = [para("Бір шал мен кемпір болыпты.", (w) => (w === "шал" ? "kz:шал" : undefined)), para("Шал тұзақ құрыпты.")];
+const paragraphs = [
+  para("Бір шал мен кемпір болыпты.", (w) => (w === "шал" ? "kz:шал" : w === "кемпір" ? "kz:кемпір" : undefined)),
+  para("Шал тұзақ құрыпты."),
+];
 const short = [para("Қысқаша: бір шал болыпты.")];
 const glossary: Glossary = {
   "kz:шал": {
     id: "kz:шал", lemma: "шал", people: "kz", kind: "word", kk: "шал", uz: "чол", tt: "", kg: "чал",
     meaningKk: "Қарт ер адам.", cognate: true, key: true, verified: true,
+  },
+  // Not checked by the team: the page gets only its kk (see publicEntry).
+  "kz:кемпір": {
+    id: "kz:кемпір", lemma: "кемпір", people: "kz", kind: "word", kk: "кемпір", uz: "", tt: "", kg: "",
+    meaningKk: "", cognate: false, key: false, verified: false,
   },
 };
 // Token 2 of paragraph 0 is «шал» (0 «Бір», 1 « », 2 «шал»).
@@ -72,7 +80,8 @@ function Reader({ withShort = false }: { withShort?: boolean }) {
         hidden={hidden}
         secrets={secrets}
       />
-      <EndOfTale quiz={quiz} />
+      {/* As on the tale page: the answer key stays out of the static HTML. */}
+      <EndOfTale quiz={quiz.map(({ answer: _answer, ...q }) => q)} />
     </GameProvider>
   );
 }
@@ -238,12 +247,20 @@ describe("end of tale", () => {
     fireEvent.click(await ready());
     await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Ертегіні соңына дейін оқы."));
     expect(screen.getByRole("button", { name: "Оқып болдым" })).toBeTruthy();
+    // The questions open only once the tale is read to the end.
+    expect(screen.queryByRole("group", { name: "Сұрақ 1/2" })).toBeNull();
   });
 
   it("questions answered earlier show as answered", async () => {
     oqu = {
       status: 200,
-      body: { started: true, readDone: true, finds: [], quiz: [{ id: "q1", firstCorrect: true }, { id: "q2", firstCorrect: false }], chest: [] },
+      body: {
+        started: true,
+        readDone: true,
+        finds: [],
+        quiz: [{ id: "q1", firstCorrect: true, rightIndex: 0 }, { id: "q2", firstCorrect: false, rightIndex: 1 }],
+        chest: [],
+      },
     };
     render(<Reader />);
     const q1 = await screen.findByRole("group", { name: "Сұрақ 1/2" });
@@ -254,7 +271,42 @@ describe("end of tale", () => {
   });
 });
 
+describe("pre-test due", () => {
+  it("shows «Алдымен тестті тапсыр.» with «Тестке өту →» instead of the game; reading stays", async () => {
+    men = { status: 200, body: { label: "5Б-02", points: 0, badges: [], testDue: "pre" } };
+    const { container } = render(<Reader />);
+    expect(await screen.findByText("Алдымен тестті тапсыр.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Тестке өту →" }).getAttribute("href")).toBe("/test");
+    expect(screen.queryByRole("button", { name: "қауырсын" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Құпия белгі" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Оқып болдым" })).toBeNull();
+    expect(screen.queryByText("Сөздерді сандықта ойна →")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ұпай жинау үшін сыныпқа кір." })).toBeNull();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+    // The tale and its word popup still work, without the chest button.
+    expect(container.querySelector('[data-p="1"]')!.textContent).toContain("Шал тұзақ құрыпты.");
+    fireEvent.click(container.querySelector<HTMLElement>('[data-p="0"] button[data-i="2"]')!);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByRole("button", { name: /Сандыққа/ })).toBeNull();
+  });
+
+  it("a due post-test does not close the game", async () => {
+    men = { status: 200, body: { label: "5Б-02", points: 0, badges: [], testDue: "post" } };
+    render(<Reader />);
+    await ready();
+    expect(screen.queryByText("Алдымен тестті тапсыр.")).toBeNull();
+  });
+});
+
 describe("word popup chest button", () => {
+  it("an unverified word has no «🧺 Сандыққа»", async () => {
+    const { container } = render(<Reader />);
+    await ready();
+    fireEvent.click(container.querySelector<HTMLElement>('[data-p="0"] button[data-i="6"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "кемпір" });
+    expect(within(dialog).queryByRole("button", { name: /Сандыққа/ })).toBeNull();
+  });
+
   it("«🧺 Сандыққа» posts the lemma and turns into «Сандыққа салынды»", async () => {
     routes["/api/sandyq"] = { status: 200, body: { points: 0, total: 0, badges: [] } };
     const { container } = render(<Reader />);

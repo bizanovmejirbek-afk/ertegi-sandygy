@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { QuizItem } from "@/content/schema";
+
+/** A question as the static page carries it: no answer key (it comes from the server once answered). */
+export type QuizShown = Omit<QuizItem, "answer">;
 import { LOGIN_LINE, useGame, type Award } from "./GameProvider";
 
 const BTN =
@@ -11,16 +14,15 @@ const LINK =
   "inline-flex min-h-11 items-center rounded-md py-1 font-ui text-[17px] font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
- * Under the tale: «Оқып болдым», then the questions, the word-chest link and «Келесі ертегі».
- * Logged out: a quiet line with a link to /kiru (and the next tale).
+ * Under the tale: «Оқып болдым», then (once the server counts the tale as read) the questions,
+ * the word-chest link and «Келесі ертегі». Logged out: a quiet line with a link to /kiru (and the next tale).
  */
-export function EndOfTale({ quiz }: { quiz: QuizItem[] }) {
+export function EndOfTale({ quiz }: { quiz: QuizShown[] }) {
   const game = useGame();
-  const [pressed, setPressed] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!game) return null;
   const { status, next } = game;
-  const showQuiz = status === "in" && (pressed || game.readDone) && quiz.length > 0;
+  const showQuiz = status === "in" && game.readDone && quiz.length > 0;
 
   const finish = async () => {
     if (busy) return;
@@ -28,7 +30,6 @@ export function EndOfTale({ quiz }: { quiz: QuizItem[] }) {
     const r = await game.post<Award>("/api/oqu/bitti", { slug: game.slug });
     setBusy(false);
     if (!r) return;
-    setPressed(true);
     if (r.message) {
       game.award(r, [r.message]);
       return;
@@ -88,14 +89,16 @@ export function EndOfTale({ quiz }: { quiz: QuizItem[] }) {
   );
 }
 
-type Answered = { correct: boolean; choice: number | null };
+type Answered = { correct: boolean; choice: number | null; rightIndex: number };
 
-function Question({ item, n, of }: { item: QuizItem; n: number; of: number }) {
+function Question({ item, n, of }: { item: QuizShown; n: number; of: number }) {
   const game = useGame()!;
   const [mine, setMine] = useState<Answered | null>(null);
   const [busy, setBusy] = useState(false);
   const earlier = game.quiz.find((x) => x.id === item.id);
-  const done: Answered | null = mine ?? (earlier ? { correct: earlier.firstCorrect, choice: null } : null);
+  const done: Answered | null =
+    mine ?? (earlier ? { correct: earlier.firstCorrect, choice: null, rightIndex: earlier.rightIndex } : null);
+  const rightText = done ? item.options[done.rightIndex] : undefined;
   const titleId = `quiz-${item.id}`;
 
   const answer = async (choice: number) => {
@@ -108,8 +111,8 @@ function Question({ item, n, of }: { item: QuizItem; n: number; of: number }) {
     });
     setBusy(false);
     if (!r) return;
-    setMine({ correct: r.correct, choice });
-    game.markAnswered({ id: item.id, firstCorrect: r.correct });
+    setMine({ correct: r.correct, choice, rightIndex: r.rightIndex });
+    game.markAnswered({ id: item.id, firstCorrect: r.correct, rightIndex: r.rightIndex });
     if (r.points > 0 || r.badges.length) game.award(r, r.points > 0 ? [`+${r.points} ұпай!`] : []);
   };
 
@@ -121,7 +124,7 @@ function Question({ item, n, of }: { item: QuizItem; n: number; of: number }) {
       <p className="mt-1 mb-3 font-tale text-[19px] leading-snug font-bold">{item.q}</p>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {item.options.map((o, i) => {
-          const right = done && i === item.answer;
+          const right = done && i === done.rightIndex;
           const wrongPick = done && done.choice === i && !done.correct;
           return (
             <button
@@ -144,7 +147,7 @@ function Question({ item, n, of }: { item: QuizItem; n: number; of: number }) {
       </div>
       {done && (
         <p className={`mt-3 mb-0 text-[16px] font-extrabold ${done.correct ? "text-tt" : "text-kg"}`}>
-          {done.correct ? "Дұрыс!" : `Дұрыс жауап: ${item.options[item.answer]}`}
+          {done.correct ? "Дұрыс!" : rightText !== undefined ? `Дұрыс жауап: ${rightText}` : null}
         </p>
       )}
     </div>

@@ -5,7 +5,11 @@ import Link from "next/link";
 import { WhoAreYou } from "./WhoAreYou";
 import { KEYS, SESSION_EVENT, local, savedName, session } from "./student-storage";
 
-type State = { kind: "loading" } | { kind: "off" } | { kind: "out" } | { kind: "in"; label: string; name: string | null };
+type State =
+  | { kind: "loading" }
+  | { kind: "off" }
+  | { kind: "out" }
+  | { kind: "in"; label: string; name: string | null; testDue: boolean };
 
 /** Client idle timer, same 30 minutes as the server cookie. */
 const IDLE_MS = 30 * 60_000;
@@ -33,9 +37,11 @@ export function StudentBadge() {
       const res = await fetch("/api/men", { cache: "no-store" });
       if (mine !== gen.current) return;
       if (res.status === 200) {
-        const { label } = (await res.json()) as { label: string };
+        const { label, testDue } = (await res.json()) as { label: string; testDue?: unknown };
         if (mine !== gen.current) return;
-        setState({ kind: "in", label, name: savedName.get(label) });
+        // «Тест» while a pre- or post-test is due (same rule as /api/test).
+        const due = testDue === "pre" || testDue === "post";
+        setState({ kind: "in", label, name: savedName.get(label), testDue: due });
         setAsk(session.get(KEYS.checked) !== "1");
       } else if (res.status === 401) {
         // The session ran out (tab closed, idle on the server): the name must not wait for the next child.
@@ -102,6 +108,11 @@ export function StudentBadge() {
   const who = state.name && !ask ? `${state.name} (${state.label})` : state.label;
   return (
     <>
+      {state.testDue && (
+        <Link href="/test" className={`${LINK} font-extrabold text-kz`}>
+          Тест
+        </Link>
+      )}
       <Link href="/sandyq" className={LINK}>
         Сандық
       </Link>
