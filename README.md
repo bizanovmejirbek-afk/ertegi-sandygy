@@ -141,6 +141,8 @@ npx playwright test
 2. Жоба баптауларынан (Project Settings -> API) үш мәнді көшіріңіз: URL, publishable key, secret key.
    `.env.example` файлын `.env` деп көшіріп, мәндерді жазыңыз:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
+   Сайттың мекенжайын `NEXT_PUBLIC_SITE_URL` қатарына жазыңыз (мысалы `http://localhost:3000`). Жұмыс
+   сайтында бұл міндетті: шақыру хатындағы сілтеме осыдан жасалады.
 3. `SESSION_SECRET` жасаңыз (PowerShell):
    ```
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -155,11 +157,38 @@ npx playwright test
    npx supabase db push
    ```
 6. Supabase панелінде Authentication -> URL Configuration бөлімінде Site URL өрісіне сайттың мекенжайын
-   жазыңыз (жергілікті жұмыс үшін `http://localhost:3000`).
-7. Бәрін тексеріңіз (PowerShell):
+   жазыңыз (жергілікті жұмыс үшін `http://localhost:3000`). Сол бөлімдегі Redirect URLs тізіміне
+   `<сайт мекенжайы>/auth/confirm**` қосыңыз (мысалы `http://localhost:3000/auth/confirm**`).
+7. Authentication -> Email Templates -> «Invite user» үлгісінде сілтеме мына түрде болсын:
+   ```
+   {{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite
+   ```
+8. Бәрін тексеріңіз (PowerShell):
    ```
    npm run db:check
    ```
+
+### Бірінші әкімші
+
+Өзіңіздің e-mail мекенжайыңызды `ADMIN_EMAILS` қатарына жазыңыз. Содан кейін Supabase панелінде
+Authentication -> Users -> Invite user арқылы өзіңізді бір рет шақырыңыз. Поштаңызды ашып, сілтемеге
+басыңыз да, құпия сөз қойыңыз. Енді `/mugalim/kiru` бетінде кіре аласыз. Кейінгі мұғалімдерді `/admin`
+бетінен шақырасыз.
+
+### Мұғалім қалай қолданады
+
+1. Мұғалім кіріп, сыныпты ашады (мысалы `5Б`) және оқушылардың аттарын жазады.
+2. Аттар тек осы компьютерде сақталады, серверге жіберілмейді.
+3. Тізімді файлға сақтаңыз (мысалы `synyp-5B.json`): аттар жоғалмас үшін.
+4. Карточкаларды басып шығарыңыз. Әр карточкада сынып коды, нөмір және құпия сөз бар.
+5. Балалар `/kiru` бетінде сынып кодын, нөмірін және құпия сөзін жазып кіреді.
+
+### Vercel-де жариялау
+
+Vercel-де Project Settings -> Environment Variables бөлімінде жоғарыдағы барлық мәнді қосыңыз:
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
+`SESSION_SECRET`, `ADMIN_EMAILS`, `NEXT_PUBLIC_SITE_URL`. Құпия кілтті ешқашан `NEXT_PUBLIC_` деп
+атамаңыз.
 
 Құпия кілт пен `SESSION_SECRET` тек серверге арналған: оларды ешқашан `NEXT_PUBLIC_` деп атамаңыз және
 GitHub-қа жүктемеңіз.
