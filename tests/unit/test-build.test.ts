@@ -130,6 +130,28 @@ describe("buildTest", () => {
     for (const q of t.questions) for (const w of [word(q.text), ...q.options]) expect(w).not.toMatch(/[\s-]/);
   });
 
+  it("no distractor starts with the answer or is the start of it («жеңге» / «жеңгелік»)", () => {
+    // Crowd every answer's first-letter tier with longer and shorter forms of the answer itself.
+    const extra = t.questions.flatMap((q) => {
+      const a = q.options[q.answer];
+      const forms = ["лік", "лер", "лар", "шы", "сыз", "ғы"].map((s) => a + s);
+      if ([...a].length > 2) forms.push(a.slice(0, -1));
+      const people = /Қазақша/.test(q.text) ? (/өзбекше/.test(q.text) ? "uz" : /татарша/.test(q.text) ? "tt" : "kg") : "kz";
+      return forms.map((f) => e(people, f, people === "kz" ? f : `${f}қ`, { key: false }));
+    });
+    const crowded = buildTest({ ...GLOSSARY, ...Object.fromEntries(extra.map((x) => [x.id, x])) }, "v1");
+    let checked = 0;
+    for (const q of crowded.questions) {
+      const a = norm(q.options[q.answer]);
+      for (const [i, o] of q.options.entries()) {
+        if (i === q.answer) continue;
+        checked++;
+        expect(norm(o).startsWith(a) || a.startsWith(norm(o)), `${q.id}: «${o}» vs «${a}»`).toBe(false);
+      }
+    }
+    expect(checked).toBe(36);
+  });
+
   it("distractors prefer the answer's first letter", () => {
     let shared = 0;
     let total = 0;

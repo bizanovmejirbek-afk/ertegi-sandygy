@@ -119,6 +119,8 @@ const letters = (s: string) => [...s.trim()].length;
 /**
  * The right answer plus 3 distinct distractors from `pool`: first words sharing the answer's first
  * letter, then words of similar length (±2 letters), then any (each tier seeded), in a seeded order.
+ * A word that starts with the answer or is the start of it («жеңге» / «жеңгелік») is never a
+ * distractor: a child could not tell which one is meant.
  */
 function options(right: string, pool: string[], seed: string): { options: string[]; answer: number } {
   const rand = rng(hash(seed));
@@ -135,6 +137,7 @@ function options(right: string, pool: string[], seed: string): { options: string
     for (const w of shuffle(tier, rand)) {
       if (wrong.length === OPTION_COUNT - 1) break;
       if (seen.has(norm(w))) continue;
+      if (norm(w).startsWith(norm(r)) || norm(r).startsWith(norm(w))) continue;
       seen.add(norm(w));
       wrong.push(w);
     }
