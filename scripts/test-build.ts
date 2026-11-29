@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -69,14 +70,22 @@ const isWord = (e: GlossaryEntry) => e.verified && e.kind === "word" && plain(e.
 /** A word the test may ask: its Kazakh equivalent is not the same word. */
 const usable = (e: GlossaryEntry) => isWord(e) && norm(e.lemma) !== norm(e.kk);
 
-/** The 12 entries: per people cognates first, then by id; a people short of 4 is filled from the others in turn. */
+/** sha256(id) in hex: a fixed order that spreads over the vocabulary (not the start of the alphabet). */
+const spread = (id: string) => createHash("sha256").update(id).digest("hex");
+
+/**
+ * The 12 entries: per people cognates first, then by sha256(id); a people short of 4 is filled from
+ * the others in turn.
+ */
 function pick(entries: GlossaryEntry[]): GlossaryEntry[] {
   const ranked = new Map(
     TARGETS.map((p) => [
       p,
       entries
         .filter((e) => e.people === p && e.key && usable(e))
-        .sort((a, b) => Number(b.cognate) - Number(a.cognate) || byCode(a.id, b.id)),
+        .map((e) => ({ e, h: spread(e.id) }))
+        .sort((a, b) => Number(b.e.cognate) - Number(a.e.cognate) || byCode(a.h, b.h) || byCode(a.e.id, b.e.id))
+        .map((x) => x.e),
     ]),
   );
   const chosen = TARGETS.flatMap((p) => ranked.get(p)!.slice(0, PER_PEOPLE));

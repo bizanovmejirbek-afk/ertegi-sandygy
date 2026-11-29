@@ -11,7 +11,6 @@ import type { Store } from "./store";
 // No points; the child never gets the score back.
 
 export const ALREADY_TAKEN = "Сен бұл тестті тапсырдың.";
-export const NOTHING_DUE = "Қазір тапсыратын тест жоқ.";
 /** A shuffle is valid for 2 hours after GET. */
 export const TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
 
@@ -108,7 +107,7 @@ export async function testGetHandler(store: Store | null, req: Request, now: Dat
 export async function testPostHandler(store: Store | null, req: Request, now: Date, deps: TestDeps) {
   const g = await guardPost(store, req, now, deps, PostBody);
   if (!g.ok) return g.res;
-  const { studentId, classId } = g.student;
+  const { studentId } = g.student;
   const { kind, token, choices } = g.body;
   const { version, questions } = deps.test;
 
@@ -139,9 +138,8 @@ export async function testPostHandler(store: Store | null, req: Request, now: Da
 
   const tests = await store!.testsOf(studentId);
   if (tests.some((t) => t.kind === kind && t.testVersion === version)) return json({ message: ALREADY_TAKEN }, 409);
-  if (kind === "post" && (await dueFor(store!, studentId, classId, version)) !== "post") {
-    return json({ message: NOTHING_DUE }, 409);
-  }
+  // A valid post token was issued while the post-test was due: it is accepted even if the teacher
+  // closed the post-test during the attempt, so a child's answers are never lost.
   const score = answers.filter((a, i) => a === questions[i].answer).length;
   if (!(await store!.saveTest(studentId, kind, version, answers, score, questions.length))) {
     return json({ message: ALREADY_TAKEN }, 409);

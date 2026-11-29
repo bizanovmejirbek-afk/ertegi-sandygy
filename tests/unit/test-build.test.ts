@@ -47,6 +47,9 @@ const LIST: GlossaryEntry[] = [
   e("kg", "бөрү", "қасқыр", { key: false }),
   e("kz", "бүркіт", "бүркіт"),
   e("kz", "қараторғай", "қараторғай", { key: false }),
+  // uz cognates that come first by id but last by sha256(id): the order must not be alphabetical.
+  e("uz", "баланд", "биік"),
+  e("uz", "бош", "бас"),
 ];
 const GLOSSARY: Glossary = Object.fromEntries(LIST.map((x) => [x.id, x]));
 const norm = (s: string) => s.trim().toLowerCase();
@@ -74,23 +77,25 @@ describe("buildTest", () => {
     expect(buildTest(reversed, "v1")).toEqual(t);
   });
 
-  it("4 per people, cognates first by id, only key + verified + word entries whose word differs from kk", () => {
+  it("4 per people, cognates first in sha256(id) order, only key + verified + word entries whose word differs from kk", () => {
     const uz = t.questions.slice(0, 4).map((q) => word(q.text));
-    // uz cognates by id: келмоқ, лайлак, сув, тулки; бўри and дўст (not cognates) wait. Question 2 is
-    // kind 2, so its starred word is the Kazakh «лайлақ».
-    expect(uz).toEqual(["келмоқ", "лайлақ", "сув", "тулки"]);
+    // uz cognates by sha256(id): сув 5a8c…, тулки 79c2…, келмоқ b137…, лайлак d592…, баланд e849…, бош f52d….
+    // Question 2 is kind 2, so its starred word is the Kazakh «түлкі».
+    expect(uz).toEqual(["сув", "түлкі", "келмоқ", "лайлак"]);
+    const lemmas = t.questions.slice(0, 4).map((q) => q.options[q.answer]);
+    expect(lemmas).toEqual(["су", "тулки", "келу", "лайлақ"]);
     const all = t.questions.map((q) => word(q.text));
     for (const w of ["нон", "ош", "тоғ", "сўз", "су", "тау"]) expect(all).not.toContain(w);
   });
 
   it("question kinds and their exact Kazakh text", () => {
     const [q1, q2, q3] = t.questions;
-    expect(q1.text).toBe("Өзбекше *келмоқ* қазақша қалай?");
-    expect(q1.options[q1.answer]).toBe("келу");
-    expect(q2.text).toBe("Қазақша *лайлақ* өзбекше қалай?");
-    expect(q2.options[q2.answer]).toBe("лайлак");
-    expect(q3.text).toBe("Өзбекше *сув* қай қазақ сөзіне ұқсас?");
-    expect(q3.options[q3.answer]).toBe("су");
+    expect(q1.text).toBe("Өзбекше *сув* қазақша қалай?");
+    expect(q1.options[q1.answer]).toBe("су");
+    expect(q2.text).toBe("Қазақша *түлкі* өзбекше қалай?");
+    expect(q2.options[q2.answer]).toBe("тулки");
+    expect(q3.text).toBe("Өзбекше *келмоқ* қай қазақ сөзіне ұқсас?");
+    expect(q3.options[q3.answer]).toBe("келу");
     const tt = t.questions.slice(4, 8);
     expect(tt[0].text).toMatch(/^Қазақша \*.+\* татарша қалай\?$/);
     expect(tt[1].text).toMatch(/^Татарша \*.+\* қай қазақ сөзіне ұқсас\?$/);
@@ -114,13 +119,20 @@ describe("buildTest", () => {
     const people = t.questions.map((q) => q.text);
     const kgCount = people.filter((x) => /Қырғызша|қырғызша/.test(x)).length;
     expect(kgCount).toBe(2);
-    // The fill-ins, one from each other people in turn (uz бўри, then tt кеше), after the kg questions;
+    // The fill-ins, one from each other people in turn (uz баланд, then tt кеше), after the kg questions;
     // кеше is not a cognate, so its kind-3 slot becomes kind 1.
     const [a, b] = t.questions.slice(10);
-    expect(a.text).toBe("Қазақша *қасқыр* өзбекше қалай?");
-    expect(a.options[a.answer]).toBe("бўри");
+    expect(a.text).toBe("Қазақша *биік* өзбекше қалай?");
+    expect(a.options[a.answer]).toBe("баланд");
     expect(b.text).toBe("Татарша *кеше* қазақша қалай?");
     expect(b.options[b.answer]).toBe("адам");
+  });
+
+  it("the selection is not simply the alphabetically-first ids", () => {
+    const asked = new Set(t.questions.slice(0, 4).map((q) => q.options[q.answer]));
+    // By id the first uz cognates would be баланд and бош; by sha256(id) they are not among the 4.
+    expect(asked.has("биік") || asked.has("баланд")).toBe(false);
+    expect(asked.has("бас") || asked.has("бош")).toBe(false);
   });
 
   it("names (capital letter) and words with Latin letters are never asked or offered", () => {

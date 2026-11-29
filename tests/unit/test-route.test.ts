@@ -5,7 +5,7 @@ import type { TestFile } from "@/content/test-schema";
 import { createMemoryStore } from "@/synyp/memory-store";
 import { SESSION_COOKIE, signSession } from "@/synyp/session";
 import { LOGIN_FIRST } from "@/synyp/game-handlers";
-import { ALREADY_TAKEN, NOTHING_DUE, testGetHandler, testPostHandler, type TestDeps } from "@/synyp/test-handlers";
+import { ALREADY_TAKEN, testGetHandler, testPostHandler, type TestDeps } from "@/synyp/test-handlers";
 import * as testRoute from "@/app/api/test/route";
 
 const SECRET = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -215,20 +215,19 @@ describe("POST /api/test", () => {
     expect((await send(token)).status).toBe(200);
   });
 
-  it("post: only when due (pre done and the class post-test open)", async () => {
+  it("post: a token issued while open is saved even if the teacher closes the post-test meanwhile", async () => {
     const { store, cookie } = await setup();
     await store.saveTest("s2", "pre", "v1", [0, 1, 2], 3, 3);
     await store.setPostTestOpen("c1", true);
     const g = await open(store, cookie);
     expect(g.due).toBe("post");
     await store.setPostTestOpen("c1", false);
-    const closed = await testPostHandler(store, post({ kind: "post", token: g.token, choices: rightChoices(g) }, { cookie }), T0, deps());
-    expect(closed.status).toBe(409);
-    expect(await closed.json()).toEqual({ message: NOTHING_DUE });
-    await store.setPostTestOpen("c1", true);
-    const ok = await testPostHandler(store, post({ kind: "post", token: g.token, choices: rightChoices(g) }, { cookie }), T0, deps());
+    const ok = await testPostHandler(store, post({ kind: "post", token: g.token, choices: rightChoices(g) }, { cookie }), at(30 * MIN), deps());
     expect(ok.status).toBe(200);
-    expect((await store.testsOf("s2")).map((t) => t.kind)).toEqual(["post", "pre"]);
+    expect(await ok.json()).toEqual({ ok: true });
+    expect((await store.testsOf("s2")).map((t) => [t.kind, t.score])).toEqual([["post", 3], ["pre", 3]]);
+    // but no new post-test is dealt while it is closed
+    expect(await open(store, cookie)).toEqual({ due: null, version: "v1" });
   });
 
   it("the route answers 503 when the class section is not configured", async () => {
