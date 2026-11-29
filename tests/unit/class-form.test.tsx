@@ -53,6 +53,17 @@ describe("ClassForm", () => {
     expect(r.saveRoster.mock.invocationCallOrder[0]).toBeLessThan(push.mock.invocationCallOrder[0]);
   });
 
+  it("stays busy after creating, so a second click cannot open a second class", async () => {
+    a.createClassAction.mockResolvedValue(CREATED);
+    render(<ClassForm />);
+    fill("5Б", "2");
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const btn = screen.getByRole("button", { name: "Сынып ашу" }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    fireEvent.click(btn);
+    expect(a.createClassAction).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the action's error", async () => {
     a.createClassAction.mockResolvedValue({ error: "Сынып аты 1–10 таңба, оқушылар саны 1–40 болуы керек." });
     render(<ClassForm />);

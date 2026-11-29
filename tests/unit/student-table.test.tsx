@@ -102,11 +102,54 @@ describe("StudentTable", () => {
     expect(within(rows()[0]).getByText("бота-47")).toBeTruthy();
   });
 
-  it("an IndexedDB failure shows the message and keeps the table", async () => {
+  it("an IndexedDB failure shows the message, keeps the table and never writes", async () => {
     r.loadRoster.mockRejectedValue(new Error("private mode"));
     render(<StudentTable {...PROPS} />);
     expect((await screen.findByRole("alert")).textContent).toBe(NO_STORAGE);
     expect(rows()).toHaveLength(3);
+    const input = screen.getByLabelText("5Б-01 — аты") as HTMLInputElement;
+    expect(input.disabled).toBe(true);
+    for (const b of screen.getAllByRole("button", { name: "Құпия сөзді жаңарту" })) {
+      expect((b as HTMLButtonElement).disabled).toBe(true);
+    }
+    for (const name of ["Тізімді файлдан жүктеу", "Тізімді файлға сақтау"]) {
+      expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
+    fireEvent.change(input, { target: { value: "Айдар" } });
+    fireEvent.blur(input);
+    fireEvent.click(screen.getAllByRole("button", { name: "Құпия сөзді жаңарту" })[0]);
+    await new Promise((res) => setTimeout(res, 700)); // past the save debounce
+    expect(r.saveRoster).not.toHaveBeenCalled();
+    expect(a.resetSecretAction).not.toHaveBeenCalled();
+  });
+
+  it("while the stored list is loading nothing can be changed", async () => {
+    let finish!: (v: Roster | null) => void;
+    r.loadRoster.mockReturnValue(new Promise((res) => (finish = res)));
+    render(<StudentTable {...PROPS} />);
+    const resetBtn = within(rows()[0]).getByRole("button", { name: "Құпия сөзді жаңарту" }) as HTMLButtonElement;
+    expect(resetBtn.disabled).toBe(true);
+    expect((screen.getByLabelText("5Б-01 — аты") as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Тізімді файлдан жүктеу" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(resetBtn);
+    expect(a.resetSecretAction).not.toHaveBeenCalled();
+    finish(roster());
+    expect(await screen.findByDisplayValue("Айдар Н.")).toBeTruthy();
+    expect(resetBtn.disabled).toBe(false);
+    expect(r.saveRoster).not.toHaveBeenCalled();
+  });
+
+  it("with no stored list, typing a name starts a fresh roster for this class", async () => {
+    r.loadRoster.mockResolvedValue(null);
+    render(<StudentTable {...PROPS} />);
+    await screen.findByText(MISSING);
+    const input = screen.getByLabelText("5Б-02 — аты");
+    fireEvent.change(input, { target: { value: "Дана" } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(r.saveRoster).toHaveBeenCalledTimes(1));
+    expect(lastSaved()).toMatchObject({
+      classId: "c1", className: "5Б", code: "ALMA-5B", names: { 2: "Дана" }, secrets: {},
+    });
   });
 
   it("a failing save shows the storage message", async () => {

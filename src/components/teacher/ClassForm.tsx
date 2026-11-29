@@ -25,10 +25,12 @@ export function ClassForm() {
     if (busy) return;
     setBusy(true);
     setError(null);
+    // busy stays true after a class is created: a second click must not open a second class.
     try {
       const res = await createClassAction(name, Number(count));
       if ("error" in res) {
         setError(res.error);
+        setBusy(false);
         return;
       }
       const className = name.trim();
@@ -46,7 +48,6 @@ export function ClassForm() {
       router.push(`/mugalim/${res.classId}`);
     } catch {
       setError(NETWORK_ERROR);
-    } finally {
       setBusy(false);
     }
   };

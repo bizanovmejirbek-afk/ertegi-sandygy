@@ -38,12 +38,15 @@ function readText(file: File): Promise<string> {
 /** Class page table: labels from the server, names and plain secrets from this browser's roster only. */
 export function StudentTable({ classId, className, code, students }: Props) {
   const [roster, setRosterState] = useState<Roster | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [storageFailed, setStorageFailed] = useState(false);
+  /** loading → ready (stored copy read, maybe null) or failed. Nothing is written unless ready. */
+  const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
+  /** A save after a good load failed (quota, private mode…). */
+  const [saveFailed, setSaveFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const rosterRef = useRef<Roster | null>(null);
+  const readyRef = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirty = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -60,6 +63,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
 
   /** Saves the roster to IndexedDB; a failure shows the storage message and never throws. */
   const persist = useCallback(async (next: Roster) => {
+    if (!readyRef.current) return; // second guard: the controls are disabled too
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     dirty.current = false;
@@ -69,7 +73,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
     try {
       await saveRoster(next);
     } catch {
-      setStorageFailed(true);
+      setSaveFailed(true);
     }
   }, []);
 
@@ -83,11 +87,13 @@ export function StudentTable({ classId, className, code, students }: Props) {
     let live = true;
     loadRoster(classId)
       .then((r) => {
-        // An import or reset that finished first wins over the stored copy.
-        if (live && r && !rosterRef.current) setRoster(r);
+        if (!live) return;
+        if (r) setRoster(r);
+        readyRef.current = true;
+        setLoad("ready");
       })
-      .catch(() => live && setStorageFailed(true))
-      .finally(() => live && setLoaded(true));
+      // Never write over a stored copy we could not read: the names exist nowhere else.
+      .catch(() => live && setLoad("failed"));
     return () => {
       live = false;
     };
@@ -108,6 +114,8 @@ export function StudentTable({ classId, className, code, students }: Props) {
   };
 
   const reset = async (s: { id: string; number: number }) => {
+    // The new secret must be savable before the server forgets the old one.
+    if (!readyRef.current) return;
     setBusy(s.id);
     setError(null);
     setNotice(null);
@@ -172,7 +180,8 @@ export function StudentTable({ classId, className, code, students }: Props) {
     }
   };
 
-  const missing = loaded && !storageFailed && roster === null;
+  const ready = load === "ready";
+  const missing = ready && roster === null;
   const backup = roster !== null && needsBackup(roster, new Date());
 
   return (
@@ -182,7 +191,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
         <p className="mt-1 font-ui text-4xl font-extrabold tracking-wider text-ink sm:text-5xl">{code}</p>
       </div>
 
-      {storageFailed && (
+      {(load === "failed" || saveFailed) && (
         <p role="alert" className={ALERT}>
           {NO_STORAGE}
         </p>
@@ -198,10 +207,10 @@ export function StudentTable({ classId, className, code, students }: Props) {
         <Link href={`/mugalim/${classId}/kartochka`} className={PRIMARY}>
           Кіру карточкаларын басып шығару
         </Link>
-        <button type="button" onClick={exportFile} disabled={roster === null} className={SECONDARY}>
+        <button type="button" onClick={exportFile} disabled={!ready || roster === null} className={SECONDARY}>
           Тізімді файлға сақтау
         </button>
-        <button type="button" onClick={() => fileRef.current?.click()} className={SECONDARY}>
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={!ready} className={SECONDARY}>
           Тізімді файлдан жүктеу
         </button>
         <input
@@ -257,7 +266,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
                       placeholder="Аты, тегінің бірінші әрпі"
                       onChange={(e) => setName(s.number, e.target.value)}
                       onBlur={flush}
-                      disabled={!loaded}
+                      disabled={!ready}
                       maxLength={40}
                       autoComplete="off"
                       className="block min-h-11 w-full min-w-48 rounded-xl border border-muted/50 bg-white px-3 py-1 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -268,7 +277,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
                     <button
                       type="button"
                       onClick={() => reset(s)}
-                      disabled={busy === s.id}
+                      disabled={!ready || busy === s.id}
                       aria-describedby={labelId}
                       className={`${SECONDARY} whitespace-nowrap`}
                     >
