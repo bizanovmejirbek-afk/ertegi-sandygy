@@ -17,6 +17,22 @@ export class UkiBilledError extends Error {
   }
 }
 
+/**
+ * A safe one-line reason for the server log: the error's name plus a label, status or cause code.
+ * Never the message itself (an SDK message can quote a header, i.e. the key).
+ */
+export function failureHint(e: unknown): string {
+  if (e instanceof UkiBilledError) return e.stop;
+  const err = e as { name?: unknown; message?: unknown; status?: unknown; cause?: { code?: unknown } } | null;
+  const name = typeof err?.name === "string" ? err.name : "error";
+  const msg = typeof err?.message === "string" ? err.message : "";
+  if (typeof err?.status === "number") return `${name} ${err.status}`;
+  if (/ByteString|header/i.test(msg)) return `${name} bad-key-chars`;
+  const code = typeof err?.cause?.code === "string" ? err.cause.code : "";
+  if (code || /fetch failed|network|ECONN|ENOTFOUND|timed? ?out/i.test(msg)) return `${name} network${code ? ` ${code}` : ""}`;
+  return `${name} code`;
+}
+
 export const UKI_MESSAGES = {
   limit: "Ақылды үкі демалып жатыр, ертең кел.",
   failed: "Ақылды үкі қазір жауап бере алмады. Кейінірек қайталап көр.",
@@ -94,7 +110,7 @@ export async function askUki(
     // Only a call that never got an answer (network, 5xx) is deleted, so the child keeps that try.
     if (e instanceof UkiBilledError) await store.finishAiCall(id, false, e.inputTokens, e.outputTokens);
     else await store.finishAiCall(id, false, 0, 0);
-    console.error("uki: call failed", e instanceof UkiBilledError ? e.stop : (e as Error)?.name ?? "error");
+    console.error("uki: call failed", failureHint(e));
     return { ok: false, reason: "failed" };
   }
   await store.finishAiCall(id, true, answer.inputTokens, answer.outputTokens);
