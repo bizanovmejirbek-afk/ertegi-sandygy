@@ -24,3 +24,13 @@ test("a child who finished a tale sees that land's progress", async ({ page }) =
   await page.goto("/alem");
   await expect(page.getByRole("button", { name: /^Өзбектің бақ-қалалары/ })).toContainText("Оқылды: 1/1");
 });
+
+test("«Жоба туралы» opens from the footer and from the map page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Жоба туралы" }).click();
+  await expect(page).toHaveURL(/\/joba-turaly$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жоба туралы");
+  await page.goto("/alem");
+  await page.getByRole("main").getByRole("link", { name: "Жоба туралы →" }).click();
+  await expect(page).toHaveURL(/\/joba-turaly$/);
+});
