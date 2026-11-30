@@ -99,12 +99,12 @@ export default function JobaTuralyPage() {
 
       <Section title="Төрт халық">
         <p className="m-0">Сайтта төрт халық бірдей орын алады. Ту қолданылмайды, әр халықтың өз белгісі бар.</p>
-        <table className="w-full border-collapse text-left text-[17px]">
+        <table className="w-full border-collapse text-left text-[16px] sm:text-[17px]">
           <thead>
             <tr className="border-b-2 border-gold/50">
-              <th scope="col" className="py-2 pr-3">Халық</th>
-              <th scope="col" className="py-2 pr-3">Жануар</th>
-              <th scope="col" className="py-2 pr-3">Ою</th>
+              <th scope="col" className="py-2 pr-2 sm:pr-3">Халық</th>
+              <th scope="col" className="py-2 pr-2 sm:pr-3">Жануар</th>
+              <th scope="col" className="py-2 pr-2 sm:pr-3">Ою</th>
               <th scope="col" className="py-2">Түс</th>
             </tr>
           </thead>
@@ -113,11 +113,11 @@ export default function JobaTuralyPage() {
               const info = PEOPLE_INFO[p];
               return (
                 <tr key={p} className="border-b border-paper-2">
-                  <td className="py-2 pr-3 font-bold">{info.nameKk}</td>
-                  <td className="py-2 pr-3">{info.animalKk}</td>
-                  <td className="py-2 pr-3">{info.ornamentKk}</td>
+                  <td className="py-2 pr-2 sm:pr-3 font-bold">{info.nameKk}</td>
+                  <td className="py-2 pr-2 sm:pr-3">{info.animalKk}</td>
+                  <td className="py-2 pr-2 sm:pr-3">{info.ornamentKk}</td>
                   <td className="py-2">
-                    <span className="inline-flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-1.5">
                       <span aria-hidden="true" className="contents">
                         <PeopleSymbol people={p} size={32} />
                       </span>

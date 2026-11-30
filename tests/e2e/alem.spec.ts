@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { QUIZ_KID, login } from "./helpers";
+import { POST_KID, loginSteps } from "./helpers";
 
 test("logged out: the map shows four lands and a land opens its tales", async ({ page }) => {
   await page.goto("/alem");
@@ -10,19 +10,22 @@ test("logged out: the map shows four lands and a land opens its tales", async ({
   await expect(page.getByRole("link", { name: "Ур, Туқмоқ!" })).toBeVisible();
 });
 
-// 5Б-01 started «Ур, Туқмоқ!» long ago in the seed, so «Оқып болдым» passes the 40% rule at once.
+// 6А-01 started «Үги кыз» long ago in the seed, so «Оқып болдым» passes the 40% rule at once.
+// (Not 5Б-01: oiyn.spec needs 5Б-01's «Ур, Туқмоқ!» unfinished.) A due post-test never closes the game.
 test("a child who finished a tale sees that land's progress", async ({ page }) => {
-  await login(page, QUIZ_KID);
-  await page.goto("/ertegi/uz-ur-tuqmoq");
+  await loginSteps(page, POST_KID);
+  await expect(page).toHaveURL(/\/test$/);
+  await page.goto("/ertegi/tt-ugi-kyz");
   await expect(page.locator("[data-tale-text]")).toHaveAttribute("data-ready", "true");
   const finish = page.getByRole("button", { name: "Оқып болдым" });
-  const owl = page.getByLabel("Менің мәтінім");
-  // Wait until the end of the tale has loaded: either not finished yet, or already finished (owl shown).
-  await expect(finish.or(owl)).toBeVisible();
-  if (await finish.isVisible()) await finish.click();
-  await expect(owl).toBeVisible();
+  await expect(finish).toBeVisible();
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/api/") && r.ok()),
+    finish.click(),
+  ]);
   await page.goto("/alem");
-  await expect(page.getByRole("button", { name: /^Өзбектің бақ-қалалары/ })).toContainText("Оқылды: 1/1");
+  await expect(page.getByRole("button", { name: /^Еділ бойы/ })).toContainText("Оқылды: 1/1");
+  await expect(page.getByRole("button", { name: /^Өзбектің бақ-қалалары/ })).toContainText("Оқылды: 0/1");
 });
 
 test("«Жоба туралы» opens from the footer and from the map page", async ({ page }) => {

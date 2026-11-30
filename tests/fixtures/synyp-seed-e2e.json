@@ -50,6 +50,7 @@
     { "studentId": "s-beka-6a-1", "kind": "pre", "testVersion": "v1" }
   ],
   "progress": [
-    { "studentId": "s-alma-5b-1", "taleSlug": "uz-ur-tuqmoq", "startedAt": "2000-01-01T00:00:00Z" }
+    { "studentId": "s-alma-5b-1", "taleSlug": "uz-ur-tuqmoq", "startedAt": "2000-01-01T00:00:00Z" },
+    { "studentId": "s-beka-6a-1", "taleSlug": "tt-ugi-kyz", "startedAt": "2000-01-01T00:00:00Z" }
   ]
 }
