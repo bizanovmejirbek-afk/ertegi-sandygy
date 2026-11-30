@@ -24,6 +24,12 @@ export function Header() {
         >
           Ертегілер
         </Link>
+        <Link
+          href="/alem"
+          className="inline-flex min-h-11 items-center rounded-full px-3 py-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Ертегі әлемі
+        </Link>
         <StudentBadge />
       </nav>
     </header>

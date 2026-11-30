@@ -41,15 +41,17 @@ describe("PeopleSymbol", () => {
 });
 
 describe("Header", () => {
-  it("shows the logo and only the «Ертегілер» nav link while /api/men has not answered", () => {
+  it("shows the logo and the «Ертегілер» and «Ертегі әлемі» nav links while /api/men has not answered", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<Header />);
     vi.unstubAllGlobals();
     expect(screen.getByText("Ертегі сандығы")).toBeTruthy();
     const nav = screen.getByRole("navigation");
     const links = nav.querySelectorAll("a");
-    expect(links).toHaveLength(1);
+    expect(links).toHaveLength(2);
     expect(links[0].textContent).toBe("Ертегілер");
     expect(links[0].getAttribute("href")).toBe("/");
+    expect(links[1].textContent).toBe("Ертегі әлемі");
+    expect(links[1].getAttribute("href")).toBe("/alem");
   });
 });

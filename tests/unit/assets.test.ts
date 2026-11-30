@@ -22,3 +22,12 @@ describe("covers", () => {
     expect(total).toBeLessThanOrEqual(2_097_152);
   });
 });
+
+describe("map picture", () => {
+  it("public/alem/karta.jpg is 3:2 and at most 400 KB", async () => {
+    const file = path.join(process.cwd(), "public", "alem", "karta.jpg");
+    const meta = await sharp(file).metadata();
+    expect(Math.abs(meta.width! / meta.height! - 1.5)).toBeLessThanOrEqual(0.01);
+    expect(statSync(file).size).toBeLessThanOrEqual(409_600);
+  });
+});
