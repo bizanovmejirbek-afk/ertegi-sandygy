@@ -1,30 +1,51 @@
-# Ертегі сандығы
+# Ertegi Sandygy («Ертегі сандығы», "The Tale Chest")
 
-Төрт халықтың — қазақ, өзбек, татар және қырғыз — ертегілері бір сайтта. Бала ертегіні өз тілінде оқиды,
-кез келген сөзді басып, оның қазақшасын, қырғызшасын, татаршасын және өзбекшесін көреді.
-Сайт 9–12 жас оқушыларына арналған. Бірінші кезеңде: ертегілер тізімі, оқу беті, сөз терезесі, «Біліп ал» картасы.
+**English** · [Қазақша](README.kk.md)
 
-Негізгі ереже: жасанды интеллект (ЖИ) дайындаған мәтін, аударма, сөздік мағынасы
-**команда Excel-де тексермейінше сайтта фактіше көрсетілмейді**.
+Folk tales of four Turkic peoples — Kazakh, Uzbek, Tatar and Kyrgyz — on one website. A child reads a tale in its
+original language, taps any word and sees it in Kazakh, Kyrgyz, Tatar and Uzbek. The site is for pupils aged 9–12
+(grades 5–6) and their teachers, and is the product of the school research project «Қазіргі таңда мектеп
+оқушыларына қазақ тілін үйретудің тиімді жолдары» ("Effective ways of teaching the Kazakh language to school pupils
+today").
 
-## Орнату
+The site interface is in Kazakh.
 
-Керек: Node.js (соңғы LTS нұсқасы).
+Main rule: AI-prepared text, translations and dictionary meanings are **not shown as fact until the team has checked
+them in Excel**.
+
+**Features**
+
+- Tale catalogue with a people filter, a reading page with a word popup, «Біліп ал» (Did you know?) cards.
+- Class login for pupils (class code, number, secret word), a teacher page (classes, printable login cards, results)
+  and an admin page.
+- Game: points, hidden objects, secrets, questions, word chest, class rating, badges.
+- Pre/post test whose results go into the research project.
+- «Ақылды үкі» (Wise Owl): the child retells a finished tale in Kazakh and gets short, kind feedback from Claude,
+  within strict daily limits. Nothing the child writes is stored.
+- «Ертегі әлемі» (World of Tales): an illustrated map whose lands colour in as the child reads each people's tales.
+- «Жоба туралы» (About the project).
+
+**Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Supabase (Postgres, server-side only), Anthropic
+Claude API, Vitest, Playwright, Vercel.
+
+## Install
+
+Requires Node.js (latest LTS).
 
 ```
 npm install
 ```
 
-## Жергілікті іске қосу
+## Run locally
 
 ```
 npm run dev
 ```
 
-Сосын браузерде http://localhost:3000 ашыңыз. Ертегілер `content/tales` папкасынан оқылады.
-Папка әзірге бос болса, сайт «Ертегілер әзірге жоқ.» деп көрсетеді — бұл қате емес.
+Then open http://localhost:3000. Tales are read from `content/tales`. If the folder is empty, the site shows
+«Ертегілер әзірге жоқ.» ("No tales yet") — that is not an error.
 
-Тексеру үшін дайын сынақ ертегілерімен іске қосуға болады.
+To try it with the bundled test tales:
 
 PowerShell (Windows):
 
@@ -38,224 +59,214 @@ Git Bash / macOS / Linux:
 CONTENT_DIR=tests/fixtures/content npm run dev
 ```
 
-PowerShell-де `$env:CONTENT_DIR` сол терминал терезесі жабылғанша сақталады. Нақты контентке қайту үшін:
-`Remove-Item Env:CONTENT_DIR` (немесе жаңа терминал ашыңыз).
+In PowerShell `$env:CONTENT_DIR` lasts until the terminal window is closed. To go back to the real content:
+`Remove-Item Env:CONTENT_DIR` (or open a new terminal).
 
-## Контентпен жұмыс (қадам-қадам)
+## Content pipeline (step by step)
 
-Бастапқы файлдар (`.docx`) репозиторийдің түбірінде тұр, оларды жылжытпаңыз.
+The source files (`.docx`) are in the repository root; do not move them.
 
-1. **Мәтінді шығару** — docx файлдарынан ертегілерді бөліп алады (`content/raw`).
+1. **Extract** — splits the tales out of the docx files (`content/raw`).
    ```
    npm run extract
    ```
-2. **ЖИ дайындауы** — Claude әр ертегінің қазақша аудармасын, сөздікті, сұрақтарды т.б. жазады
-   (`content/draft`). Бұл қадам **ақша тұрады** және кілт керек. Кілтті беру үш жолы бар:
-   - жобаның түбірінде `.env` файлын жасаңыз (`.env.example` үлгісі бойынша) және оған
-     `ANTHROPIC_API_KEY=…` деп жазыңыз — `npm run content:prepare` оны өзі оқиды;
-   - PowerShell: `$env:ANTHROPIC_API_KEY="…"`, сосын сол терезеде `npm run content:prepare`;
-   - немесе `ant auth login`.
+2. **AI preparation** — Claude writes each tale's Kazakh translation, dictionary, questions, etc. (`content/draft`).
+   This step **costs money** and needs an API key. Three ways to provide it:
+   - create a `.env` file in the project root (from `.env.example`) with `ANTHROPIC_API_KEY=…` —
+     `npm run content:prepare` reads it;
+   - PowerShell: `$env:ANTHROPIC_API_KEY="…"`, then `npm run content:prepare` in the same window;
+   - or `ant auth login`.
 
-   `.env` файлы git-ке де, Vercel-ге де жіберілмейді.
-   Алдымен бір ертегіні сынап көріңіз:
+   `.env` is never sent to git or Vercel.
+   Try one tale first:
    ```
    npm run content:prepare -- --only uz-ur-tuqmoq
    ```
-   Жақсы шықса, барлығын іске қосыңыз: `npm run content:prepare`.
-   Дайын ертегіні өткізіп жібереді; қайта жасау үшін `-- --force` қосыңыз.
-   - Әр сұраудың токен саны терминалға жазылады, әр ертегінің және бүкіл іске қосудың жалпы саны да шығады.
-   - Claude-тың жауаптары `content/.llm-cache/` папкасында сақталады. Іске қосу қатемен тоқтаса,
-     қайта іске қосыңыз: бұрын алынған жауаптар үшін ақы **төленбейді**. Кэшсіз сұрау үшін: `-- --no-cache`.
-3. **Excel-ге шығару** — команда тексеретін файлдар жасалады:
-   `content/review/tales/*.xlsx` (әр ертегіге бір файл) және `content/review/glossary.xlsx`.
+   If it looks good, run all: `npm run content:prepare`. Finished tales are skipped; add `-- --force` to redo them.
+   - Token counts are printed per request, per tale and for the whole run.
+   - Claude's answers are cached in `content/.llm-cache/`. If a run stops with an error, run it again: answers already
+     received are **not paid for again**. For an uncached request: `-- --no-cache`.
+3. **Export to Excel** — creates the files the team reviews: `content/review/tales/*.xlsx` (one per tale) and
+   `content/review/glossary.xlsx`.
    ```
    npm run review:export
    ```
-   Ертегілерді бөліп-бөліп дайындауға болады: кейін жаңа ертегі дайындап, `npm run review:export` қайта
-   іске қоссаңыз, бар Excel файлдары өзгермейді, жаңа ертегіге жаңа файл жасалады, ал `glossary.xlsx`
-   соңына тек **жаңа сөздер қосылады** (команданың түзетулері сақталады).
-   `-- --force` барлық файлды жаңадан жазады — команданың түзетулері **жойылады**.
-4. **Команда Excel-де тексереді.**
-   - Әр жолдың соңындағы **«Тексерілді»** бағанына **иә** деп жазыңыз. Жазбаса, сол жол сайтқа шықпайды.
-   - **«Жалпы»** парағы: **«Атауы»** — ертегінің түпнұсқа атауы. **«ЖИ ұсынған атау»** жолы тек оқуға арналған
-     (оқылмайды): ұсыныс ұнаса, оны «Атауы» жолына көшіріңіз. **«Атауы қазақша»** тексерілгеннен кейін
-     **«Атауы қазақша тексерілді»** жолына **иә** деп жазыңыз — әйтпесе қазақша атау сайтта көрсетілмейді.
-     Мұңды ертегілерде **«Ескерту»** алдын ала толтырылған; қажет болмаса өшіріңіз.
-   - **«Қазақша аударма»** бағанын қажет болса түзетіңіз.
-   - **«Түзетулер»** парағында қырғыз мәтініндегі түзетулер бар. Келіспесеңіз, **«Қабылдау»** бағанына **жоқ**
-     деп жазыңыз. **«Кейін»** мәтінін түзетсеңіз, сайтқа сіздің нұсқаңыз шығады.
-   - **«Жасырын»** парағындағы **«Сөз»** бағаны тек оқуға арналған: орынды **«Сөзден кейін №»** анықтайды.
-   - **«Түпнұсқа»** бағанын **өзгертпеңіз**: ол дайындамамен салыстырылады, өзгерсе импорт қате береді
-     («re-export the workbook»).
-   - Тақырып жолдарын (бірінші жол) және парақ атауларын **ешқашан жоймаңыз**, бағандардың орнын ауыстырмаңыз.
-5. **Импорт** — Excel-дегі тексерілген жолдарды сайттың деректеріне айналдырады
-   (`content/tales` және `content/glossary.json`).
+   Tales can be prepared in batches: re-running `npm run review:export` leaves existing workbooks untouched, adds a
+   file for each new tale, and only **appends new words** to `glossary.xlsx` (the team's edits are kept).
+   `-- --force` rewrites every file — the team's edits are **lost**.
+4. **The team reviews in Excel.**
+   - Write **иә** (yes) in the **«Тексерілді»** (Checked) column at the end of each row. Rows without it are not
+     published.
+   - **«Жалпы»** (General) sheet: **«Атауы»** is the tale's original title. **«ЖИ ұсынған атау»** (AI-suggested
+     title) is read-only: copy it to «Атауы» if you like it. After checking **«Атауы қазақша»** (Kazakh title), write
+     **иә** in **«Атауы қазақша тексерілді»** — otherwise the Kazakh title is not shown. Sad tales have a prefilled
+     **«Ескерту»** (warning); delete it if not needed.
+   - Edit the **«Қазақша аударма»** (Kazakh translation) column if needed.
+   - The **«Түзетулер»** (Corrections) sheet lists corrections to the Kyrgyz text. To reject one, write **жоқ** (no)
+     in **«Қабылдау»** (Accept). If you edit the **«Кейін»** (After) text, your version is published.
+   - On the **«Жасырын»** (Hidden) sheet the **«Сөз»** (Word) column is read-only: the position is set by
+     **«Сөзден кейін №»** (after word no.).
+   - **Do not change** the **«Түпнұсқа»** (Original) column: it is compared with the draft and the import fails if it
+     changed ("re-export the workbook").
+   - **Never delete** the header row or sheet names, and do not reorder columns.
+5. **Import** — turns the checked rows into the site's data (`content/tales` and `content/glossary.json`).
    ```
    npm run import
    ```
-   Кейбір ертегілер әлі дайындалмаса, оларға апаратын «егізі» және құпия сілтемелер уақытша алынып
-   тасталады (терминалда ескерту шығады); ертегі қосылғаннан кейін импортты қайталаңыз.
-6. **Қайта құрастыру** — сайтты жаңа контентпен жинаңыз.
+   If some tales are not prepared yet, "twin" and secret links pointing to them are dropped for now (with a warning);
+   re-run the import once they are added.
+6. **Rebuild** the site with the new content.
    ```
    npm run build
    npm run start
    ```
-   `content/tales` бос болса, `npm run build` ескерту жазады: мұндай сайт **бос** шығады.
+   If `content/tales` is empty, `npm run build` warns: such a site is **empty**.
 
-## Тесттер
+## Tests
 
 ```
 npm test
 npx playwright test
 ```
 
-`npm test` — тез бірлік тесттері (vitest). `npx playwright test` — браузерлік тесттер, олар сайтты
-өздері жинап, `tests/fixtures/content` ішіндегі сынақ ертегілерімен жүргізеді.
-Тесттер Claude-ты шақырмайды, ақша жұмсалмайды.
+`npm test` runs the fast unit tests (Vitest). `npx playwright test` runs the browser tests; they build the site
+themselves and use the test tales in `tests/fixtures/content` and an in-memory class store. Tests never call Claude
+and cost nothing.
 
-## Vercel-ге жариялау
+## Deploying to Vercel
 
-> **Маңызды:** `npm run import` іске қосылмай тұрып жарияласаңыз, сайт **бос** шығады
-> (ертегілер тізімінде «Ертегілер әзірге жоқ.»). Алдымен импорт жасап, `content/tales` және
-> `content/glossary.json` бар екенін тексеріңіз.
+> **Important:** if you deploy before running `npm run import`, the site is **empty**. Import first and check that
+> `content/tales` and `content/glossary.json` exist.
 
-1. Vercel-де тегін аккаунт ашыңыз (өзіңіз).
-2. Терминалда кіріңіз: `npx vercel login` (өзіңіз).
-3. Жобаның түбірінен: `npx vercel --prod`.
+1. Create a free Vercel account.
+2. Log in from the terminal: `npx vercel login`.
+3. From the project root: `npx vercel --prod`.
 
-Нәтижесінде сайттың ашық сілтемесі шығады. Бұл кезеңде API кілті керек емес, `CONTENT_DIR` те керек емес
-(әдепкі папка — `content`). `.vercelignore` файлы `.env`, docx, дайындамалар, Excel файлдары, кэш,
-`docs/` және `tests/` папкаларын жібермейді.
+`.vercelignore` keeps `.env`, docx files, drafts, Excel files, the cache, `docs/` and `tests/` out of the upload.
 
-## Ескерту
+## Note
 
-`public/know/test-laylak.jpg` — салынған уақытша сурет, тек тесттің сынақ деректері үшін қолданылады
-(авторы: «Тест суреті»). Нақты «Біліп ал» суреттері мен лицензиялары Excel-де («Біліп ал» парағы) көрсетіледі.
+`public/know/test-laylak.jpg` is a placeholder used only by the test data. The real «Біліп ал» pictures and their
+credits are listed in Excel (the «Біліп ал» sheet).
 
-## Сынып бөлімін қосу
+## Class section setup
 
-Сынып бөлімі (мұғалім беті, оқушы кіруі) Supabase деректер қорын қолданады. Ол қосылмаса, сайт бұрынғыдай
-жұмыс істейді, ал сынып бөлімінде «Сынып бөлімі әлі қосылмаған.» деп жазылады.
+The class section (teacher page, pupil login) uses a Supabase database. Without it the site works as before and the
+class section says «Сынып бөлімі әлі қосылмаған.» ("The class section is not set up yet").
 
-1. supabase.com сайтында тегін жоба ашыңыз (мұны команда өзі жасайды).
-2. Жоба баптауларынан (Project Settings -> API) үш мәнді көшіріңіз: URL, publishable key, secret key.
-   `.env.example` файлын `.env` деп көшіріп, мәндерді жазыңыз:
-   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
-   Сайттың мекенжайын `NEXT_PUBLIC_SITE_URL` қатарына жазыңыз (мысалы `http://localhost:3000`). Жұмыс
-   сайтында бұл міндетті.
-3. `SESSION_SECRET` жасаңыз (PowerShell):
+1. Create a free project at supabase.com.
+2. From Project Settings -> API copy three values: URL, publishable key, secret key. Copy `.env.example` to `.env`
+   and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
+   Put the site address in `NEXT_PUBLIC_SITE_URL` (for example `http://localhost:3000`); required on the live site.
+3. Generate `SESSION_SECRET` (PowerShell):
    ```
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
-   Шыққан жолды `.env` ішіне `SESSION_SECRET=` қатарына қойыңыз.
-4. `ADMIN_EMAILS` қатарына әкімшінің e-mail мекенжайын жазыңыз (бірнеше болса, үтірмен бөліңіз).
-   Мұғалімдерді тек әкімші шақырады.
-5. Кестелерді жасаңыз. `supabase/migrations/` ішінде бес файл бар, оларды осы ретімен орындаңыз:
-   1. `20261129000000_synyp.sql` (сынып бөлімі)
-   2. `20261129000100_service_role_grants.sql` (сервер құқықтары)
-   3. `20261129000200_oiyn.sql` (ойын: ұпай, белгілер, сөздер, тест)
-   4. `20261129000300_rate.sql` (кіру жиілігін шектеу)
-   5. `20261130000000_uki.sql` (Ақылды үкі: ЖИ шақыруларының санағы мен шектері)
+   Put the output into `.env` as `SESSION_SECRET=`.
+4. Put the admin's e-mail in `ADMIN_EMAILS` (comma-separated for several). Only the admin invites teachers.
+5. Create the tables. `supabase/migrations/` has five files; run them in this order:
+   1. `20261129000000_synyp.sql` (class section)
+   2. `20261129000100_service_role_grants.sql` (server privileges)
+   3. `20261129000200_oiyn.sql` (game: points, badges, words, test)
+   4. `20261129000300_rate.sql` (login rate limiting)
+   5. `20261130000000_uki.sql` (Wise Owl: AI call counts and limits)
 
-   Бірінші жол: әр файлдың мәтінін Supabase панеліндегі SQL Editor-ға қойып, Run басыңыз.
-   Әр файлды **бір рет** қана іске қосыңыз. Екінші жол (PowerShell):
+   Either paste each file into the Supabase SQL Editor and press Run (**once** per file), or (PowerShell):
    ```
    npx supabase link
    npx supabase db push
    ```
-6. Supabase панелінде Authentication -> URL Configuration бөлімінде Site URL өрісіне сайттың мекенжайын
-   жазыңыз (жергілікті жұмыс үшін `http://localhost:3000`, ол әдепкі бойынша тұр). Сол бөлімдегі Redirect URLs
-   тізіміне `<сайт мекенжайы>/auth/session**` қосыңыз (мысалы `http://localhost:3000/auth/session**`).
-7. Authentication -> Sign In / Providers бөлімінде «Allow new users to sign up» дегенді өшіріңіз. Сонда
-   ешкім өзі тіркеле алмайды, мұғалімдерді тек әкімші шақырады (шақыру бұрынғыдай жұмыс істейді).
-   Email бөліміндегі «Confirm email» қосулы тұрсын.
-8. Хат үлгілерін өзгертудің керегі жоқ: Supabase-тің әдепкі хаттары («Invite user», «Reset password»)
-   сайттың `/auth/session` бетіне әкеледі, ол кіруді өзі аяқтайды. Ескерту: Supabase-тің тегін поштасы
-   сағатына тек бірнеше хат жібереді. Көп мұғалім шақыру керек болса, Authentication -> Emails -> SMTP
-   арқылы өз пошта серверіңізді қосыңыз. Сонда үлгілерді де өзгертуге болады; сілтемені мына түрде жазсаңыз,
-   сайттың `/auth/confirm` беті де жұмыс істейді (Redirect URLs тізіміне `<сайт>/auth/confirm**` қосыңыз):
+6. In Supabase, Authentication -> URL Configuration: set Site URL to the site address (`http://localhost:3000` for
+   local work, the default) and add `<site address>/auth/session**` to Redirect URLs.
+7. In Authentication -> Sign In / Providers turn off "Allow new users to sign up", so only the admin can invite
+   teachers. Keep "Confirm email" on.
+8. No e-mail template changes are needed: Supabase's default "Invite user" and "Reset password" e-mails lead to the
+   site's `/auth/session` page, which finishes the sign-in. Supabase's free mail sends only a few e-mails per hour;
+   for many teachers connect your own SMTP server (Authentication -> Emails -> SMTP). Then you can also edit the
+   templates; with this link the site's `/auth/confirm` page works too (add `<site>/auth/confirm**` to Redirect URLs):
    ```
    {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/mugalim/qupiya-soz
    ```
-   («Reset password» үлгісінде `type=recovery`.)
-9. Бәрін тексеріңіз (PowerShell):
+   (`type=recovery` in the "Reset password" template.)
+9. Check everything (PowerShell):
    ```
    npm run db:check
    ```
 
-### Бірінші әкімші
+### First admin
 
-Өзіңіздің e-mail мекенжайыңызды `ADMIN_EMAILS` қатарына жазыңыз. Содан кейін екі жолдың бірін таңдаңыз.
+Put your e-mail in `ADMIN_EMAILS`, then either:
 
-- Бірінші жол: Supabase панелінде Authentication -> Users -> Add user -> Send invitation арқылы
-  өзіңізді бір рет шақырыңыз. Поштаңызды ашып, сілтемеге басыңыз да, құпия сөз қойыңыз.
-- Екінші жол: Authentication -> Users -> Add user -> Create new user арқылы e-mail мен құпия сөзді өзіңіз
-  жазыңыз, «Auto Confirm User» белгісін қойыңыз. Хат келмейді, бірден кіре аласыз.
+- Supabase -> Authentication -> Users -> Add user -> Send invitation, open the e-mail and set a password; or
+- Authentication -> Users -> Add user -> Create new user with an e-mail and password and "Auto Confirm User" ticked.
 
-Енді `/mugalim/kiru` бетінде кіре аласыз. Кейінгі мұғалімдерді `/admin` бетінен шақырасыз. Тек `/admin`
-бетінен шақырылған мұғалім (және `ADMIN_EMAILS` ішіндегі әкімші) сынып аша алады.
+Then sign in at `/mugalim/kiru`. Invite further teachers from `/admin`. Only teachers invited from `/admin` (and
+admins in `ADMIN_EMAILS`) can open classes. If a teacher forgets the password, the admin presses
+«Құпия сөзді қалпына келтіру» (Reset password) next to that teacher on `/admin`.
 
-Мұғалім құпия сөзін ұмытса, әкімші `/admin` бетінде сол мұғалімнің жолындағы «Құпия сөзді қалпына
-келтіру» батырмасын басады. Мұғалімге хат келеді, ол сілтемеге басып, жаңа құпия сөз қояды.
+### How a teacher uses it
 
-### Мұғалім қалай қолданады
+1. The teacher signs in, opens a class (e.g. `5Б`) and types the pupils' names.
+2. Names are stored only on that computer and never sent to the server.
+3. Save the list to a file (e.g. `synyp-5B.json`) so the names are not lost.
+4. Print the login cards: each has the class code, a number and a secret word.
+5. Pupils sign in at `/kiru` with the class code, their number and secret word.
 
-1. Мұғалім кіріп, сыныпты ашады (мысалы `5Б`) және оқушылардың аттарын жазады.
-2. Аттар тек осы компьютерде сақталады, серверге жіберілмейді.
-3. Тізімді файлға сақтаңыз (мысалы `synyp-5B.json`): аттар жоғалмас үшін.
-4. Карточкаларды басып шығарыңыз. Әр карточкада сынып коды, нөмір және құпия сөз бар.
-5. Балалар `/kiru` бетінде сынып кодын, нөмірін және құпия сөзін жазып кіреді.
+### Game and test
 
-### Ойын және тест
-
-- Ұпай мен белгілер (бейджтер) **серверде** есептеледі, бала оларды браузерде өзгерте алмайды.
-- Тест сұрақтары дайын: `content/tests/v1.json` репозиторийде сақталған, оны жасаудың қажеті **жоқ**.
-- `npm run test:build` тек жоба тобына арналған, әдетте керек емес. Сөздік өзгерсе, сұрақтарды тек
-  **бірінші сабаққа дейін**, ешбір сынып тест тапсырмай тұрып қана қайта жасауға болады (PowerShell):
+- Points and badges are computed **on the server**; a child cannot change them in the browser.
+- The test questions are ready: `content/tests/v1.json` is in the repository; there is **no need** to generate it.
+- `npm run test:build` is for the project team only. If the dictionary changes, the questions may be regenerated only
+  **before the first lesson**, before any class has taken the test (PowerShell):
   ```
   npm run test:build -- --force
   ```
-  Бір сынып тестті тапсырып қойса, оны **қайта іске қоспаңыз**: сұрақтар өзгеріп, бұрынғы нәтижелер бұзылады.
-- Бала алғаш кіргенде алдымен бастапқы тестті тапсырады; оған дейін ертегіні оқуға болады, бірақ ойын жабық.
-- Қорытынды тестті мұғалім өзі ашады: сынып бетінде «Соңғы тестті ашу» батырмасын басыңыз. Сонда
-  балалардың бет тақырыбында «Тест» сілтемесі шығады.
-- Нәтижелер сынып бетінде көрінеді. Оларды «Excel/CSV файлына жүктеу» батырмасымен жүктеуге болады.
-  Оқушылардың аттары тек мұғалімнің компьютерінде тұрады, серверге жіберілмейді.
+  Once a class has taken the test, **do not re-run it**: the questions would change and break earlier results.
+- On first login a child takes the pre-test; until then tales can be read but the game is closed.
+- The teacher opens the post-test with «Соңғы тестті ашу» (Open the final test) on the class page; pupils then see a
+  «Тест» link in the header.
+- Results are on the class page and can be downloaded with «Excel/CSV файлына жүктеу» (Download as Excel/CSV).
+  Pupils' names stay on the teacher's computer only.
 
-### Ақылды үкі
+### Wise Owl («Ақылды үкі»)
 
-Оқушы ертегіні соңына дейін оқып, «Оқып болдым» батырмасын басқан соң, ертегінің соңында «Ақылды үкі» шығады.
-Бала ертегіні өз сөзімен қазақша 2–3 сөйлеммен жазады, ал үкі (Claude Haiku) мейірімді кері байланыс береді:
-түсінді ме, неден жақсы жазды, ең көбі екі тілдік қате және түзетілген нұсқасы. Баланың мәтіні де, жауап та сақталмайды.
+After a pupil finishes a tale and presses «Оқып болдым» (I've finished reading), the Wise Owl appears at the end of
+the tale. The child retells the tale in Kazakh in 2–3 sentences and the owl (Claude Haiku) gives kind feedback: did
+they understand, what they wrote well, at most two language mistakes and a corrected version. Neither the child's
+text nor the answer is stored.
 
-1. `supabase/migrations/20261130000000_uki.sql` файлын SQL Editor-да бір рет іске қосыңыз.
-2. Үкі тек `ANTHROPIC_API_KEY` кілті бар болғанда жұмыс істейді. Компьютерде ол `.env` ішінде тұр. Интернеттегі сайтта
-   Vercel → Settings → Environment Variables бөліміне `ANTHROPIC_API_KEY` қосыңыз (Sensitive), сосын сайтты қайта жариялаңыз:
+1. Run `supabase/migrations/20261130000000_uki.sql` once in the SQL Editor.
+2. The owl works only when `ANTHROPIC_API_KEY` is set: locally in `.env`; on the live site add `ANTHROPIC_API_KEY`
+   (Sensitive) in Vercel -> Settings -> Environment Variables and redeploy:
    ```
    npx vercel --prod
    ```
-   Кілт қосылмаса, үкі көрінбейді және ешқандай ақша жұмсалмайды.
-3. Шектер: бір оқушыға күніне 5, бір сыныпқа күніне 150 (мұғалім сынып бетінде тек азайта алады);
-   бүкіл сайтқа күніне 500 және айына 5 $ (әкімші `/admin` бетінде өзгертеді, сол жерде шығын да көрінеді).
-4. Бір жауаптың құны шамамен 0,002–0,003 $ (негізгі бөлігі — ертегінің мәтіні).
+   Without the key the owl is hidden and nothing is spent. Paste the key as plain text: invisible or curly characters
+   copied from a messenger make every call fail (the server log then says `bad-key-chars`).
+3. Limits: 5 per pupil per day and 150 per class per day (the teacher can only lower them on the class page); 500 per
+   day and 5 USD per month for the whole site (the admin changes them on `/admin`, where the cost is shown too).
+4. One answer costs about 0.0004–0.0005 USD (measured; mostly the tale text).
 
-### Ертегі әлемі картасы
+### World of Tales map
 
-- `/alem` бетіндегі карта — бір сурет: `public/alem/karta.jpg` (3:2, 400 КБ-тан аспайды; тест тексереді). Түпнұсқасы `suretter-original/` қалтасында сақталады.
-- Мекендер суреттің төрт тең ширегінде: сол жақ жоғарғы — Еділ бойы (татар), оң жақ жоғарғы — қазақ даласы, сол жақ төменгі — өзбектің бақ-қалалары, оң жақ төменгі — Ала-Тоо (қырғыз).
-- Сурет сұр түрде көрсетіледі, ал әр мекен сыныпқа кірген бала сол халықтың ертегілерін оқыған сайын түске боялады (кірмеген адам — толық түсті).
-- Суретті ауыстырғаннан кейін мекен өз ширегінен шығып тұрса, `src/components/alem/regions.ts` (`REGIONS`) және `AlemMap.tsx` ішіндегі `EDGE_BLUR` түзетіледі.
-- Gemini-ге арналған сұрау: `docs/superpowers/plans/2026-11-30-kezen-4.md` соңында.
+- The map on `/alem` is one picture: `public/alem/karta.jpg` (3:2, at most 400 KB; a test checks it). The original is
+  kept in `suretter-original/`.
+- The lands sit in four equal quarters: top-left — the Volga (Tatar), top-right — the Kazakh steppe, bottom-left —
+  Uzbek garden cities, bottom-right — Ala-Too (Kyrgyz).
+- The picture is shown grey; each land colours in as a logged-in child reads that people's tales (logged out: fully
+  coloured).
+- If a land sits outside its quarter after replacing the picture, adjust `REGIONS` in
+  `src/components/alem/regions.ts` and `EDGE_BLUR` in `AlemMap.tsx`.
+- The Gemini prompt is at the end of `docs/superpowers/plans/2026-11-30-kezen-4.md`.
 
-### Vercel-де жариялау
+### Vercel environment variables
 
-Vercel-де Project Settings -> Environment Variables бөлімінде жоғарыдағы барлық мәнді қосыңыз:
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
-`SESSION_SECRET`, `ADMIN_EMAILS`, `NEXT_PUBLIC_SITE_URL`. Құпия кілтті ешқашан `NEXT_PUBLIC_` деп
-атамаңыз.
+In Vercel -> Project Settings -> Environment Variables add all of the values above: `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `ADMIN_EMAILS`,
+`NEXT_PUBLIC_SITE_URL`, and `ANTHROPIC_API_KEY` for the owl.
 
-`NEXT_PUBLIC_` деп басталатын мәндер (мысалы `NEXT_PUBLIC_SITE_URL`) сайт жиналғанда (build) кодқа
-жазылады. Оларды Vercel-де өзгертсеңіз, сайтты қайта жариялаңыз (Deployments -> Redeploy).
+Values starting with `NEXT_PUBLIC_` are written into the code at build time; after changing them in Vercel, redeploy
+(Deployments -> Redeploy).
 
-Құпия кілт пен `SESSION_SECRET` тек серверге арналған: оларды ешқашан `NEXT_PUBLIC_` деп атамаңыз және
-GitHub-қа жүктемеңіз.
+The secret key, `SESSION_SECRET` and `ANTHROPIC_API_KEY` are server-only: never name them `NEXT_PUBLIC_` and never
+upload them to GitHub.
