@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 
-type Me = { lastTale: { slug: string } | null; read: ReadonlySet<string> };
+export type Me = { lastTale: { slug: string } | null; read: ReadonlySet<string> };
 
 const MenContext = createContext<Me | null>(null);
 
@@ -40,9 +40,14 @@ export function MenProvider({ children }: { children: ReactNode }) {
   return <MenContext.Provider value={me}>{children}</MenContext.Provider>;
 }
 
+/** The logged-in child's progress; null when logged out, not loaded yet or on an error. */
+export function useMen(): Me | null {
+  return useContext(MenContext);
+}
+
 /** «Жалғастыру: {title} →» for the latest started, unfinished tale. */
 export function ContinueReading({ titles, className }: { titles: Record<string, string>; className?: string }) {
-  const me = useContext(MenContext);
+  const me = useMen();
   const slug = me?.lastTale?.slug;
   if (!slug || !Object.hasOwn(titles, slug)) return null;
   return (
@@ -59,7 +64,7 @@ export function ContinueReading({ titles, className }: { titles: Record<string, 
 
 /** «✓ оқылды» on the cover of a tale this child has read. */
 export function ReadMark({ slug }: { slug: string }) {
-  const me = useContext(MenContext);
+  const me = useMen();
   if (!me?.read.has(slug)) return null;
   return <span className="rounded-full bg-tt px-2 py-0.5 text-xs font-extrabold text-white">✓ оқылды</span>;
 }
