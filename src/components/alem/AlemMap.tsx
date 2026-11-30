@@ -20,6 +20,17 @@ export const LAND_NAMES: Record<People, string> = {
 
 /** Blur of a land's mask edge, in map units: lands fade into each other, no border lines. */
 const EDGE_BLUR = 60;
+/** How far a land reaches past the picture's outer edge (> 3 × EDGE_BLUR): no grey rim. */
+const PAD = 200;
+
+/** A land's quarter with its outer sides pushed PAD past the picture; inner sides stay where they meet. */
+function padded(r: { x: number; y: number; w: number; h: number }) {
+  const x0 = r.x === 0 ? -PAD : r.x;
+  const y0 = r.y === 0 ? -PAD : r.y;
+  const x1 = r.x + r.w === MAP_VIEW.w ? MAP_VIEW.w + PAD : r.x + r.w;
+  const y1 = r.y + r.h === MAP_VIEW.h ? MAP_VIEW.h + PAD : r.y + r.h;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
 
 type MapTale = { slug: string; people: People; title: string };
 
@@ -44,38 +55,61 @@ export function AlemMap({ tales }: { tales: ReadonlyArray<MapTale> }) {
             className="block h-auto w-full"
           >
             <defs>
-              <filter id={`${uid}-soft`} x="-20%" y="-20%" width="140%" height="140%">
+              {/* Grey base: an SVG filter, because Safari ignores CSS filters inside SVG. */}
+              <filter id={`${uid}-grey`} colorInterpolationFilters="sRGB">
+                <feColorMatrix type="saturate" values="0" />
+                <feColorMatrix
+                  type="matrix"
+                  values="0.95 0.05 0 0 0.03  0.05 0.9 0.05 0 0.01  0 0.05 0.85 0 -0.02  0 0 0 1 0"
+                />
+              </filter>
+              <filter
+                id={`${uid}-soft`}
+                filterUnits="userSpaceOnUse"
+                x={-PAD}
+                y={-PAD}
+                width={MAP_VIEW.w + 2 * PAD}
+                height={MAP_VIEW.h + 2 * PAD}
+              >
                 <feGaussianBlur stdDeviation={EDGE_BLUR} />
               </filter>
-              {PEOPLES.map((p) => {
-                const r = REGIONS[p];
-                return (
-                  <mask key={p} id={`${uid}-m-${p}`} maskUnits="userSpaceOnUse" x="0" y="0" width={MAP_VIEW.w} height={MAP_VIEW.h}>
-                    <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="white" filter={`url(#${uid}-soft)`} />
-                  </mask>
-                );
-              })}
+              {/* One mask: the lands tile the picture exactly (outer sides pushed past its edge), so after
+                  one shared blur their shares add up — every land read gives a mask of 1 everywhere. */}
+              <mask id={`${uid}-lands`} maskUnits="userSpaceOnUse" x={-PAD} y={-PAD} width={MAP_VIEW.w + 2 * PAD} height={MAP_VIEW.h + 2 * PAD}>
+                <g filter={`url(#${uid}-soft)`}>
+                  {PEOPLES.map((p) => {
+                    const r = padded(REGIONS[p]);
+                    return (
+                      <rect
+                        key={p}
+                        data-people={p}
+                        x={r.x}
+                        y={r.y}
+                        width={r.w}
+                        height={r.h}
+                        fill="white"
+                        fillOpacity={progress[p].share}
+                        className="motion-safe:transition-[fill-opacity] motion-safe:duration-700"
+                      />
+                    );
+                  })}
+                </g>
+              </mask>
             </defs>
             <image
               href={MAP_SRC}
               width={MAP_VIEW.w}
               height={MAP_VIEW.h}
               preserveAspectRatio="xMidYMid slice"
-              style={{ filter: "grayscale(1) sepia(.15)" }}
+              filter={`url(#${uid}-grey)`}
             />
-            {PEOPLES.map((p) => (
-              <image
-                key={p}
-                data-people={p}
-                href={MAP_SRC}
-                width={MAP_VIEW.w}
-                height={MAP_VIEW.h}
-                preserveAspectRatio="xMidYMid slice"
-                mask={`url(#${uid}-m-${p})`}
-                style={{ opacity: progress[p].share }}
-                className="motion-safe:transition-opacity motion-safe:duration-700"
-              />
-            ))}
+            <image
+              href={MAP_SRC}
+              width={MAP_VIEW.w}
+              height={MAP_VIEW.h}
+              preserveAspectRatio="xMidYMid slice"
+              mask={`url(#${uid}-lands)`}
+            />
           </svg>
         </div>
 
@@ -134,7 +168,7 @@ function LandButton({
         <span className="font-tale text-[18px] font-bold leading-tight">{LAND_NAMES[p]}</span>
         <span className="text-[14px] text-muted">{`${nameKk} ертегілері`}</span>
         {progress && progress.total > 0 && (
-          <span className="text-[14px] font-bold" style={{ color }}>{`Оқылды: ${progress.read}/${progress.total}`}</span>
+          <span className="text-[14px] font-bold text-ink">{`Оқылды: ${progress.read}/${progress.total}`}</span>
         )}
       </span>
     </button>
