@@ -40,9 +40,9 @@ export function CatalogView({ tales, active }: { tales: TaleSummary[]; active: P
           aria-labelledby="ertegiler-title"
           className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 sm:gap-[18px] lg:grid-cols-4"
         >
-          {shown.map((t) => (
+          {shown.map((t, i) => (
             <li key={t.slug}>
-              <TaleCover tale={t} />
+              <TaleCover tale={t} eager={i < 4} />
             </li>
           ))}
         </ul>

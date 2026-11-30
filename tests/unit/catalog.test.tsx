@@ -16,6 +16,13 @@ const tales = [
 const covers = () => screen.queryAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/ertegi/"));
 
 describe("CatalogView", () => {
+  it("the first four covers load eagerly, the rest lazily", () => {
+    const five = ["a", "b", "c", "d", "e"].map((x) => tale({ slug: `kz-${x}`, cover: { src: `/covers/kz-${x}.jpg`, credit: "" } }));
+    const { container } = render(<CatalogView tales={five} active={null} />);
+    const imgs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("loading"));
+    expect(imgs).toEqual(["eager", "eager", "eager", "eager", "lazy"]);
+  });
+
   it("shows every tale and marks «Барлығы» without a filter", () => {
     render(<CatalogView tales={tales} active={null} />);
     expect(covers()).toHaveLength(2);

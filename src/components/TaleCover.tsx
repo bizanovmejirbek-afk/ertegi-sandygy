@@ -9,7 +9,7 @@ import type { TaleSummary } from "@/lib/content";
  * Without `cover.src` (all of phase 1) it draws a placeholder: paper-2,
  * a people-tinted glow with the gold ornament and a large PeopleSymbol.
  */
-export function TaleCover({ tale }: { tale: TaleSummary }) {
+export function TaleCover({ tale, eager = false }: { tale: TaleSummary; eager?: boolean }) {
   const { nameKk, color } = PEOPLE_INFO[tale.people];
   const photo = tale.cover?.src;
   const showKk = tale.titleKk && tale.titleKk !== tale.title;
@@ -26,7 +26,7 @@ export function TaleCover({ tale }: { tale: TaleSummary }) {
           <img
             src={photo}
             alt=""
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
             className="absolute inset-0 h-full w-full object-cover [filter:sepia(.18)_saturate(.92)_contrast(1.02)]"
           />
           <div
