@@ -33,6 +33,64 @@ describe("DalaCanvas", () => {
     expect(handle.dispose).toHaveBeenCalled();
   });
 
+  it("does not fall back on unmount, though dispose() loses the WebGL context (forceContextLoss)", async () => {
+    let canvas: HTMLCanvasElement | null = null;
+    let connectedAtDispose: boolean | null = null;
+    const handle = {
+      setNight: vi.fn(),
+      playIntro: vi.fn(),
+      pause: vi.fn(),
+      resume: vi.fn(),
+      // Like scene.ts: the renderer forces a context loss, which fires "webglcontextlost" on the canvas.
+      dispose: vi.fn(() => {
+        connectedAtDispose = canvas!.isConnected;
+        canvas!.dispatchEvent(new Event("webglcontextlost"));
+      }),
+    };
+    vi.doMock("@/components/dala/scene", () => ({
+      createScene: vi.fn((c: HTMLCanvasElement) => {
+        canvas = c;
+        return handle;
+      }),
+    }));
+    const { DalaCanvas } = await import("@/components/dala/DalaCanvas");
+    const onFallback = vi.fn();
+    const { unmount } = render(<DalaCanvas skipIntro onFallback={onFallback} />);
+    unmount();
+    expect(handle.dispose).toHaveBeenCalledTimes(1);
+    // scene.ts forces the loss only for a detached canvas: on a real unmount it is already off the page.
+    expect(connectedAtDispose).toBe(false);
+    expect(onFallback).not.toHaveBeenCalled();
+  });
+
+  it("in Strict Mode the remount reuses a still-attached canvas (so scene.ts must not lose its context then)", async () => {
+    const { StrictMode } = await import("react");
+    const seen: boolean[] = [];
+    let canvas: HTMLCanvasElement | null = null;
+    const handle = {
+      setNight: vi.fn(),
+      playIntro: vi.fn(),
+      pause: vi.fn(),
+      resume: vi.fn(),
+      dispose: vi.fn(() => seen.push(canvas!.isConnected)),
+    };
+    const createScene = vi.fn((c: HTMLCanvasElement) => {
+      canvas = c;
+      return handle;
+    });
+    vi.doMock("@/components/dala/scene", () => ({ createScene }));
+    const { DalaCanvas } = await import("@/components/dala/DalaCanvas");
+    const { unmount } = render(
+      <StrictMode>
+        <DalaCanvas skipIntro onFallback={vi.fn()} />
+      </StrictMode>,
+    );
+    expect(createScene).toHaveBeenCalledTimes(2);
+    expect(createScene.mock.calls[0][0]).toBe(createScene.mock.calls[1][0]);
+    unmount();
+    expect(seen).toEqual([true, false]);
+  });
+
   it("follows the theme event and flies the camera in when skipIntro turns true after mount", async () => {
     const handle = { setNight: vi.fn(), playIntro: vi.fn(), pause: vi.fn(), resume: vi.fn(), dispose: vi.fn() };
     const createScene = vi.fn((_c: HTMLCanvasElement, _o: { night: boolean; skipIntro: boolean }) => handle);

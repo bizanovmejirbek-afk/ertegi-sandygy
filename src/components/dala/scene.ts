@@ -348,6 +348,11 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
       grade.dispose();
       composer.dispose();
       renderer.dispose();
+      // Free the GPU context now instead of at GC (weak devices cap live contexts). It fires "webglcontextlost":
+      // safe because DalaCanvas removes its listener before calling dispose(), so unmount never falls back.
+      // Only once the canvas has left the page (a real unmount: React detaches it before effect cleanups):
+      // React Strict Mode (dev, the poster script) remounts on the same canvas, which must keep a live context.
+      if (!canvas.isConnected) renderer.forceContextLoss();
       delete canvas.dataset.dalaReady;
     },
   };

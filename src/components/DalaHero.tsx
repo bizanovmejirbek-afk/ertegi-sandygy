@@ -7,6 +7,7 @@ import type { DalaCanvasProps } from "@/components/dala/DalaCanvas";
 import { useIntro } from "@/lib/intro";
 import { useTheme, type Theme } from "@/lib/theme";
 
+import { posterTheme } from "./dala/poster";
 import { IntroDisc } from "./IntroDisc";
 
 /** three.js stays in this chunk only: client-side, home page only. Fades in over the poster once mounted. */
@@ -26,16 +27,9 @@ const DalaCanvas = dynamic(
 
 const noSubscribe = () => () => {};
 
-/** `?poster=day|night` (scripts/dala-posters.ts): only the scene, forced theme, camera at the yurt. */
+/** `?poster=day|night` (scripts/dala-posters.ts, dev server only): only the scene, forced theme, camera at the yurt. */
 function usePosterMode(): Theme | null {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => {
-      const p = new URLSearchParams(window.location.search).get("poster");
-      return p === "day" || p === "night" ? p : null;
-    },
-    () => null,
-  );
+  return useSyncExternalStore(noSubscribe, () => posterTheme(window.location.search), () => null);
 }
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
@@ -84,7 +78,8 @@ export function DalaHero() {
   const skipIntro = poster !== null || reducedMotion || entered || intro === "seen";
 
   return (
-    <section className="relative h-[60svh] overflow-hidden bg-paper-2 md:h-[78svh]">
+    // min-h: on landscape phones (e.g. 844×390, 667×375) 60/78svh is shorter than the text block and clipped the CTA.
+    <section className="relative h-[60svh] min-h-[22rem] overflow-hidden bg-paper-2 md:h-[78svh]">
       {!poster && (
         <>
           <img

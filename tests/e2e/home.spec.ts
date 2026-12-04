@@ -79,3 +79,28 @@ test.describe("without JavaScript", () => {
     await expect(disc(page)).toBeHidden();
   });
 });
+
+test("?poster= is a dev-only mode: the production build ignores it", async ({ page }) => {
+  await page.goto("/?poster=night");
+  // The scene canvas mounts only on the client: past this point poster mode would have applied.
+  await page.locator("canvas").waitFor({ state: "attached" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(H1);
+  await expect(page.getByRole("link", { name: "Ертегілерді оқу" })).toHaveCount(1);
+  await expect(page.locator('img[src*="/dala/kunduz.jpg"]')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).not.toBe("night");
+});
+
+for (const [width, height] of [
+  [844, 390],
+  [667, 375],
+]) {
+  test(`landscape phone ${width}×${height}: the hero CTA is not clipped`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => sessionStorage.setItem("ertegi-intro", "1"));
+    await page.goto("/");
+    const cta = page.getByRole("link", { name: "Ертегілерді оқу" });
+    await expect(cta).toBeVisible();
+    const [c, s] = await cta.evaluate((el) => [el.getBoundingClientRect().bottom, el.closest("section")!.getBoundingClientRect().bottom]);
+    expect(c).toBeLessThanOrEqual(s);
+  });
+}
