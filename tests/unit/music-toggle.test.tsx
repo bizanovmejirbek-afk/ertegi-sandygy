@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { waitFor } from "@testing-library/react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MusicProvider } from "@/components/MusicProvider";
 import { MusicToggle } from "@/components/MusicToggle";
@@ -57,5 +58,53 @@ describe("MusicToggle", () => {
     );
     window.dispatchEvent(new CustomEvent("ertegi-theme", { detail: "night" }));
     expect(engine.setNight).toHaveBeenLastCalledWith(true);
+  });
+
+  it("loads the engine module only after the first click and plays once it is ready", async () => {
+    const setOn = vi.fn(async () => {});
+    const ctor = vi.fn(function (this: Record<string, unknown>) {
+      this.setOn = setOn;
+      this.setNight = vi.fn();
+      this.suspend = vi.fn();
+      this.resume = vi.fn();
+    });
+    const loaded = vi.fn();
+    vi.doMock("@/lib/music/engine", () => {
+      loaded();
+      return { MusicEngine: ctor };
+    });
+    render(
+      <MusicProvider>
+        <MusicToggle />
+      </MusicProvider>,
+    );
+    expect(loaded).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Музыканы қосу" }));
+    fireEvent.click(screen.getByRole("button", { name: "Музыканы өшіру" }));
+    fireEvent.click(screen.getByRole("button", { name: "Музыканы қосу" }));
+    await waitFor(() => expect(setOn).toHaveBeenCalledTimes(1));
+    expect(ctor).toHaveBeenCalledTimes(1);
+    expect(setOn).toHaveBeenCalledWith(true);
+    vi.doUnmock("@/lib/music/engine");
+  });
+
+  it("stays silent when toggled off before the engine module has loaded", async () => {
+    const setOn = vi.fn(async () => {});
+    vi.doMock("@/lib/music/engine", () => ({
+      MusicEngine: vi.fn(function (this: Record<string, unknown>) {
+        this.setOn = setOn;
+        this.setNight = vi.fn();
+      }),
+    }));
+    render(
+      <MusicProvider>
+        <MusicToggle />
+      </MusicProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Музыканы қосу" }));
+    fireEvent.click(screen.getByRole("button", { name: "Музыканы өшіру" }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(setOn).not.toHaveBeenCalledWith(true);
+    vi.doUnmock("@/lib/music/engine");
   });
 });
