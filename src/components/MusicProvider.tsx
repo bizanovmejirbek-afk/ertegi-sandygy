@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import type { MusicEngine } from "@/lib/music/engine";
+import { unlockAudio, wake, type Unlocked } from "@/lib/music/unlock";
 
 interface MusicApi {
   on: boolean;
@@ -19,18 +20,22 @@ export function useMusic(): MusicApi {
 }
 
 /** Owns the music engine. Nothing is loaded or played until toggle() or start() is called from a click;
- *  the engine module is then imported on demand so it stays out of every page's first-load JS. */
+ *  the engine module is then imported on demand so it stays out of every page's first-load JS.
+ *  Safari/iOS unlock audio only inside the click, so that first click creates and resumes the AudioContext
+ *  and starts the küy element synchronously (unlock.ts), and hands both to the engine once it has loaded. */
 export function MusicProvider({ children, engine: injected }: { children: ReactNode; engine?: MusicEngine }) {
   const [on, setOn] = useState(false);
   const onRef = useRef(false);
   const engineRef = useRef<MusicEngine | null>(injected ?? null);
   const seqRef = useRef(0);
   const loadingRef = useRef<Promise<MusicEngine> | null>(null);
+  const unlockedRef = useRef<Unlocked | null>(null);
 
   const loadEngine = useCallback((): Promise<MusicEngine> => {
     if (!loadingRef.current) {
       loadingRef.current = import("@/lib/music/engine").then(({ MusicEngine: Engine }) => {
-        const e = new Engine();
+        const u = unlockedRef.current;
+        const e = new Engine(u ? { ctxFactory: () => u.ctx, media: u.media ?? undefined } : {});
         e.setNight(document.documentElement.dataset.theme === "night");
         engineRef.current = e;
         return e;
@@ -38,6 +43,7 @@ export function MusicProvider({ children, engine: injected }: { children: ReactN
       // A failed import may be retried on the next click.
       loadingRef.current.catch(() => {
         loadingRef.current = null;
+        unlockedRef.current?.media?.mediaElement.pause();
       });
     }
     return loadingRef.current;
@@ -54,9 +60,20 @@ export function MusicProvider({ children, engine: injected }: { children: ReactN
         e.setOn(next).catch(() => {
           /* no Web Audio: the button simply stays a silent toggle */
         });
+        // The tab may have been hidden while the engine module was loading.
+        if (next && document.hidden) e.suspend();
       };
       if (engineRef.current) run(engineRef.current);
-      else if (next) loadEngine().then(run, () => {});
+      else if (next) {
+        // Still inside the click: unlock the audio now, the engine takes it over after the import.
+        const u = unlockedRef.current;
+        if (u) wake(u);
+        else unlockedRef.current = unlockAudio();
+        loadEngine().then(run, () => {});
+      } else {
+        // Off before the engine arrived: silence the element started in the earlier click.
+        unlockedRef.current?.media?.mediaElement.pause();
+      }
     },
     [loadEngine],
   );
