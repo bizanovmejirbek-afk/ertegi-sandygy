@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "./ThemeToggle";
 import { StudentBadge } from "./StudentBadge";
 
 /** Site header: chest logo «Ертегі сандығы», the nav and the student badge (client, keeps pages static). */
@@ -31,6 +32,7 @@ export function Header() {
           Ертегі әлемі
         </Link>
         <StudentBadge />
+        <ThemeToggle />
       </nav>
     </header>
   );

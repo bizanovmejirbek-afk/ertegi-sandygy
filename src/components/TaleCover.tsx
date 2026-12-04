@@ -77,7 +77,7 @@ export function TaleCover({ tale, eager = false }: { tale: TaleSummary; eager?: 
               backgroundImage: `radial-gradient(70% 55% at 50% 48%, ${color}40, transparent 75%), linear-gradient(180deg, ${color}38, ${color}14)`,
             }}
           >
-            <div className="bg-ornament-cover absolute inset-0" />
+            <div className="absolute inset-0" />
             <span className="relative block w-[66%] drop-shadow-[0_6px_10px_rgba(43,33,24,.22)] transition-transform duration-300 motion-safe:group-hover:scale-105 [&>svg]:h-auto [&>svg]:w-full">
               <PeopleSymbol people={tale.people} size={112} />
             </span>

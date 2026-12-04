@@ -20,7 +20,7 @@ export function Hero() {
           ].join(", "),
         }}
       >
-        <div aria-hidden="true" className="bg-ornament-hero absolute inset-0" />
+        <div aria-hidden="true" className="absolute inset-0" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-2.5 rounded-2xl border border-[rgba(255,240,210,.35)]"
