@@ -6,7 +6,7 @@ import { PeopleSymbol } from "@/components/PeopleSymbol";
 import { LOGIN_LINE, SOMETHING_WRONG } from "./GameProvider";
 import { LANG, WordGame, type ChestWord } from "./WordGame";
 
-export const EMPTY_CHEST = "Сандық әзірге бос. Ертегі оқып, сөзді басып, «🧺 Сандыққа» батырмасын бас.";
+export const EMPTY_CHEST = "Сандық әзірге бос. Ертегі оқып, сөзді басып, «Сандыққа» батырмасын бас.";
 
 type State =
   | { kind: "loading" }

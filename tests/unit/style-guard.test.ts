@@ -22,12 +22,25 @@ const ROUND_OK: Record<string, string> = {
   "src/components/game/HiddenObject.tsx": "24px round icon marker inside the tale text (icon button, aria-label)",
 };
 
-/** Hard-coded hex in .tsx is only for artwork that has its own fixed palette. */
+/** Hard-coded hex in .ts/.tsx is only for artwork that has its own fixed palette. */
 const HEX_OK: { prefix: string; reason: string }[] = [
   { prefix: "src/components/PeopleSymbol.tsx", reason: "SVG emblem artwork" },
   { prefix: "src/components/Header.tsx", reason: "header chest logo artwork" },
   { prefix: "src/components/dala/", reason: "three.js scene palettes" },
+  { prefix: "src/content/peoples.ts", reason: "people palette data, drawn only by the PeopleSymbol emblem artwork" },
 ];
+
+/** A colour literal: #rgb, #rgba, #rrggbb or #rrggbbaa, not glued to a word, an entity (&#…) or a path. */
+const HEX = /(?<![\w&#/])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g;
+/** Not colours: in-page links and id lookups, e.g. href="#add", querySelector("#fab"), url(#bad). */
+const NOT_COLOUR = /(?:href=\{?|querySelector(?:All)?\(|getElementById\(|url\()\s*["'`]?$/;
+
+/** Every hex colour literal in a source text. */
+function hexColours(text: string): string[] {
+  return [...text.matchAll(HEX)]
+    .filter((m) => !NOT_COLOUR.test(text.slice(Math.max(0, m.index - 30), m.index)))
+    .map((m) => m[0]);
+}
 
 const FORBIDDEN: { name: string; re: RegExp }[] = [
   { name: "bg-white", re: /\bbg-white\b/ },
@@ -51,12 +64,13 @@ const files = walk(SRC)
   .filter((f) => /\.(tsx?|css)$/.test(f))
   .map((f) => ({ file: rel(f), text: readFileSync(f, "utf8") }))
   .filter(({ file }) => !(file in EXEMPT));
-const tsx = files.filter(({ file }) => file.endsWith(".tsx"));
+const code = files.filter(({ file }) => /\.tsx?$/.test(file));
 
 describe("style guard", () => {
-  it("scans the components, pages and globals.css", () => {
+  it("scans the components, pages, lib code and globals.css", () => {
     expect(files.some((f) => f.file === "src/app/globals.css")).toBe(true);
-    expect(tsx.length).toBeGreaterThan(40);
+    expect(code.filter(({ file }) => file.endsWith(".tsx")).length).toBeGreaterThan(40);
+    expect(code.some(({ file }) => file === "src/content/peoples.ts")).toBe(true);
   });
 
   it.each(FORBIDDEN)("no $name anywhere in src", ({ re }) => {
@@ -68,11 +82,23 @@ describe("style guard", () => {
     expect(offenders.map((f) => f.file)).toEqual([]);
   });
 
-  it("hex colours in .tsx only in artwork on the allow-list", () => {
-    const offenders = tsx
+  it("hex colours in .ts/.tsx only in artwork on the allow-list", () => {
+    const offenders = code
       .filter(({ file }) => !HEX_OK.some((a) => file.startsWith(a.prefix)))
-      .flatMap(({ file, text }) => (text.match(/#[0-9a-fA-F]{6}\b/g) ?? []).map((hex) => `${file}: ${hex}`));
+      .flatMap(({ file, text }) => hexColours(text).map((hex) => `${file}: ${hex}`));
     expect(offenders).toEqual([]);
+  });
+
+  it("the hex check finds 3-, 4-, 6- and 8-digit colours but not links, ids or entities", () => {
+    expect(hexColours('fill="#fff" bg-[#a37829] c: "#FFF8" x: "#1d234080"')).toEqual([
+      "#fff",
+      "#a37829",
+      "#FFF8",
+      "#1d234080",
+    ]);
+    expect(
+      hexColours('href="#add" href={"#bed"} querySelector("#fab") url(#cafe) &#123; #access_token #ertegiler a#bad'),
+    ).toEqual([]);
   });
 
   it("the old ornament tile is gone from public/", () => {

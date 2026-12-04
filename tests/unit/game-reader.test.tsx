@@ -306,7 +306,7 @@ describe("pre-test due", () => {
 });
 
 describe("word popup chest button", () => {
-  it("an unverified word has no «🧺 Сандыққа»", async () => {
+  it("an unverified word has no «Сандыққа»", async () => {
     const { container } = render(<Reader />);
     await ready();
     fireEvent.click(container.querySelector<HTMLElement>('[data-p="0"] button[data-i="6"]')!);
@@ -314,13 +314,17 @@ describe("word popup chest button", () => {
     expect(within(dialog).queryByRole("button", { name: /Сандыққа/ })).toBeNull();
   });
 
-  it("«🧺 Сандыққа» posts the lemma and turns into «Сандыққа салынды»", async () => {
+  it("«Сандыққа» posts the lemma and turns into «Сандыққа салынды»", async () => {
     routes["/api/sandyq"] = { status: 200, body: { points: 0, total: 0, badges: [] } };
     const { container } = render(<Reader />);
     await ready();
     fireEvent.click(container.querySelector<HTMLElement>('[data-p="0"] button[data-i="2"]')!);
     const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "🧺 Сандыққа" }));
+    const chest = within(dialog).getByRole("button", { name: "Сандыққа" });
+    // No emoji icon: plain text plus a decorative svg chest.
+    expect(chest.textContent).toBe("Сандыққа");
+    expect(chest.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    fireEvent.click(chest);
     const done = await within(dialog).findByRole("button", { name: "Сандыққа салынды" });
     expect((done as HTMLButtonElement).disabled).toBe(true);
     expect(bodyOf("/api/sandyq")).toEqual({ lemmaId: "kz:шал" });

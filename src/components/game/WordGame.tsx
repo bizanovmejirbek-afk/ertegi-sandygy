@@ -61,7 +61,7 @@ export function WordGame({ words, onAnswer, onLoggedOut, onClose }: Props) {
   if (out) {
     return (
       <p className="font-ui text-[17px]">
-        <Link href="/kiru" className="font-extrabold text-kz underline underline-offset-4">
+        <Link href="/kiru" className="font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 hover:decoration-ink">
           {LOGIN_LINE}
         </Link>
       </p>
