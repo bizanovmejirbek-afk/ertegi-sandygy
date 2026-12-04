@@ -116,6 +116,11 @@
   }
 }
 
+/* Map picture: dimmed at night so it does not glare against the dark page. */
+html[data-theme="night"] .alem-picture {
+  filter: brightness(0.82);
+}
+
 /* Login cards (/mugalim/<class>/kartochka): A4, no site background on paper. */
 @media print {
   @page {

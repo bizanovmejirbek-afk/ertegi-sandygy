@@ -52,7 +52,7 @@ export function AlemMap({ tales }: { tales: ReadonlyArray<MapTale> }) {
           <svg
             viewBox={`0 0 ${MAP_VIEW.w} ${MAP_VIEW.h}`}
             aria-hidden="true"
-            className="block h-auto w-full"
+            className="alem-picture block h-auto w-full"
           >
             <defs>
               {/* Grey base: an SVG filter, because Safari ignores CSS filters inside SVG. */}
