@@ -48,10 +48,10 @@ test("360px: two-column grid, no horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
   const grid = page.getByRole("list", { name: "Ертегілер" });
-  const columns = await grid.evaluate(
-    (el) => getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length,
-  );
-  expect(columns).toBe(2);
+  // Retry: the Suspense fallback list can be read just before hydration detaches it.
+  await expect
+    .poll(() => grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length))
+    .toBe(2);
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
