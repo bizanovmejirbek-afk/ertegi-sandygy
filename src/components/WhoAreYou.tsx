@@ -29,7 +29,7 @@ export function WhoAreYou({ label, onYes, onNo }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-paper/75 px-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-paper/75 px-5 whitespace-normal">
       <div
         role="dialog"
         aria-modal="true"
