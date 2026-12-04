@@ -2,14 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-import { parseTheme, useTheme } from "@/lib/theme";
+import { parseTheme } from "@/lib/theme";
 
 import { pickQuality } from "./quality";
 import { createScene, NoWebGLError, type SceneHandle } from "./scene";
-
-/** The prototype's paper grain over the scene (an SVG noise tile, no colour literals). */
-const GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
 const isNight = () => parseTheme(document.documentElement.dataset.theme) === "night";
 
@@ -17,19 +13,32 @@ const isNight = () => parseTheme(document.documentElement.dataset.theme) === "ni
  * The 3D steppe. Fills its positioned parent (`absolute inset-0`). Client only: load it with
  * `next/dynamic(..., { ssr: false })` so three.js stays out of every other route.
  *
- * - `skipIntro`: true at mount puts the camera straight at the yurt; turning it from false to true
- *   later plays the 4.5 s camera move from the sky.
+ * - `skipIntro` means "the intro is no longer awaited":
+ *   - true at mount: the camera starts at the yurt;
+ *   - false at mount: the camera waits in the sky;
+ *   - false→true: the camera flies in (the 4.5 s camera move).
  * - `onFallback`: called once when there is no WebGL, the context is lost, or the device stays too slow.
  *   The parent then shows the poster; the canvas is already freed.
  * - The theme follows `<html data-theme>` and the `"ertegi-theme"` event.
  * - Sets `data-dala-ready="1"` on the canvas once the camera and the day/night fade have settled.
  */
-export function DalaCanvas({ skipIntro, onFallback }: { skipIntro: boolean; onFallback(): void }) {
+export type DalaCanvasProps = {
+  /**
+   * `skipIntro` means "the intro is no longer awaited":
+   * - true at mount: the camera starts at the yurt;
+   * - false at mount: the camera waits in the sky;
+   * - false→true: the camera flies in.
+   */
+  skipIntro: boolean;
+  /** Called once when there is no WebGL, the context is lost, or the device stays too slow. */
+  onFallback(): void;
+};
+
+export function DalaCanvas({ skipIntro, onFallback }: DalaCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handleRef = useRef<SceneHandle | null>(null);
   const fallbackRef = useRef(onFallback);
   const skipRef = useRef(skipIntro);
-  const [theme] = useTheme();
 
   useEffect(() => {
     fallbackRef.current = onFallback;
@@ -102,14 +111,11 @@ export function DalaCanvas({ skipIntro, onFallback }: { skipIntro: boolean; onFa
     if (skipIntro) handleRef.current?.playIntro();
   }, [skipIntro]);
 
-  const night = theme === "night";
+  // No grain layer here: the site-wide paper grain (globals.css `body::after`, the prototype's own .grain values)
+  // already lies over the scene; a second one made the port darker and noisier than the prototype.
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <canvas ref={canvasRef} aria-hidden="true" className="block h-full w-full" />
-      <div
-        className="absolute inset-0"
-        style={{ backgroundImage: GRAIN, mixBlendMode: night ? "screen" : "multiply", opacity: night ? 0.05 : 0.13 }}
-      />
     </div>
   );
 }

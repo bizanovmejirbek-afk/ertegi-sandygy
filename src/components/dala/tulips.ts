@@ -7,7 +7,7 @@ import { R } from "./yurt";
 
 export type Tulips = { cups: InstancedMesh; stems: InstancedMesh; mat: MeshStandardMaterial };
 
-/** Red and yellow tulips in clumps; never in the blurred foreground. At night they glow faintly in their own colour. */
+/** Red and yellow tulips in clumps, none in the nearest strip of ground (z > 8.8). At night they glow faintly in their own colour. */
 export function createTulips(count: number): Tulips {
   const cupPts = [[0.0, 0], [0.03, 0.014], [0.047, 0.045], [0.049, 0.08], [0.04, 0.112], [0.034, 0.106]].map(([r, y]) => new Vector2(r, y));
   const cup = new LatheGeometry(cupPts, 6);

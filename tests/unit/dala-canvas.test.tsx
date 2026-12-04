@@ -17,6 +17,8 @@ describe("DalaCanvas", () => {
     const { container } = render(<DalaCanvas skipIntro onFallback={onFallback} />);
     expect(onFallback).toHaveBeenCalledTimes(1);
     expect(container.querySelector("canvas")?.getAttribute("aria-hidden")).toBe("true");
+    // No grain layer of its own: the site-wide body::after grain already covers the scene (a second one darkened it).
+    expect(container.firstElementChild?.children.length).toBe(1);
   });
 
   it("calls onFallback when the WebGL context is lost after mount", async () => {
@@ -31,7 +33,7 @@ describe("DalaCanvas", () => {
     expect(handle.dispose).toHaveBeenCalled();
   });
 
-  it("follows the theme event and starts the intro when skipIntro turns true", async () => {
+  it("follows the theme event and flies the camera in when skipIntro turns true after mount", async () => {
     const handle = { setNight: vi.fn(), playIntro: vi.fn(), pause: vi.fn(), resume: vi.fn(), dispose: vi.fn() };
     const createScene = vi.fn((_c: HTMLCanvasElement, _o: { night: boolean; skipIntro: boolean }) => handle);
     vi.doMock("@/components/dala/scene", () => ({ createScene }));

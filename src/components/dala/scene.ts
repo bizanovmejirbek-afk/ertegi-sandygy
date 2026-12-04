@@ -34,7 +34,12 @@ export type SceneOptions = {
   quality: Quality;
   reducedMotion: boolean;
   night: boolean;
-  /** Start with the camera already down at the yurt (intro seen this session). */
+  /**
+   * `skipIntro` means "the intro is no longer awaited":
+   * - true at mount: the camera starts at the yurt;
+   * - false at mount: the camera waits in the sky;
+   * - false→true: the camera flies in (the owner calls `playIntro()`).
+   */
   skipIntro: boolean;
   /** The frame rate stayed too low even with shadows off and half the grass: show the poster instead. */
   onFallback?: () => void;
@@ -49,9 +54,9 @@ export type SceneHandle = {
   dispose(): void;
 };
 
-/** The same attributes three.js would ask for, so the context we probe is the one it uses. */
+/** Exactly what three.js 0.170 asks for (it always requests `alpha: true`), so the context we probe is the one it uses. */
 const CONTEXT_ATTRS: WebGLContextAttributes = {
-  alpha: false, depth: true, stencil: false, antialias: false, premultipliedAlpha: true,
+  alpha: true, depth: true, stencil: false, antialias: false, premultipliedAlpha: true,
   preserveDrawingBuffer: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false,
 };
 
