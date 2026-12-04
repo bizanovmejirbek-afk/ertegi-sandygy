@@ -34,7 +34,7 @@ export const LANG: Record<People, string> = {
 const norm = (s: string) => s.trim().toLowerCase();
 
 const BTN =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 py-2.5 font-ui text-[16px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] px-5 py-2.5 font-ui text-[16px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)]";
 
 type Props = {
   words: ChestWord[];
@@ -70,10 +70,10 @@ export function WordGame({ words, onAnswer, onLoggedOut, onClose }: Props) {
 
   if (i >= words.length) {
     return (
-      <div className="rounded-2xl border border-paper-2 bg-white p-5 font-ui">
+      <div className="rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-5 font-ui">
         <p className="m-0 font-tale text-[22px] font-bold">{`Ойын бітті: ${right}/${words.length} дұрыс`}</p>
         {onClose && (
-          <button type="button" onClick={onClose} className={`${BTN} mt-4 bg-kz text-white hover:brightness-110`}>
+          <button type="button" onClick={onClose} className={`${BTN} mt-4 bg-ink text-paper hover:bg-muted`}>
             Сандыққа қайту
           </button>
         )}
@@ -128,7 +128,7 @@ export function WordGame({ words, onAnswer, onLoggedOut, onClose }: Props) {
     <div
       role="group"
       aria-label={`Сөз ${i + 1}/${words.length}`}
-      className="rounded-2xl border border-paper-2 bg-white p-5 font-ui sm:p-6"
+      className="rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-5 font-ui sm:p-6"
     >
       <p className="m-0 text-[14px] font-extrabold text-muted">{`${i + 1}/${words.length}`}</p>
       <p lang={LANG[w.people]} className="mt-2 mb-5 font-tale text-[40px] leading-tight font-bold text-ink">
@@ -144,12 +144,12 @@ export function WordGame({ words, onAnswer, onLoggedOut, onClose }: Props) {
               type="button"
               onClick={() => void answer(o)}
               disabled={busy || !!result}
-              className={`${BTN} border-2 text-ink ${
+              className={`${BTN} text-ink ${
                 isRight
-                  ? "border-tt bg-[#E4F0DC]"
+                  ? "bg-tt-soft"
                   : wrongPick
-                    ? "border-kg bg-[#F7E1DD]"
-                    : "border-paper-2 bg-paper hover:bg-paper-2 disabled:cursor-default disabled:hover:bg-paper"
+                    ? "bg-kg-soft"
+                    : "bg-paper hover:bg-paper-2 disabled:cursor-default disabled:hover:bg-paper"
               }`}
             >
               {o}
@@ -175,7 +175,7 @@ export function WordGame({ words, onAnswer, onLoggedOut, onClose }: Props) {
       </div>
 
       {result && (
-        <button type="button" onClick={next} className={`${BTN} mt-4 bg-kz text-white hover:brightness-110`}>
+        <button type="button" onClick={next} className={`${BTN} mt-4 bg-ink text-paper hover:bg-muted`}>
           Келесі
         </button>
       )}

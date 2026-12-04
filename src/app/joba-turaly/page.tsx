@@ -18,17 +18,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Goal({ n, title, main, children }: { n: number; title: string; main?: boolean; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-4 rounded-2xl border border-gold/30 bg-paper p-4">
+    <div className="flex items-start gap-4 rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-4">
       <span
         aria-hidden="true"
-        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-[#F3E3BF] font-tale text-[22px] font-bold text-ink"
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[4px] border-2 border-ink bg-gold-soft font-tale text-[22px] font-bold text-ink"
       >
         {n}
       </span>
       <div>
         <p className="m-0 font-bold">
           {`№${n} ${title}`}
-          {main && <span className="ml-2 rounded-full bg-kz px-2.5 py-0.5 text-[14px] font-extrabold text-white">негізгі</span>}
+          {main && <span className="ml-2 rounded-[3px] border-[1.5px] border-ink bg-kz-soft px-2 py-0.5 text-[14px] font-extrabold text-ink">негізгі</span>}
         </p>
         <p className="m-0 mt-1">{children}</p>
       </div>

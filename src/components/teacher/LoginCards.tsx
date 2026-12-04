@@ -80,7 +80,7 @@ export function LoginCards({ classId, className, code, count }: Props) {
             <li
               key={n}
               data-testid="login-card"
-              className="flex break-inside-avoid flex-col justify-between rounded-xl border-2 border-dashed border-muted/60 bg-white p-4 font-ui text-ink print:h-full print:rounded-none print:p-[5mm]"
+              className="flex break-inside-avoid flex-col justify-between rounded-[4px] border-2 border-dashed border-ink/60 bg-card p-4 font-ui text-ink print:h-full print:rounded-none print:p-[5mm]"
             >
               <p className="text-sm text-muted">{site}</p>
               <p className="text-base">

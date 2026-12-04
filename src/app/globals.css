@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme {
+@theme static {
   --color-paper: #f1e9d8;
   --color-paper-2: #e6dcc6;
   --color-card: #f8f2e4;
@@ -12,6 +12,14 @@
   --color-uz: #2f4d8c;
   --color-tt: #4e7a3a;
   --color-kg: #b23a2b;
+
+  /* Soft tints (picked / right / wrong states, cover backdrops), mixed from the tokens above so they follow the theme.
+     `static`: covers and the map read the people tints as var(--color-${people}-soft), which Tailwind cannot see. */
+  --color-gold-soft: color-mix(in srgb, var(--color-gold) 30%, var(--color-card));
+  --color-kz-soft: color-mix(in srgb, var(--color-kz) 18%, var(--color-card));
+  --color-uz-soft: color-mix(in srgb, var(--color-uz) 18%, var(--color-card));
+  --color-tt-soft: color-mix(in srgb, var(--color-tt) 20%, var(--color-card));
+  --color-kg-soft: color-mix(in srgb, var(--color-kg) 18%, var(--color-card));
 
   --font-tale: var(--font-literata), Georgia, "Times New Roman", serif;
   --font-ui: var(--font-golos), system-ui, sans-serif;
@@ -85,14 +93,14 @@
     -webkit-tap-highlight-color: transparent;
   }
   .tale-word:hover {
-    background-color: rgb(243 227 191 / 0.6);
+    background-color: color-mix(in srgb, var(--color-gold-soft) 60%, transparent);
   }
   .tale-word:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 1px;
   }
   .tale-word[data-active] {
-    background-color: #f3e3bf;
+    background-color: var(--color-gold-soft);
   }
   /* Verified key word that looks like its Kazakh equivalent; --people is set on the text container. */
   .tale-word-cognate {

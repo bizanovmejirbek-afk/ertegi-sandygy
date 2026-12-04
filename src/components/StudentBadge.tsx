@@ -17,7 +17,7 @@ const IDLE_MS = 30 * 60_000;
 const PING_MS = 5 * 60_000;
 
 const LINK =
-  "inline-flex min-h-11 items-center rounded-full px-3 py-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center rounded-[4px] px-3 py-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
  * Header badge: who is logged in on this device. Asks /api/men on the client, so the

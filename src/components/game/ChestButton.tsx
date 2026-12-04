@@ -26,7 +26,7 @@ export function ChestButton({ lemmaId }: { lemmaId: string }) {
       type="button"
       onClick={onClick}
       disabled={inChest || busy}
-      className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-gold/50 bg-[#F3E3BF] px-4 py-2 text-[15px] font-extrabold text-ink hover:bg-[#ecd6a6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:border-paper-2 disabled:bg-paper disabled:text-muted"
+      className="inline-flex min-h-11 cursor-pointer items-center rounded-[4px] border-2 border-ink bg-gold-soft px-4 py-2 text-[15px] font-extrabold text-ink shadow-[3px_3px_0_var(--color-ink)] hover:bg-[color-mix(in_srgb,var(--color-gold)_45%,var(--color-card))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--color-ink)] disabled:cursor-default disabled:translate-x-0 disabled:translate-y-0 disabled:border-ink/30 disabled:bg-paper disabled:text-muted disabled:shadow-none"
     >
       {inChest ? "Сандыққа салынды" : "🧺 Сандыққа"}
     </button>

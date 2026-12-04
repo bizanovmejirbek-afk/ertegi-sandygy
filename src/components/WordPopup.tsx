@@ -3,7 +3,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { GlossaryEntry, People } from "@/content/schema";
-import { PEOPLE_INFO } from "@/content/peoples";
 import { sozdikqorUrl } from "@/lib/sozdikqor";
 import { ChestButton } from "./game/ChestButton";
 
@@ -129,11 +128,11 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
   // An entry may have an empty Kazakh equivalent: fall back to the word itself.
   const kkText = entry?.kk.trim() ?? "";
   const link = sozdikqorUrl(kkText || surface.toLowerCase());
-  const color = PEOPLE_INFO[people].color;
+  const color = `var(--color-${people})`;
 
   const frame = wide
-    ? "absolute w-[340px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] rounded-2xl pb-4"
-    : "fixed inset-x-0 bottom-0 max-h-[70vh] rounded-t-[22px] pb-[max(18px,env(safe-area-inset-bottom))]";
+    ? "absolute w-[340px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] rounded-[4px] pb-4 shadow-[4px_4px_0_var(--color-ink)]"
+    : "fixed inset-x-0 bottom-0 max-h-[70vh] rounded-t-[6px] pb-[max(18px,env(safe-area-inset-bottom))]";
 
   const node = (
     <div
@@ -141,7 +140,7 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
       role="dialog"
       aria-labelledby={titleId}
       tabIndex={-1}
-      className={`${frame} z-50 overflow-y-auto overscroll-contain border border-paper-2 border-t-4 bg-white px-[18px] pt-3.5 font-ui text-[15px] text-ink shadow-[0_18px_40px_-16px_rgba(43,33,24,.55)] outline-none`}
+      className={`${frame} z-50 overflow-y-auto overscroll-contain border-2 border-ink border-t-[6px] bg-card px-[18px] pt-3.5 font-ui text-[15px] text-ink outline-none`}
       style={{
         borderTopColor: color,
         ...(wide && anchor ? (pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: "hidden" }) : {}),
@@ -154,7 +153,7 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
         <button
           type="button"
           onClick={onClose}
-          className="shrink-0 cursor-pointer rounded-full bg-paper px-4 py-2 text-[15px] font-extrabold text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="shrink-0 cursor-pointer rounded-[4px] border-2 border-ink bg-paper px-4 py-2 text-[15px] font-extrabold text-ink shadow-[3px_3px_0_var(--color-ink)] hover:bg-paper-2 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Жабу
         </button>
@@ -185,7 +184,7 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
               })}
             </tbody>
           </table>
-          <p className="m-0 rounded-[10px] bg-paper px-3 py-2 font-tale text-[16px] leading-snug italic">
+          <p className="m-0 rounded-[4px] border-l-[3px] border-gold bg-paper px-3 py-2 font-tale text-[16px] leading-snug italic">
             {entry.meaningKk}
           </p>
           {entry.grammarNote && (
@@ -211,7 +210,7 @@ export function WordPopup({ entry, surface, people, onClose, anchor }: Props) {
           )}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <SozdikqorLink href={link} />
-            <span className="rounded-full border border-gold/40 bg-paper px-2.5 py-0.5 text-[13px] font-bold text-muted">
+            <span className="rounded-[3px] border-[1.5px] border-ink/40 bg-paper px-2 py-0.5 text-[13px] font-bold text-muted">
               тексерілуде
             </span>
           </div>
@@ -236,7 +235,7 @@ function SozdikqorLink({ href }: { href: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-block rounded-md py-1 font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="inline-block rounded-md py-1 font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       Толығырақ → Сөздікқор
     </a>

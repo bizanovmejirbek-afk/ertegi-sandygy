@@ -12,7 +12,7 @@ export function PointsToast({ lines }: { lines: string[] }) {
       className="pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-[60] flex justify-center px-4"
     >
       {lines.length > 0 && (
-        <div className="max-w-[420px] rounded-2xl border border-gold/50 bg-ink px-5 py-3 text-center font-ui text-[16px] font-extrabold text-white shadow-[0_14px_30px_-14px_rgba(43,33,24,.8)]">
+        <div className="max-w-[420px] rounded-[4px] border-2 border-gold bg-ink px-5 py-3 text-center font-ui text-[16px] font-extrabold text-paper shadow-[4px_4px_0_var(--color-gold)]">
           {lines.map((l, i) => (
             <p key={i} className="m-0">
               {l}

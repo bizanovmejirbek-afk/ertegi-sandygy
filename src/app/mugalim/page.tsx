@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Менің сыныптарым — Ертегі сандығы" };
 
 const SIGN_OUT =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-muted/50 px-5 py-2 font-ui text-base font-bold text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card px-5 py-2 font-ui text-base font-bold text-ink hover:bg-paper-2 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** Teacher home: the teacher's classes and the «Жаңа сынып» form. */
 export default async function MugalimPage() {
@@ -44,7 +44,7 @@ export default async function MugalimPage() {
             <li key={c.id}>
               <Link
                 href={`/mugalim/${c.id}`}
-                className="block rounded-2xl border border-gold/30 bg-paper p-5 shadow-sm hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="block rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-5 hover:bg-paper-2 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <span className="block font-tale text-2xl font-bold text-ink">{c.name}</span>
                 <span className="mt-1 block font-ui text-base text-muted">

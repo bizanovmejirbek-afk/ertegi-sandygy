@@ -4,142 +4,96 @@ import { ReadMark } from "@/components/game/MenProvider";
 import { PEOPLE_INFO } from "@/content/peoples";
 import type { TaleSummary } from "@/lib/content";
 
+/** Each picture is pasted in at a slightly different angle, so the shelf does not look machine-made. */
+const TILT = ["-rotate-[0.8deg]", "rotate-[0.6deg]", "rotate-0", "rotate-[1deg]", "-rotate-[0.5deg]"];
+
 /**
- * A 2:3 storybook cover; the whole card links to the tale.
- * Without `cover.src` (all of phase 1) it draws a placeholder: paper-2,
- * a people-tinted glow with the gold ornament and a large PeopleSymbol.
+ * A storybook card; the whole card links to the tale. The picture sits in an ink frame,
+ * the title (Literata) and its Kazakh translation go under it, on paper — no overlay.
+ * Without `cover.src` the frame shows the people emblem on a soft tint of the people colour.
+ * `feature` (the first tale of the shelf) is twice as wide and lays the text beside the picture.
  */
-export function TaleCover({ tale, eager = false }: { tale: TaleSummary; eager?: boolean }) {
-  const { nameKk, color } = PEOPLE_INFO[tale.people];
+export function TaleCover({
+  tale,
+  eager = false,
+  feature = false,
+  index = 0,
+}: {
+  tale: TaleSummary;
+  eager?: boolean;
+  feature?: boolean;
+  index?: number;
+}) {
+  const { nameKk } = PEOPLE_INFO[tale.people];
   const photo = tale.cover?.src;
   const showKk = tale.titleKk && tale.titleKk !== tale.title;
 
   return (
     <Link
       href={`/ertegi/${tale.slug}`}
-      className={`group relative flex aspect-[2/3] flex-col overflow-hidden rounded-[14px] shadow-[0_10px_24px_-14px_rgba(43,33,24,.6)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_16px_30px_-14px_rgba(43,33,24,.7)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus motion-safe:hover:-translate-y-1 ${
-        photo ? "bg-[#3a2c20]" : "bg-paper-2"
+      className={`group flex h-full gap-3 rounded-[4px] border-2 border-ink bg-card p-2.5 text-ink shadow-[4px_4px_0_var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:shadow-[6px_6px_0_var(--color-ink)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] motion-safe:hover:-translate-x-px motion-safe:hover:-translate-y-px ${
+        feature ? "flex-row items-stretch sm:p-3.5" : "flex-col"
       }`}
     >
-      {photo ? (
-        <>
+      <div
+        className={`relative shrink-0 overflow-hidden rounded-[2px] border-2 border-ink transition-transform duration-200 group-hover:rotate-0 ${
+          TILT[index % TILT.length]
+        } ${feature ? "aspect-[3/4] w-[46%] sm:w-[48%]" : "aspect-[3/4] w-full"}`}
+        style={{ backgroundColor: `var(--color-${tale.people}-soft, var(--color-paper-2))` }}
+      >
+        {photo ? (
           <img
             src={photo}
             alt=""
             loading={eager ? "eager" : "lazy"}
-            className="absolute inset-0 h-full w-full object-cover [filter:sepia(.18)_saturate(.92)_contrast(1.02)]"
+            className="absolute inset-0 h-full w-full object-cover [filter:sepia(.12)_saturate(.95)]"
           />
-          <div
+        ) : (
+          <span
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,14,8,0)_45%,rgba(20,14,8,.85))]"
-          />
-        </>
-      ) : (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{ backgroundImage: `linear-gradient(180deg, ${color}1f 0%, transparent 55%)` }}
-        />
-      )}
-
-      {/* gold inner frame */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-[7px] z-10 rounded-[9px] border ${
-          photo ? "border-[rgba(255,236,200,.45)]" : "border-gold/55"
-        }`}
-      />
-
-      <div className="relative z-20 flex flex-wrap items-start justify-between gap-1 px-3 pt-3">
-        <span
-          className="rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white"
-          style={{ backgroundColor: color }}
-        >
-          {nameKk}
-        </span>
-        {tale.twinOf && (
-          <span className="rounded-full bg-[rgba(255,248,236,.92)] px-2 py-0.5 text-xs font-extrabold text-ink shadow-[0_1px_0_rgba(184,137,47,.35)]">
-            <span aria-hidden="true">👯</span> егізі бар
+            className="absolute inset-0 flex items-center justify-center [&>svg]:h-auto [&>svg]:w-[58%]"
+          >
+            <PeopleSymbol people={tale.people} size={112} />
           </span>
         )}
-        {/* Only inside the home page's MenProvider, for a logged-in child who read this tale. */}
-        <ReadMark slug={tale.slug} />
-      </div>
-
-      <div className="relative z-20 flex min-h-0 flex-1 items-center justify-center px-4 py-2">
-        {!photo && (
-          // Storybook arch «window» in the people colour with the gold ornament.
-          // Height-driven so it shrinks as a whole when chips or long titles take room.
-          <div
-            aria-hidden="true"
-            className="relative flex aspect-[4/5] h-full max-h-[190px] max-w-full items-center justify-center overflow-hidden rounded-t-full rounded-b-[10px] border border-gold/50 shadow-[inset_0_0_0_3px_rgba(246,239,227,.55)]"
-            style={{
-              backgroundImage: `radial-gradient(70% 55% at 50% 48%, ${color}40, transparent 75%), linear-gradient(180deg, ${color}38, ${color}14)`,
-            }}
-          >
-            <div className="absolute inset-0" />
-            <span className="relative block w-[66%] drop-shadow-[0_6px_10px_rgba(43,33,24,.22)] transition-transform duration-300 motion-safe:group-hover:scale-105 [&>svg]:h-auto [&>svg]:w-full">
-              <PeopleSymbol people={tale.people} size={112} />
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="relative z-20 px-3.5 pb-3">
-        {!photo && <GoldRule />}
-        {tale.warning && (
+        <div className="absolute inset-x-1.5 top-1.5 flex flex-wrap items-start gap-1">
           <span
-            className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-xs leading-snug font-bold ${
-              photo ? "bg-[rgba(255,248,236,.92)] text-ink" : "border border-gold/40 bg-paper/90 text-ink"
-            }`}
+            className="rounded-[3px] border-[1.5px] border-l-[6px] border-ink bg-card px-1.5 py-px text-xs font-extrabold text-ink"
+            style={{ borderLeftColor: `var(--color-${tale.people})` }}
           >
+            {nameKk}
+          </span>
+          {tale.twinOf && (
+            <span className="rounded-[3px] border-[1.5px] border-ink bg-card px-1.5 py-px text-xs font-extrabold text-ink">
+              егізі бар
+            </span>
+          )}
+          {/* Only inside the home page's MenProvider, for a logged-in child who read this tale. */}
+          <ReadMark slug={tale.slug} />
+        </div>
+      </div>
+
+      <div className={`flex min-w-0 flex-1 flex-col ${feature ? "justify-end py-1 sm:py-3" : "pt-1"}`}>
+        {tale.warning && (
+          <span className="mb-1.5 self-start rounded-[3px] border border-ink/40 bg-paper px-1.5 py-0.5 text-xs leading-snug font-bold text-ink">
             {tale.warning}
           </span>
         )}
         <h3
-          className={`m-0 font-tale text-[17px] leading-[1.15] font-bold sm:text-[19px] ${
-            photo ? "text-[#FFF8EC]" : "text-ink"
+          className={`m-0 font-tale leading-[1.15] font-bold text-ink ${
+            feature ? "text-[20px] sm:text-[30px]" : "text-[17px] sm:text-[19px]"
           }`}
         >
           {tale.title}
         </h3>
         {showKk && (
-          <p
-            className={`m-0 mt-0.5 font-tale text-[13px] leading-snug italic ${
-              photo ? "text-[#F0E2C8]" : "text-muted"
-            }`}
-          >
+          <p className={`m-0 mt-0.5 font-tale leading-snug text-muted italic ${feature ? "text-[15px] sm:text-[18px]" : "text-[13px]"}`}>
             {tale.titleKk}
           </p>
         )}
         {/* Hidden objects are not shown in phase 1, so their count is not either. */}
-        <div
-          className={`mt-2 flex justify-between gap-2 text-xs font-bold ${
-            photo ? "text-[#F0E2C8]" : "text-muted"
-          }`}
-        >
-          <span>
-            <span aria-hidden="true">⏱</span> {tale.readingMinutes} мин
-          </span>
-        </div>
+        <p className={`m-0 pt-2 text-xs font-bold text-muted ${feature ? "sm:pt-4 sm:text-sm" : "mt-auto"}`}>{tale.readingMinutes} мин</p>
       </div>
     </Link>
-  );
-}
-
-/** Small gold divider: line · diamond · line. */
-function GoldRule() {
-  return (
-    <svg
-      viewBox="0 0 80 8"
-      aria-hidden="true"
-      className="mx-auto mb-2 block h-2 w-16 text-gold"
-      fill="currentColor"
-    >
-      <path d="M0 3.6h31v.8H0zM49 3.6h31v.8H49z" opacity=".7" />
-      <path d="M40 .5 43.5 4 40 7.5 36.5 4Z" />
-      <circle cx="33.5" cy="4" r="1" />
-      <circle cx="46.5" cy="4" r="1" />
-    </svg>
   );
 }

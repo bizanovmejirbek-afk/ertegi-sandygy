@@ -25,7 +25,7 @@ export function PostTestToggle({ classId, open: initial }: { classId: string; op
   };
 
   return (
-    <section className="mt-6 rounded-2xl border border-gold/30 bg-paper p-6 shadow-sm">
+    <section className="mt-6 rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-6">
       <p className="font-ui text-lg font-bold text-ink">{open ? "Соңғы тест ашық." : "Соңғы тест жабық."}</p>
       <button type="button" onClick={toggle} disabled={busy} className={`${SECONDARY} mt-3`}>
         {open ? "Соңғы тестті жабу" : "Соңғы тестті ашу"}

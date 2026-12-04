@@ -54,7 +54,7 @@ export function ContinueReading({ titles, className }: { titles: Record<string, 
     <p className={className}>
       <Link
         href={`/ertegi/${slug}`}
-        className="inline-flex min-h-11 items-center rounded-full border border-gold/50 bg-[#F3E3BF] px-5 py-2 font-ui text-[17px] font-extrabold text-ink hover:bg-[#ecd6a6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="inline-flex min-h-11 items-center rounded-[4px] border-2 border-ink bg-gold-soft px-5 py-2 font-ui text-[17px] font-extrabold text-ink shadow-[4px_4px_0_var(--color-ink)] hover:bg-[color-mix(in_srgb,var(--color-gold)_45%,var(--color-card))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)]"
       >
         {`Жалғастыру: ${titles[slug]} →`}
       </Link>
@@ -66,5 +66,5 @@ export function ContinueReading({ titles, className }: { titles: Record<string, 
 export function ReadMark({ slug }: { slug: string }) {
   const me = useMen();
   if (!me?.read.has(slug)) return null;
-  return <span className="rounded-full bg-tt px-2 py-0.5 text-xs font-extrabold text-white">✓ оқылды</span>;
+  return <span className="rounded-[3px] border-[1.5px] border-ink bg-tt-soft px-1.5 py-px text-xs font-extrabold text-ink">✓ оқылды</span>;
 }

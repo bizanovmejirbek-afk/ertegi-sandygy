@@ -13,7 +13,6 @@ import {
   type ReactNode,
 } from "react";
 import type { Glossary, GlossaryEntry, Hidden, Paragraph, People, Secret, Unit } from "@/content/schema";
-import { PEOPLE_INFO } from "@/content/peoples";
 import { HiddenObject } from "./game/HiddenObject";
 import { SecretMark } from "./game/SecretMark";
 import { WordPopup } from "./WordPopup";
@@ -54,7 +53,7 @@ const LANG: Record<People, string> = { kz: "kk", uz: "uz-Cyrl", tt: "tt", kg: "k
  * the popup does not re-render the ~4,500 words of the longest tale.
  */
 export function TaleText({ people, paragraphs, short, units, glossary, hidden = NO_HIDDEN, secrets = NO_SECRETS }: Props) {
-  const color = PEOPLE_INFO[people].color;
+  const color = `var(--color-${people})`;
   const hasShort = !!short && short.length > 0;
   const [mode, setMode] = useState<Mode>(hasShort ? "short" : "full");
   const paras = mode === "short" && short ? short : paragraphs;
@@ -161,14 +160,14 @@ export function TaleText({ people, paragraphs, short, units, glossary, hidden = 
   }, []);
 
   const pill =
-    "cursor-pointer rounded-full px-4 py-2 font-ui text-[15px] font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+    "cursor-pointer rounded-[3px] px-4 py-2 font-ui text-[15px] font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
   return (
     <div>
       {(hasShort || kkIdx.length > 0) && (
         <div className="mb-5 flex flex-wrap items-center gap-3">
           {hasShort && (
-            <div className="inline-flex rounded-full border border-paper-2 bg-paper p-1">
+            <div className="inline-flex rounded-[4px] border-2 border-ink bg-paper p-1">
               {(
                 [
                   ["short", "Қысқа нұсқа"],
@@ -180,7 +179,7 @@ export function TaleText({ people, paragraphs, short, units, glossary, hidden = 
                   type="button"
                   aria-pressed={mode === m}
                   onClick={() => switchMode(m)}
-                  className={`${pill} ${mode === m ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+                  className={`${pill} ${mode === m ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}
                 >
                   {label}
                 </button>
@@ -192,14 +191,14 @@ export function TaleText({ people, paragraphs, short, units, glossary, hidden = 
               type="button"
               aria-pressed={allShown}
               onClick={() => setShown(allShown ? new Set() : new Set(kkIdx))}
-              className={`${pill} inline-flex items-center gap-2 border ${
-                allShown ? "border-gold bg-[#F3E3BF] text-ink" : "border-paper-2 bg-paper text-muted hover:text-ink"
+              className={`${pill} inline-flex items-center gap-2 rounded-[4px] border-2 border-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] ${
+                allShown ? "bg-gold-soft text-ink shadow-[2px_2px_0_var(--color-ink)]" : "bg-paper text-ink shadow-[3px_3px_0_var(--color-ink)] hover:bg-paper-2"
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`inline-block h-4 w-4 rounded-[5px] border-2 text-center text-[11px] leading-[12px] ${
-                  allShown ? "border-gold bg-gold text-white" : "border-muted/50 bg-white"
+                className={`inline-block h-4 w-4 rounded-[3px] border-2 text-center text-[11px] leading-[12px] ${
+                  allShown ? "border-ink bg-ink text-paper" : "border-ink bg-card"
                 }`}
               >
                 {allShown ? "✓" : ""}
@@ -235,7 +234,7 @@ export function TaleText({ people, paragraphs, short, units, glossary, hidden = 
 
       {hasCognate && (
         <p className="mt-6 mb-0 flex items-center gap-2 font-ui text-sm font-bold text-muted">
-          <span aria-hidden="true" className="inline-block h-[3px] w-5 rounded-full" style={{ backgroundColor: color }} />
+          <span aria-hidden="true" className="inline-block h-[3px] w-5 rounded-[2px]" style={{ backgroundColor: color }} />
           — қазақшаға ұқсас сөз
         </p>
       )}
@@ -314,7 +313,7 @@ const Para = memo(function Para({ p, pi, glossary, units, markers, translatable,
             aria-expanded={showKk}
             aria-controls={showKk ? kkId : undefined}
             onClick={() => onToggleKk(pi)}
-            className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-paper-2 bg-paper px-3.5 py-1.5 font-ui text-[14px] leading-none font-extrabold text-muted hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border-[1.5px] border-ink/50 bg-paper px-3.5 py-1.5 font-ui text-[14px] leading-none font-extrabold text-muted hover:border-ink hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             қазақшасы
             <span aria-hidden="true" className={`text-[11px] transition-transform ${showKk ? "rotate-180" : ""}`}>

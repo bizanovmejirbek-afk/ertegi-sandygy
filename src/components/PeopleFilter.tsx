@@ -4,9 +4,11 @@ import { PEOPLES, PEOPLE_INFO } from "@/content/peoples";
 import type { People } from "@/content/schema";
 
 const chip =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] py-1.5 pr-3.5 pl-2 text-[14px] sm:pr-4 sm:text-[15px] font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
-const on = "border-ink bg-ink text-paper";
-const off = "border-paper-2 bg-white/85 text-ink hover:border-gold";
+  "inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-ink py-1.5 pr-3.5 pl-2 text-[14px] sm:pr-4 sm:text-[15px] font-extrabold transition-[transform,box-shadow,background-color] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
+// The active chip is pressed in; the others stand on their shadow.
+const on = "translate-x-[2px] translate-y-[2px] bg-ink text-paper shadow-[1px_1px_0_var(--color-ink)]";
+const off =
+  "bg-card text-ink shadow-[3px_3px_0_var(--color-ink)] hover:bg-paper-2 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--color-ink)]";
 
 /** Filter by people: plain links to `/?halyq=…` (they work without JS too). */
 export function PeopleFilter({ active }: { active: People | null }) {
@@ -59,7 +61,7 @@ function AllMark() {
           <path
             key={p}
             d={`M${x} ${y - 3.6}l3.6 3.6-3.6 3.6-3.6-3.6Z`}
-            fill={PEOPLE_INFO[p].color}
+            fill={`var(--color-${p})`}
           />
         );
       })}
