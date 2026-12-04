@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
+import { MusicToggle } from "./MusicToggle";
 import { StudentBadge } from "./StudentBadge";
 
 /** Site header: chest logo «Ертегі сандығы», the nav and the student badge (client, keeps pages static). */
@@ -33,6 +34,7 @@ export function Header() {
         </Link>
         <StudentBadge />
         <ThemeToggle />
+        <MusicToggle />
       </nav>
     </header>
   );
