@@ -4,6 +4,7 @@ import { Literata, Golos_Text } from "next/font/google";
 import { Header } from "@/components/Header";
 import { MusicProvider } from "@/components/MusicProvider";
 import { Footer } from "@/components/Footer";
+import { INTRO_INIT_SCRIPT } from "@/lib/intro-script";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${literata.variable} ${golos.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + INTRO_INIT_SCRIPT }} />
       </head>
       <body>
         <MusicProvider>

@@ -10,14 +10,13 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const SRC = path.join(ROOT, "src");
 
 /** Files left out of every check. One line each: why. */
-const EXEMPT: Record<string, string> = {
-  "src/components/Hero.tsx": "deleted in Task 5",
-};
+const EXEMPT: Record<string, string> = {};
 
 /** `rounded-full` is only for icon buttons, dots and avatars — never for text buttons or chips. */
 const ROUND_OK: Record<string, string> = {
   "src/components/ThemeToggle.tsx": "round 44×44 icon button",
   "src/components/MusicToggle.tsx": "round 44×44 icon button",
+  "src/components/IntroDisc.tsx": "the home page's round paper intro disc (spec §5)",
   "src/components/PeopleSymbol.tsx": "round people emblem (disc artwork)",
   "src/components/game/HiddenObject.tsx": "24px round icon marker inside the tale text (icon button, aria-label)",
 };

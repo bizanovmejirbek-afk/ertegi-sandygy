@@ -15,7 +15,8 @@
     "import": "tsx scripts/import.ts",
     "test:build": "tsx scripts/test-build.ts",
     "db:check": "tsx --env-file-if-exists=.env scripts/db-check.ts",
-    "covers:shrink": "tsx scripts/shrink-covers.ts"
+    "covers:shrink": "tsx scripts/shrink-covers.ts",
+    "dala:posters": "tsx scripts/dala-posters.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "~1.14.0",
