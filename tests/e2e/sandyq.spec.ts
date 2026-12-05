@@ -20,7 +20,7 @@ test("a word goes into the chest, the game checks it, home offers «Жалғас
   await expect(text).toHaveAttribute("data-ready", "true");
   await text.getByRole("button", { name: "тузоқ", exact: true }).first().click();
   const d = page.getByRole("dialog", { name: "тузоқ" });
-  await d.getByRole("button", { name: "🧺 Сандыққа" }).click();
+  await d.getByRole("button", { name: "Сандыққа", exact: true }).click();
   await expect(d.getByRole("button", { name: "Сандыққа салынды" })).toBeVisible();
 
   await page.goto("/sandyq");

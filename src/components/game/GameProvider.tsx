@@ -194,11 +194,11 @@ export function GameProvider({ slug, secrets, next, secretTargets, children }: P
   return (
     <GameContext.Provider value={value}>
       {status === "pre" && (
-        <p className="mt-0 mb-5 rounded-xl border border-gold/40 bg-paper px-4 py-3 font-ui text-[16px] font-bold text-ink">
+        <p className="mt-0 mb-5 rounded-[4px] border-2 border-ink bg-gold-soft px-4 py-3 font-ui text-[16px] font-bold text-ink">
           {`${TEST_FIRST_LINE} `}
           <Link
             href="/test"
-            className="inline-flex min-h-11 items-center rounded-md font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex min-h-11 items-center rounded-md font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             Тестке өту →
           </Link>

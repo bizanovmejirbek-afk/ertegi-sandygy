@@ -48,11 +48,11 @@ export function AlemMap({ tales }: { tales: ReadonlyArray<MapTale> }) {
   return (
     <div>
       <div className="relative">
-        <div className="overflow-hidden rounded-2xl border border-gold/40 shadow-[0_10px_24px_-14px_rgba(43,33,24,.6)]">
+        <div className="overflow-hidden rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)]">
           <svg
             viewBox={`0 0 ${MAP_VIEW.w} ${MAP_VIEW.h}`}
             aria-hidden="true"
-            className="block h-auto w-full"
+            className="alem-picture block h-auto w-full"
           >
             <defs>
               {/* Grey base: an SVG filter, because Safari ignores CSS filters inside SVG. */}
@@ -150,7 +150,7 @@ function LandButton({
   setOpen: (p: People | null) => void;
   progress: { read: number; total: number } | null;
 }) {
-  const { nameKk, color } = PEOPLE_INFO[p];
+  const { nameKk } = PEOPLE_INFO[p];
   const expanded = open === p;
   return (
     <button
@@ -158,8 +158,8 @@ function LandButton({
       aria-expanded={expanded}
       aria-controls={panelId}
       onClick={() => setOpen(expanded ? null : p)}
-      className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl border-2 bg-paper/95 px-3 py-2 text-left font-ui text-ink shadow-md hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto"
-      style={{ borderColor: expanded ? color : "transparent" }}
+      className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[4px] border-2 border-ink bg-card px-3 py-2 text-left font-ui text-ink shadow-[3px_3px_0_var(--color-ink)] hover:bg-paper-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--color-ink)] sm:w-auto"
+      style={expanded ? { backgroundColor: `var(--color-${p}-soft)` } : undefined}
     >
       <span aria-hidden="true" className="contents">
         <PeopleSymbol people={p} size={40} />
@@ -191,7 +191,7 @@ function LandPanel({
     <section
       id={id}
       aria-label={LAND_NAMES[p]}
-      className="mt-5 rounded-2xl border border-gold/30 bg-paper p-5 font-ui"
+      className="mt-5 rounded-[4px] border-2 border-ink bg-card p-5 font-ui shadow-[4px_4px_0_var(--color-ink)]"
     >
       <h2 className="m-0 font-tale text-[22px] font-bold text-ink">{`${LAND_NAMES[p]}: ${PEOPLE_INFO[p].nameKk} ертегілері`}</h2>
       {mine.length === 0 ? (
@@ -202,7 +202,7 @@ function LandPanel({
             <li key={t.slug}>
               <Link
                 href={`/ertegi/${t.slug}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-[18px] font-bold text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[4px] px-3 py-2 text-[18px] font-bold text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {read?.has(t.slug) && (
                   <>

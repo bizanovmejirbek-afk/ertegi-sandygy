@@ -186,7 +186,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
 
   return (
     <div>
-      <div className="mt-4 rounded-2xl border border-gold/30 bg-paper p-6 shadow-sm">
+      <div className="mt-4 rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-6">
         <p className="font-ui text-base font-bold text-muted">Сынып коды</p>
         <p className="mt-1 font-ui text-4xl font-extrabold tracking-wider text-ink sm:text-5xl">{code}</p>
       </div>
@@ -198,7 +198,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
       )}
       {missing && <p className="mt-4 font-ui text-lg font-bold text-ink">{NO_ROSTER}</p>}
       {backup && (
-        <p className="mt-4 rounded-xl border border-gold/50 bg-paper-2 px-4 py-3 font-ui text-base font-bold text-ink">
+        <p className="mt-4 rounded-[4px] border-2 border-ink bg-gold-soft px-4 py-3 font-ui text-base font-bold text-ink">
           {BACKUP}
         </p>
       )}
@@ -269,7 +269,7 @@ export function StudentTable({ classId, className, code, students }: Props) {
                       disabled={!ready}
                       maxLength={40}
                       autoComplete="off"
-                      className="block min-h-11 w-full min-w-48 rounded-xl border border-muted/50 bg-white px-3 py-1 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="block min-h-11 w-full min-w-48 rounded-[4px] border-2 border-ink bg-card px-3 py-1 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     />
                   </td>
                   <td className="whitespace-nowrap py-2 pr-3 font-bold">{secret ?? "—"}</td>

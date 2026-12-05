@@ -15,7 +15,8 @@
     "import": "tsx scripts/import.ts",
     "test:build": "tsx scripts/test-build.ts",
     "db:check": "tsx --env-file-if-exists=.env scripts/db-check.ts",
-    "covers:shrink": "tsx scripts/shrink-covers.ts"
+    "covers:shrink": "tsx scripts/shrink-covers.ts",
+    "dala:posters": "tsx scripts/dala-posters.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "~1.14.0",
@@ -25,7 +26,8 @@
     "next": "~16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "three": "0.170.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -35,6 +37,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "~0.170.0",
     "@vitejs/plugin-react": "^6.3.0",
     "exceljs": "~4.4.0",
     "fake-indexeddb": "6.2.8",

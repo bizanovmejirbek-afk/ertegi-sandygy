@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="mt-6">
         <Link
           href="/"
-          className="inline-block rounded-full bg-gold px-5 py-3 font-extrabold text-white hover:bg-[#a37829]"
+          className="inline-block rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-ink px-5 py-3 font-extrabold text-paper hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)]"
         >
           Ертегілерге оралу
         </Link>

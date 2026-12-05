@@ -31,3 +31,13 @@ describe("map picture", () => {
     expect(statSync(file).size).toBeLessThanOrEqual(409_600);
   });
 });
+
+describe("3D scene posters", () => {
+  it.each(["kunduz.jpg", "tun.jpg"])("public/dala/%s is 1600 px wide and at most 250 KB", async (f) => {
+    const file = path.join(process.cwd(), "public", "dala", f);
+    const meta = await sharp(file).metadata();
+    expect(meta.width).toBe(1600);
+    expect(meta.format).toBe("jpeg");
+    expect(statSync(file).size).toBeLessThanOrEqual(256_000);
+  });
+});

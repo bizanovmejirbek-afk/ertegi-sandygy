@@ -10,9 +10,9 @@ import { LOGIN_LINE, useGame, type Award } from "./GameProvider";
 import { Uki } from "./Uki";
 
 const BTN =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 py-2.5 font-ui text-[16px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] px-5 py-2.5 font-ui text-[16px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)]";
 const LINK =
-  "inline-flex min-h-11 items-center rounded-md py-1 font-ui text-[17px] font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center rounded-md py-1 font-ui text-[17px] font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
  * Under the tale: «Оқып болдым», then (once the server counts the tale as read) the questions,
@@ -40,7 +40,7 @@ export function EndOfTale({ quiz }: { quiz: QuizShown[] }) {
   };
 
   return (
-    <section aria-label="Ертегінің соңы" className="mt-8 border-t border-paper-2 pt-6 font-ui">
+    <section aria-label="Ертегінің соңы" className="mt-8 border-t-2 border-ink pt-6 font-ui">
       {status === "out" && (
         <p className="m-0 text-[15px] text-muted">
           <Link
@@ -57,7 +57,7 @@ export function EndOfTale({ quiz }: { quiz: QuizShown[] }) {
           type="button"
           onClick={finish}
           disabled={busy}
-          className={`${BTN} bg-kz text-white hover:brightness-110 disabled:opacity-60`}
+          className={`${BTN} bg-ink text-paper hover:bg-muted disabled:opacity-60`}
         >
           Оқып болдым
         </button>
@@ -120,7 +120,7 @@ function Question({ item, n, of }: { item: QuizShown; n: number; of: number }) {
   };
 
   return (
-    <div role="group" aria-labelledby={titleId} className="rounded-2xl border border-paper-2 bg-white p-4 sm:p-5">
+    <div role="group" aria-labelledby={titleId} className="rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-4 sm:p-5">
       <h3 id={titleId} className="m-0 text-[14px] font-extrabold text-muted">
         {`Сұрақ ${n}/${of}`}
       </h3>
@@ -135,12 +135,12 @@ function Question({ item, n, of }: { item: QuizShown; n: number; of: number }) {
               type="button"
               onClick={() => void answer(i)}
               disabled={!!done || busy}
-              className={`${BTN} min-h-11 border-2 text-left text-ink ${
+              className={`${BTN} min-h-11 text-left text-ink ${
                 right
-                  ? "border-tt bg-[#E4F0DC]"
+                  ? "bg-tt-soft"
                   : wrongPick
-                    ? "border-kg bg-[#F7E1DD]"
-                    : "border-paper-2 bg-paper hover:bg-paper-2 disabled:cursor-default disabled:hover:bg-paper"
+                    ? "bg-kg-soft"
+                    : "bg-paper hover:bg-paper-2 disabled:cursor-default disabled:hover:bg-paper"
               }`}
             >
               {o}

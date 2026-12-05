@@ -21,7 +21,7 @@ export const THANKS = "Рақмет! Тест аяқталды.";
 export const NOTHING_DUE = "Қазір тапсыратын тест жоқ.";
 
 const BTN =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 py-2.5 font-ui text-[16px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] px-5 py-2.5 font-ui text-[16px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)]";
 
 /** «Өзбекше *сув* қазақша қалай?» → the starred word in bold, without the asterisks. */
 function QuestionText({ text }: { text: string }) {
@@ -83,7 +83,7 @@ export function TestRunner() {
   if (state.s === "out") {
     return (
       <p className="mt-6 font-ui text-[17px]">
-        <Link href="/kiru" className="font-extrabold text-kz underline underline-offset-4">
+        <Link href="/kiru" className="font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 hover:decoration-ink">
           {LOGIN_LINE}
         </Link>
       </p>
@@ -98,7 +98,7 @@ export function TestRunner() {
         <p className="mt-4 mb-0">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center rounded-md py-1 font-ui text-[17px] font-extrabold text-kz underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex min-h-11 items-center rounded-md py-1 font-ui text-[17px] font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             Ертегілерге →
           </Link>
@@ -153,7 +153,7 @@ export function TestRunner() {
         role="group"
         aria-label={progress}
         tabIndex={-1}
-        className="mt-5 rounded-2xl border border-paper-2 bg-white p-5 font-ui focus-visible:outline-2 focus-visible:outline-focus sm:p-6"
+        className="mt-5 rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-5 font-ui focus-visible:outline-2 focus-visible:outline-focus sm:p-6"
       >
         <p className="m-0 text-[14px] font-extrabold text-muted">{progress}</p>
         <p className="mt-2 mb-5 font-tale text-[26px] leading-snug text-ink">
@@ -167,8 +167,8 @@ export function TestRunner() {
               aria-pressed={picked === p}
               onClick={() => setPicked(p)}
               disabled={busy}
-              className={`${BTN} border-2 text-ink ${
-                picked === p ? "border-kz bg-[#DCEFF0]" : "border-paper-2 bg-paper hover:bg-paper-2"
+              className={`${BTN} text-ink ${
+                picked === p ? "bg-kz-soft" : "bg-paper hover:bg-paper-2"
               }`}
             >
               {o}
@@ -180,7 +180,7 @@ export function TestRunner() {
           type="button"
           onClick={onNext}
           disabled={picked === null || busy}
-          className={`${BTN} mt-5 bg-kz text-white hover:brightness-110 disabled:cursor-default disabled:opacity-50`}
+          className={`${BTN} mt-5 bg-ink text-paper hover:bg-muted disabled:cursor-default disabled:opacity-50`}
         >
           Келесі
         </button>

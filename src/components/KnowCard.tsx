@@ -11,7 +11,7 @@ export function KnowCard({ card }: { card: KnowCardData }) {
         width={640}
         height={400}
         loading="lazy"
-        className="block h-auto w-full rounded-xl border border-paper-2 object-cover [filter:sepia(.12)]"
+        className="block h-auto w-full rounded-[2px] border-2 border-ink object-cover [filter:sepia(.12)]"
       />
       <figcaption className="mt-2.5">
         <p className="m-0 font-tale text-[18px] leading-snug">{card.textKk}</p>

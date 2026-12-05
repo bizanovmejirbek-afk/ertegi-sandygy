@@ -7,20 +7,20 @@ const LIMIT = "Ақылды үкі демалып жатыр, ертең кел.
 const MAX = 400;
 
 const BTN =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-kz px-5 py-2.5 font-ui text-[16px] font-extrabold text-white hover:brightness-110 disabled:cursor-default disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-ink px-5 py-2.5 font-ui text-[16px] font-extrabold text-paper hover:bg-muted disabled:cursor-default disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)]";
 
 /** A simple owl drawing (decorative). */
 function OwlIcon() {
   return (
     <svg viewBox="0 0 64 64" width={56} height={56} aria-hidden="true" className="shrink-0">
-      <ellipse cx="32" cy="38" rx="20" ry="22" fill="#8C6420" />
-      <ellipse cx="32" cy="44" rx="12" ry="14" fill="#E9D6B0" />
-      <path d="M14 20 L20 30 L26 22 Z M50 20 L44 30 L38 22 Z" fill="#8C6420" />
-      <circle cx="24" cy="30" r="8" fill="#FFF3DA" />
-      <circle cx="40" cy="30" r="8" fill="#FFF3DA" />
-      <circle cx="24" cy="30" r="3.5" fill="#2B2118" />
-      <circle cx="40" cy="30" r="3.5" fill="#2B2118" />
-      <path d="M29 36 L32 41 L35 36 Z" fill="#B8892F" />
+      <ellipse cx="32" cy="38" rx="20" ry="22" fill="var(--color-focus)" />
+      <ellipse cx="32" cy="44" rx="12" ry="14" fill="var(--color-gold-soft)" />
+      <path d="M14 20 L20 30 L26 22 Z M50 20 L44 30 L38 22 Z" fill="var(--color-focus)" />
+      <circle cx="24" cy="30" r="8" fill="var(--color-card)" />
+      <circle cx="40" cy="30" r="8" fill="var(--color-card)" />
+      <circle cx="24" cy="30" r="3.5" fill="var(--color-ink)" />
+      <circle cx="40" cy="30" r="3.5" fill="var(--color-ink)" />
+      <path d="M29 36 L32 41 L35 36 Z" fill="var(--color-gold)" />
     </svg>
   );
 }
@@ -84,7 +84,7 @@ export function Uki({ slug, readDone }: { slug: string; readDone: boolean }) {
   };
 
   return (
-    <section aria-labelledby={`${boxId}-h`} className="mt-8 rounded-2xl border border-gold/30 bg-paper p-5 font-ui">
+    <section aria-labelledby={`${boxId}-h`} className="mt-8 rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-5 font-ui">
       <div className="flex items-start gap-4">
         <OwlIcon />
         <div className="min-w-0 flex-1">
@@ -107,7 +107,7 @@ export function Uki({ slug, readDone }: { slug: string; readDone: boolean }) {
         maxLength={MAX}
         rows={4}
         aria-describedby={hintId}
-        className="mt-1 w-full rounded-xl border border-paper-2 bg-white p-3 text-[17px] text-ink focus-visible:outline-2 focus-visible:outline-focus"
+        className="mt-1 w-full rounded-[4px] border-2 border-ink bg-paper p-3 text-[17px] text-ink focus-visible:outline-2 focus-visible:outline-focus"
       />
       <div className="mt-1 flex justify-between gap-3 text-[14px] text-muted">
         <span id={hintId}>Атыңды жазба. Жазғаның сақталмайды.</span>
@@ -125,7 +125,7 @@ export function Uki({ slug, readDone }: { slug: string; readDone: boolean }) {
         {busy && <p className="m-0 text-[16px] text-muted">Ақылды үкі оқып жатыр…</p>}
         {!busy && !answer && status.left <= 0 && <p className="m-0 text-[16px] font-bold text-ink">{LIMIT}</p>}
         {!busy && answer && (
-          <p className="m-0 whitespace-pre-line rounded-xl bg-white p-4 text-[17px] leading-relaxed text-ink">{answer}</p>
+          <p className="m-0 whitespace-pre-line rounded-[4px] border-2 border-ink/30 bg-paper p-4 text-[17px] leading-relaxed text-ink">{answer}</p>
         )}
       </div>
     </section>

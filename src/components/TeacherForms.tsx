@@ -4,12 +4,12 @@ import { useActionState } from "react";
 import { inviteFormAction, resetPasswordFormAction, type InviteState } from "@/app/admin/actions";
 import { setTeacherPassword, signInTeacher, type FormState } from "@/app/mugalim/actions-auth";
 
-const BOX = "mt-6 rounded-2xl border border-gold/30 bg-paper p-6 shadow-sm";
+const BOX = "mt-6 rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-6";
 const LABEL = "mt-4 block font-ui text-lg font-bold text-ink first:mt-0";
 const INPUT =
-  "mt-2 block min-h-11 w-full rounded-xl border border-muted/50 bg-white px-4 py-2 font-ui text-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "mt-2 block min-h-11 w-full rounded-[4px] border-2 border-ink bg-card px-4 py-2 font-ui text-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const PRIMARY =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-gold px-6 py-2 font-ui text-base font-bold text-ink hover:bg-focus hover:text-paper disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-ink px-6 py-2 font-ui text-base font-bold text-paper hover:bg-muted disabled:opacity-60 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function Alert({ text }: { text: string | undefined }) {
   return text ? (
@@ -106,7 +106,7 @@ export function InviteForm() {
 }
 
 const SMALL =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-gold px-4 py-2 font-ui text-base font-bold text-ink hover:bg-paper-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card px-4 py-2 font-ui text-base font-bold text-ink hover:bg-paper-2 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** Admin: send one teacher the password-reset e-mail. */
 export function ResetPasswordButton({ email }: { email: string }) {

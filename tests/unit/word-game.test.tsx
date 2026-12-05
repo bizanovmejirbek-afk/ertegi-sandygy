@@ -215,7 +215,7 @@ describe("/sandyq", () => {
     routes["/api/sandyq"] = { status: 200, body: { words: [] } };
     render(<WordChest />);
     expect(
-      await screen.findByText("Сандық әзірге бос. Ертегі оқып, сөзді басып, «🧺 Сандыққа» батырмасын бас."),
+      await screen.findByText("Сандық әзірге бос. Ертегі оқып, сөзді басып, «Сандыққа» батырмасын бас."),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ойнау" })).toBeNull();
   });

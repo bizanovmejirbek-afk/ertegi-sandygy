@@ -21,7 +21,7 @@ export default async function AlemPage() {
       <p className="mt-10 font-ui text-[17px]">
         <Link
           href="/joba-turaly"
-          className="inline-flex min-h-11 items-center rounded-full px-3 py-2 font-bold text-ink underline decoration-gold underline-offset-4 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex min-h-11 items-center rounded-[4px] px-3 py-2 font-bold text-ink underline decoration-gold underline-offset-4 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Жоба туралы →
         </Link>

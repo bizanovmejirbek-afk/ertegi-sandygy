@@ -37,7 +37,7 @@ export function HiddenObject({ id, icon, nameKk }: Props) {
       data-found={found}
       onClick={onClick}
       className={`${MARKER} text-[17px] ${
-        found ? "bg-[#F3E3BF] shadow-[0_0_0_3px_rgba(184,137,47,.35),0_0_14px_rgba(184,137,47,.75)]" : "hover:bg-paper-2"
+        found ? "bg-gold-soft ring-2 ring-gold" : "hover:bg-paper-2"
       }`}
     >
       <span aria-hidden="true" className={found ? "opacity-100" : "opacity-[.35]"}>

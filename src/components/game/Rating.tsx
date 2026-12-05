@@ -80,7 +80,7 @@ export function Rating() {
   if (board.kind === "out" || men.kind === "out") {
     return (
       <p className="mt-6 font-ui text-[17px]">
-        <Link href="/kiru" className={`rounded-md font-extrabold text-kz underline underline-offset-4 ${FOCUS}`}>
+        <Link href="/kiru" className={`rounded-md font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 ${FOCUS}`}>
           {LOGIN_LINE}
         </Link>
       </p>
@@ -108,8 +108,8 @@ export function Rating() {
                 type="button"
                 aria-pressed={period === p}
                 onClick={() => setPeriod(p)}
-                className={`min-h-11 rounded-full px-4 font-extrabold ${FOCUS} ${
-                  period === p ? "bg-ink text-white" : "bg-paper-2 text-ink"
+                className={`min-h-11 cursor-pointer rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] px-4 font-extrabold ${FOCUS} active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] ${
+                  period === p ? "bg-ink text-paper" : "bg-card text-ink hover:bg-paper-2"
                 }`}
               >
                 {p === "week" ? "Осы апта" : "Барлығы"}
@@ -159,8 +159,8 @@ export function Rating() {
                 <li
                   key={id}
                   data-earned={got}
-                  className={`rounded-xl border p-4 ${
-                    got ? "border-gold bg-[#F3E3BF] text-ink" : "border-ink/10 bg-paper-2 text-muted opacity-70"
+                  className={`rounded-[4px] border-2 p-4 ${
+                    got ? "border-ink bg-gold-soft text-ink" : "border-ink/20 bg-paper-2 text-muted opacity-70"
                   }`}
                 >
                   <p className="font-extrabold">{`${got ? "🏅 " : ""}${badgeTitle(id)}`}</p>
@@ -186,7 +186,7 @@ export function Rating() {
                 <li key={s.toSlug}>
                   <Link
                     href={`/ertegi/${s.toSlug}`}
-                    className={`inline-flex min-h-11 items-center rounded-md font-extrabold text-kz underline underline-offset-4 ${FOCUS}`}
+                    className={`inline-flex min-h-11 items-center rounded-md font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 ${FOCUS}`}
                   >
                     {s.title}
                   </Link>
@@ -203,8 +203,8 @@ function Row({ place, entry, text, own }: { place: number; entry: Entry; text: s
   return (
     <li
       aria-current={own ? "true" : undefined}
-      className={`flex flex-wrap items-center gap-x-3 rounded-xl border px-4 py-2 ${
-        own ? "border-gold bg-[#F3E3BF]" : "border-ink/10 bg-paper-2"
+      className={`flex flex-wrap items-center gap-x-3 rounded-[4px] border-2 px-4 py-2 ${
+        own ? "border-ink bg-gold-soft" : "border-ink/20 bg-paper-2"
       }`}
     >
       <span className="w-8 font-extrabold text-muted">{place}</span>

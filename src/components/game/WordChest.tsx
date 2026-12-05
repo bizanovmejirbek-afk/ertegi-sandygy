@@ -6,7 +6,7 @@ import { PeopleSymbol } from "@/components/PeopleSymbol";
 import { LOGIN_LINE, SOMETHING_WRONG } from "./GameProvider";
 import { LANG, WordGame, type ChestWord } from "./WordGame";
 
-export const EMPTY_CHEST = "Сандық әзірге бос. Ертегі оқып, сөзді басып, «🧺 Сандыққа» батырмасын бас.";
+export const EMPTY_CHEST = "Сандық әзірге бос. Ертегі оқып, сөзді басып, «Сандыққа» батырмасын бас.";
 
 type State =
   | { kind: "loading" }
@@ -59,7 +59,7 @@ export function WordChest() {
       <p className="mt-6 font-ui text-[17px]">
         <Link
           href="/kiru"
-          className="rounded-md font-extrabold text-kz underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-md font-extrabold text-ink underline decoration-kz decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {LOGIN_LINE}
         </Link>
@@ -108,7 +108,7 @@ export function WordChest() {
             round: Date.now(),
           })
         }
-        className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-kz px-6 py-2.5 text-[17px] font-extrabold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-ink px-6 py-2.5 text-[17px] font-extrabold text-paper hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)]"
       >
         Ойнау
       </button>
@@ -116,7 +116,7 @@ export function WordChest() {
         {words.map((w) => (
           <li
             key={w.lemmaId}
-            className="flex min-h-14 items-center gap-3 rounded-xl border border-paper-2 bg-white px-3 py-2"
+            className="flex min-h-14 items-center gap-3 rounded-[4px] border-2 border-ink bg-card px-3 py-2"
           >
             <PeopleSymbol people={w.people} size={28} />
             <span className="min-w-0 flex-1">

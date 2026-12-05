@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Lora, Nunito } from "next/font/google";
+import { Literata, Golos_Text } from "next/font/google";
 import { Header } from "@/components/Header";
+import { MusicProvider } from "@/components/MusicProvider";
 import { Footer } from "@/components/Footer";
+import { INTRO_INIT_SCRIPT } from "@/lib/intro-script";
+import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
-const lora = Lora({
+const literata = Literata({
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  weight: ["500", "700"],
+  weight: ["400", "600", "800"],
   style: ["normal", "italic"],
-  variable: "--font-lora",
+  variable: "--font-literata",
   display: "swap",
 });
 
-const nunito = Nunito({
+const golos = Golos_Text({
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  weight: ["500", "700", "800"],
-  variable: "--font-nunito",
+  weight: ["400", "500", "600"],
+  variable: "--font-golos",
   display: "swap",
 });
 
@@ -24,11 +27,22 @@ export const metadata: Metadata = { title: "Ертегі сандығы" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="kk" data-scroll-behavior="smooth" className={`${lora.variable} ${nunito.variable}`}>
+    <html
+      lang="kk"
+      data-theme="day"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${literata.variable} ${golos.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + INTRO_INIT_SCRIPT }} />
+      </head>
       <body>
-        <Header />
-        {children}
-        <Footer />
+        <MusicProvider>
+          <Header />
+          {children}
+          <Footer />
+        </MusicProvider>
       </body>
     </html>
   );

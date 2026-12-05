@@ -12,11 +12,11 @@ const NETWORK_ERROR = "Байланыс жоқ. Қайталап көр.";
 
 const H2 = "font-tale text-2xl font-bold text-ink";
 const INPUT =
-  "mt-3 block min-h-11 w-full rounded-xl border border-muted/50 bg-white px-4 py-2 font-ui text-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "mt-3 block min-h-11 w-full rounded-[4px] border-2 border-ink bg-card px-4 py-2 font-ui text-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const PRIMARY =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-gold px-6 py-2 font-ui text-base font-bold text-ink hover:bg-focus hover:text-paper disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-ink px-6 py-2 font-ui text-base font-bold text-paper hover:bg-muted disabled:opacity-60 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const SECONDARY =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-muted/50 px-5 py-2 font-ui text-base font-bold text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card px-5 py-2 font-ui text-base font-bold text-ink hover:bg-paper-2 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 async function lookup(code: string): Promise<{ ok: true; cls: Cls } | { ok: false; message: string }> {
   try {
@@ -160,7 +160,7 @@ export function LoginForm() {
   ) : null;
 
   return (
-    <div ref={boxRef} className="mt-6 rounded-2xl border border-gold/30 bg-paper p-6 shadow-sm">
+    <div ref={boxRef} className="mt-6 rounded-[4px] border-2 border-ink shadow-[4px_4px_0_var(--color-ink)] bg-card p-6">
       {step === "code" && (
         <form onSubmit={submitCode}>
           <h2 className={H2}>

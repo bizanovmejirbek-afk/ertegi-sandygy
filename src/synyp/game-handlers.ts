@@ -234,7 +234,7 @@ export async function sandyqListHandler(store: Store | null, req: Request, now: 
   return json({ words: chest.map((w) => ({ ...w, options: optionsFor(w.kk, chestKk, glossaryKk) })) });
 }
 
-/** POST /api/sandyq {lemmaId}: «🧺 Сандыққа» (no points); verified glossary entries only. */
+/** POST /api/sandyq {lemmaId}: «Сандыққа» (no points); verified glossary entries only. */
 export async function sandyqAddHandler(store: Store | null, req: Request, now: Date, deps: GameDeps) {
   const g = await guardGame(store, req, now, deps, AddBody);
   if (!g.ok) return g.res;
