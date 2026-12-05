@@ -104,3 +104,31 @@ for (const [width, height] of [
     expect(c).toBeLessThanOrEqual(s);
   });
 }
+
+for (const [width, height] of [
+  [1280, 800],
+  [1366, 768],
+  [1440, 900],
+  [1536, 864],
+  [1920, 1080],
+] as const) {
+  test(`laptop ${width}×${height}: the hero title stays on two lines and the text clears the grass`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => sessionStorage.setItem("ertegi-intro", "1"));
+    await page.goto("/");
+    const h1 = page.getByRole("heading", { level: 1, name: H1 });
+    await expect(h1).toBeVisible();
+    const lines = await h1.evaluate((el) => {
+      const lh = parseFloat(getComputedStyle(el).lineHeight);
+      return Math.round(el.getBoundingClientRect().height / lh);
+    });
+    expect(lines).toBe(2);
+    // The sentence under the title must sit in the upper half of the scene (sky/mountains), not down in the grass.
+    const ratio = await page.evaluate(() => {
+      const scene = document.querySelector("[data-hero-text]")!.closest("section")!.getBoundingClientRect();
+      const p = document.querySelector("[data-hero-text] h1 + p")!.getBoundingClientRect();
+      return (p.bottom - scene.top) / scene.height;
+    });
+    expect(ratio).toBeLessThan(0.55);
+  });
+}

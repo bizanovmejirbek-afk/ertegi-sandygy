@@ -113,16 +113,21 @@ export function DalaHero() {
         <>
           <div
             data-hero-text
-            className="absolute top-[6%] right-[6vw] left-[5vw] max-w-[560px] text-ink transition-opacity delay-[800ms] duration-[1400ms] [text-shadow:0_2px_28px_color-mix(in_srgb,var(--color-paper)_60%,transparent)] motion-reduce:transition-none md:top-[11%] [html[data-intro=show]_&]:pointer-events-none [html[data-intro=show]_&]:opacity-0"
+            className="absolute top-[6%] right-[6vw] left-[5vw] max-w-[680px] text-ink transition-opacity delay-[800ms] duration-[1400ms] [text-shadow:0_0_14px_color-mix(in_srgb,var(--color-paper)_70%,transparent),0_2px_28px_color-mix(in_srgb,var(--color-paper)_60%,transparent)] motion-reduce:transition-none md:top-[11%] [html[data-intro=show]_&]:pointer-events-none [html[data-intro=show]_&]:opacity-0"
           >
             <p className="m-0 mb-[18px] font-ui text-xs font-medium tracking-[.28em] text-ink/80 uppercase">
               Қазақ · Өзбек · Татар · Қырғыз
             </p>
-            <h1 className="m-0 mb-5 font-tale text-[clamp(40px,5.4vw,80px)] leading-[.98] font-extrabold tracking-[-.025em]">
-              Төрт халық — <br />
-              <em className="font-normal italic">бір</em> ертегі әлемі
+            <h1 className="m-0 mb-5 font-tale text-[clamp(40px,5vw,72px)] leading-[.98] font-extrabold tracking-[-.025em]">
+              {/* Each line stays whole on wider screens (at 1440px «—» used to wrap alone). */}
+              <span className="sm:whitespace-nowrap">Төрт халық —</span> <br />
+              <span className="sm:whitespace-nowrap">
+                {/* Upright, not italic: the Cyrillic italic «б» reads like «δ» to children.
+                    The focus token is the darker gold, so it keeps text contrast in both themes. */}
+                <span className="text-focus">бір</span> ертегі әлемі
+              </span>
             </h1>
-            <p className="m-0 mb-7 max-w-[38ch] font-ui text-[15.5px] leading-[1.55] text-ink/80 sm:text-[17px]">
+            <p className="m-0 mb-7 max-w-[38ch] font-ui text-[15.5px] leading-[1.55] font-medium text-ink sm:text-[17px]">
               Киіз үйге кір, ертегі оқы, сөздерін салыстыр, жасырын құпияларды тап.
             </p>
             <a
