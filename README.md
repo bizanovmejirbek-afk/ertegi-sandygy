@@ -24,6 +24,23 @@ them in Excel**.
   within strict daily limits. Nothing the child writes is stored.
 - «Ертегі әлемі» (World of Tales): an illustrated map whose lands colour in as the child reads each people's tales.
 - «Жоба туралы» (About the project).
+- Day and night themes, a calm küy (music button, never starts by itself) and a 3D steppe with a yurt on the home
+  page (three.js, with a picture fallback for weak devices).
+
+Live site: https://ertegi-sandygy.vercel.app
+
+## Screenshots
+
+![Intro: the disc, «Дыбыссыз бастау» (start without sound), the camera flies down from the sky to the yurt](docs/media/intro.webp)
+
+| Day | Night |
+|---|---|
+| ![Home page by day: 3D steppe with a yurt](docs/media/home-day.jpg) | ![Home page at night: moon, stars, lit yurt](docs/media/home-night.jpg) |
+| ![Reading page: tap a word to see it in four languages](docs/media/reading.jpg) | ![Tale catalogue, night theme](docs/media/catalog-night.jpg) |
+
+| World of Tales | Phone |
+|---|---|
+| ![The «Ертегі әлемі» map](docs/media/alem.jpg) | <img src="docs/media/phone-night.jpg" alt="Home page on a phone, night" width="260"> |
 
 **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Supabase (Postgres, server-side only), Anthropic
 Claude API, Vitest, Playwright, Vercel.
