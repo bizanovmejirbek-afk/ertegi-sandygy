@@ -4,7 +4,11 @@ import { AlemMap } from "@/components/alem/AlemMap";
 import { MenProvider } from "@/components/game/MenProvider";
 import { getAllTales } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Ертегі әлемі — Ертегі сандығы" };
+export const metadata: Metadata = {
+  title: "Ертегі әлемі — Ертегі сандығы",
+  description: "Төрт халықтың ертегілері картада: қазақ, өзбек, татар және қырғыз ертегілерін тауып, оқып шық.",
+  alternates: { canonical: "/alem" },
+};
 
 /** Static page: the tales are rendered at build time, a logged-in child's progress comes on the client. */
 export default async function AlemPage() {

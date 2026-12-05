@@ -8,6 +8,7 @@ import { PeopleSymbol } from "@/components/PeopleSymbol";
 import { TaleText } from "@/components/TaleText";
 import { PEOPLE_INFO } from "@/content/peoples";
 import { getAllTales, getGlossaryFor, getTale, type TaleSummary } from "@/lib/content";
+import { taleDescription } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,7 +21,26 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tale = await getTale((await params).slug);
-  return tale ? { title: `${tale.title} — Ертегі сандығы` } : {};
+  if (!tale) return {};
+  const first = tale.paragraphs[0];
+  // The page language is Kazakh: open with the Kazakh line where the tale has one.
+  const opening = first ? (first.kk ?? first.tokens.map((t) => t.t).join("")) : "";
+  const description = taleDescription(tale.title, PEOPLE_INFO[tale.people].nameKk, opening);
+  const url = `/ertegi/${tale.slug}`;
+  return {
+    title: `${tale.title} — Ертегі сандығы`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title: tale.title,
+      description,
+      siteName: "Ертегі сандығы",
+      locale: "kk_KZ",
+      ...(tale.cover?.src ? { images: [{ url: tale.cover.src, alt: tale.title }] } : {}),
+    },
+  };
 }
 
 /** Default «Келесі ертегі»: the twin, else the next tale of the catalog order (wrapping round). */

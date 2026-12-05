@@ -3,10 +3,11 @@ import { LoginForm } from "@/components/LoginForm";
 import { NOT_CONNECTED } from "@/lib/env";
 import { getStore } from "@/synyp/get-store";
 import { sessionSecret } from "@/synyp/session";
+import { NO_INDEX } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Кіру — Ертегі сандығы" };
+export const metadata: Metadata = { title: "Кіру — Ертегі сандығы", robots: NO_INDEX };
 
 /** Student login. Without a configured class section it only says so. */
 export default function KiruPage() {

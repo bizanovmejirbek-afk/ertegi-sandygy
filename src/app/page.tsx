@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { Catalog } from "@/components/Catalog";
 import { DalaHero } from "@/components/DalaHero";
 import { ContinueReading, MenProvider } from "@/components/game/MenProvider";
 import { getAllTales, warnIfNoTales } from "@/lib/content";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
  * Static page: every summary is rendered at build time, the people filter works on the client.

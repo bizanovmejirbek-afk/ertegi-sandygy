@@ -5,7 +5,11 @@ import { PEOPLES, PEOPLE_INFO } from "@/content/peoples";
 
 const COLOR_NAMES = { kz: "көгілдір", uz: "лажуард көк", tt: "жасыл", kg: "қызыл" } as const;
 
-export const metadata: Metadata = { title: "Жоба туралы — Ертегі сандығы" };
+export const metadata: Metadata = {
+  title: "Жоба туралы — Ертегі сандығы",
+  description: "«Ертегі сандығы» жобасы туралы: 5–6-сынып оқушыларына қазақ тілін төрт түркі халқының ертегілері арқылы оқыту әдістемесі.",
+  alternates: { canonical: "/joba-turaly" },
+};
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

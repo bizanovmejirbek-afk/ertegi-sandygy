@@ -42,7 +42,8 @@ export function CatalogView({ tales, active }: { tales: TaleSummary[]; active: P
         >
           {shown.map((t, i) => (
             <li key={t.slug} className={i === 0 ? "col-span-2" : undefined}>
-              <TaleCover tale={t} eager={i < 4} feature={i === 0} index={i} />
+              {/* Lazy: the 3D hero is above the catalog, so covers must not compete with its poster. */}
+              <TaleCover tale={t} feature={i === 0} index={i} />
             </li>
           ))}
         </ul>

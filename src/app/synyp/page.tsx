@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Rating } from "@/components/game/Rating";
+import { NO_INDEX } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Сыныбым — Ертегі сандығы" };
+export const metadata: Metadata = { title: "Сыныбым — Ертегі сандығы", robots: NO_INDEX };
 
 /** Static shell; the rating, badges and secrets load on the client (session cookie). */
 export default function SynypPage() {
